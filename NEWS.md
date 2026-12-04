@@ -1,3 +1,10 @@
+
+## Version 0.1 06/16/2026
+  - Switch to BrownEpiHSR github
+  - Reconfigured as Quarto book
+
+## Prior versions refer to the ccwtutorial website
+
 ## Version 0.7 01/05/2026
   - Complete rework of website flow, 
   - Added sections to further explain survival analysis methods

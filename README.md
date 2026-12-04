@@ -12,7 +12,7 @@ Those interested in reproducing all the output, may fork the package
 then run the `onetime.R` file to initialize Renv and install necessary packages.  
 
 # Latest Version Updates  
-This package is in the early stages of development. Many features may change in a short amount of time.  
+This book is in the early stages of development. Many chapters may change in a short amount of time.  
 
 # Authors  
 Kevin W. McConeghy, Pharm.D, Ph.D., MS, Providence VA Medical Center, Brown University School of Public Health, Dept. Health Services Research  
