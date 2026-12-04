@@ -14,18 +14,18 @@ chapter of a Quarto book renders in a fresh R session.
 
 ## Purpose and scope
 
-This document runs an analysis pipeline on **simulated** data, where the true effect of two vaccination strategies is known by construction. It shows, in order, what each function does and why, and ends by checking
+This document runs an analysis pipeline on **simulated** data, where the true effect of two treatment strategies is known by construction. It shows, in order, what each function does and why, and ends by checking
 that the pipeline recovers the answer. No patient-level data are used or required.
 
 **What the pipeline estimates.** Two strategies are compared over 1,080 days of follow-up:
 
-* `never`: no vaccine for the entire follow-up.
-* `deadline`: at least one dose by day 360 (the "Give by day 360" strategy).
+* `never`: no treatment for the entire follow-up.
+* `deadline`: initiate treatment by day 360 (the "treat by day 360" strategy).
 
 The outcome is the cumulative incidence of the outcome with death as a competing event, standardized to the full baseline
 cohort, and expressed as a risk difference (RD) at day 1,080.
 
-**How the pipeline works, in one paragraph.** Each person is *cloned* into one copy per strategy. A clone is followed until the first of outcome, death, administrative end, or *artificial censoring* when the person's observed vaccination behaviour deviates from the clone's strategy. Follow-up is cut into discrete 30-day intervals (*panel*). Artificial censoring bias is adjusted by inverse-probability-of-censoring *weights*. Weighted cause-specific Poisson rate models for the outcome and for death before the outcome are fitted, and the cumulative incidence function (CIF) is built from the piecewise-constant rates and standardized over the baseline covariate distribution. Uncertainty comes from a Bayesian bootstrap in which each person carries the same random weight in every clone, run, and outcome of a replicate.
+**How the pipeline works, in one paragraph.** Each person is *cloned* into one copy per strategy. A clone is followed until the first of outcome, death, administrative end, or *artificial censoring* when the person's observed treatment behaviour deviates from the clone's strategy. Follow-up is cut into discrete 30-day intervals (*panel*). Artificial censoring bias is adjusted by inverse-probability-of-censoring *weights*. Weighted cause-specific Poisson rate models for the outcome and for death before the outcome are fitted, and the cumulative incidence function (CIF) is built from the piecewise-constant rates and standardized over the baseline covariate distribution. Uncertainty comes from a Bayesian bootstrap in which each person carries the same random weight in every clone, run, and outcome of a replicate.
 
 **Requirements.** R >= 4.1 and the packages `data.table`, `dplyr`, `tibble`, `fastglm`, `splines` (base), `parallel`
 (base), `knitr`. All CRAN.
@@ -77,27 +77,27 @@ knitr::kable(strategies)
 
 ## The data-generating process and the truth
 
-The simulation mirrors the real problem. Vaccination, the outcome, and death all depend on a measured frailty-like covariate `L1` and on `age`; vaccination is a latent time observed only if the person is alive; death is a competing
-event; and the vaccine can change the outcome and death hazards after initiation (`psi_d`, `psi_m`, log hazard ratios).
+The simulation mirrors the real problem. Treatment initiation, the outcome, and death all depend on a measured frailty-like covariate `L1` and on `age`; treatment initiation is a latent time observed only if the person is alive; death is a competing
+event; and treatment can change the outcome and death hazards after initiation (`psi_d`, `psi_m`, log hazard ratios).
 
 ```{r dgp}
-base_par = list(a0 = log(1.4e-3), aL = -0.4, aA = -0.2, aU = 0,      # vaccination rate
+base_par = list(a0 = log(1.4e-3), aL = -0.4, aA = -0.2, aU = 0,      # treatment initiation rate
                 d0 = log(1.7e-4), dL =  0.5, dA =  0.6, dU = 0,      # outcome hazard
                 m0 = log(5.5e-4), mL =  0.6, mA =  0.5, mU = 0,      # death hazard
-                psi_d = 0, psi_m = 0)                                # effect of vaccination (log HR)
+                psi_d = 0, psi_m = 0)                                # effect of treatment (log HR)
 scen = list(
   # S1: no effect, all confounding measured -> estimated RD should be ~0 and match the truth
   S1_null            = base_par,
-  # S2: HR 0.7 for the outcome after vaccination, all confounding measured -> should recover the (negative) true RD
+  # S2: HR 0.7 for the outcome after treatment initiation, all confounding measured -> should recover the (negative) true RD
   S2_protective      = modifyList(base_par, list(psi_d = log(0.7))),
   # S3: no effect but an UNMEASURED confounder U -> shows the direction and size of bias
   S3_null_U_confound = modifyList(base_par, list(aU = -0.5, dU = 0.4, mU = 0.5)))
 p = scen[[scenario]]
 ```
 
-**Truth.** `f_sim_truth()` simulates 400,000 people from the same population under each strategy by *intervening* on the vaccination time, `T_v`. For the deadline strategy the pipeline targets a version that is conventionally how many CCW designs are described, `deadline_end`: anyone not yet vaccinated is vaccinated *at* day 360 (T* = min[T_v, grace]). 
+**Truth.** `f_sim_truth()` simulates 400,000 people from the same population under each strategy by *intervening* on the treatment initiation time, `T_v`. For the deadline strategy the pipeline targets a version that is conventionally how many CCW designs are described, `deadline_end`: anyone not yet treated initiates *at* day 360 (T* = min[T_v, grace]). 
 
-Two other versions are reported for comparison (`deadline_window`, `deadline_any`) because "at least one dose by day 360" does not specify *when* late initiators are vaccinated, and the estimand depends on that timing. Deadline window, refers to natural time if `T_v <= grace - final_window`, else natural hazard truncated to the final window. Deadline any, `T_v` drawn from its natural distribution conditional on `T_v` <= grace.
+Two other versions are reported for comparison (`deadline_window`, `deadline_any`) because "initiate by day 360" does not specify *when* late initiators start treatment, and the estimand depends on that timing. Deadline window, refers to natural time if `T_v <= grace - final_window`, else natural hazard truncated to the final window. Deadline any, `T_v` drawn from its natural distribution conditional on `T_v` <= grace.
 
 ```{r truth}
 set.seed(11)
@@ -110,12 +110,12 @@ knitr::kable(tr, digits = 4, caption = 'True day-1080 risks by strategy (outcome
 round(truth_rd, 4)
 ```
 
-**Observational data.** `f_sim_gen()` returns one row per person in the schema the pipeline expects. Event times are in days from time zero; `Inf` means "did not happen" (NA is not allowed and stops `f_clone`). The outcome is observed only if it occurs before death, and vaccination only if the person is alive at the time.
+**Observational data.** `f_sim_gen()` returns one row per person in the schema the pipeline expects. Event times are in days from time zero; `Inf` means "did not happen" (NA is not allowed and stops `f_clone`). The outcome is observed only if it occurs before death, and treatment initiation only if the person is alive at the time.
 
 ```{r data}
 set.seed(1000)
 d = f_sim_gen(p, N)
-d[, .(n = .N, pct_vaccinated = round(100 * mean(is.finite(t_trt)), 1),
+d[, .(n = .N, pct_treated = round(100 * mean(is.finite(t_trt)), 1),
       pct_outcome = round(100 * mean(is.finite(t_outcome)), 1),
       pct_died = round(100 * mean(t_death <= 1080), 1))]
 ```
@@ -124,8 +124,8 @@ d[, .(n = .N, pct_vaccinated = round(100 * mean(is.finite(t_trt)), 1),
 
 `f_clone()` makes one row per person per strategy and defines follow-up time and the mutually exclusive end-of-follow-up flags `event`, `cens_death`, `cens_art`, `cens_end` (they sum to 1).
 
-* `never`: artificially censored at the first vaccine dose.
-* `deadline`: *not* censored before the deadline. Anyone still unvaccinated at day 360 is censored at 360. People who initiate before the deadline are consistent with the strategy throughout.
+* `never`: artificially censored at treatment initiation.
+* `deadline`: *not* censored before the deadline. Anyone still untreated at day 360 is censored at 360. People who initiate before the deadline are consistent with the strategy throughout.
 
 Same-day ties are resolved `outcome > death > artificial censoring > administrative end` (`tie_rule = 'event_first'`). The number of ties is stored in `attr(., 'tie_diag')` so the rule can be audited.
 
@@ -169,7 +169,7 @@ knitr::kable(chk, caption = 'Panel invariants (all must pass; `f_panel_checks` s
 
 1. **Artificial-censoring weights (IPCW).**
    * *deadline*: one cloglog model at the decision interval, among clones untreated before that interval and alive,
-     event-free and observed at the deadline, comparing those who initiated in the window with those still unvaccinated
+     event-free and observed at the deadline, comparing those who initiated in the window with those still untreated
      (and so censored). Weights are unstabilized, start on day g+1, and stay fixed. Earlier initiators keep weight 1.
    * *never*: a pooled cloglog model with a log-exposure offset and a spline in interval midpoint, stabilized with a
      time-only numerator.
@@ -268,7 +268,7 @@ silently dropped); look at the log before summarizing.
 
 ## Contrasts
 
-`f_effect_draws()` forms RD, RR, and VE (1 - RR) **within** each replicate (paired), and `f_effect_summary()` reports the point estimate with 2.5th/97.5th percentile limits across replicates. Number needed to vaccinate (NNV) or harm (NNH) is reported only when the RD interval excludes 0. Note that the percentile interval with a small `B` is crude; use B >= 1,000 for reporting.
+`f_effect_draws()` forms RD, RR, and the relative risk reduction (RRR = 1 - RR) **within** each replicate (paired), and `f_effect_summary()` reports the point estimate with 2.5th/97.5th percentile limits across replicates. Number needed to treat (NNT) or harm (NNH) is reported only when the RD interval excludes 0. Note that the percentile interval with a small `B` is crude; use B >= 1,000 for reporting.
 
 ```{r contrasts}
 contrasts = tibble::tribble(
@@ -300,7 +300,7 @@ knitr::kable(cmp, digits = 4)
 **How to read this.**
 
 * S1 and S2: the estimated RD should be close to `truth_rd_end`, and the interval should cover it. The truth is a single-dataset comparison, so one run cannot establish coverage; the Monte Carlo study (sim/) repeats it for verification. 
-* `truth_rd_window` and `truth_rd_any` differ from `truth_rd_end` because they vaccinate late initiators earlier. This gap is the sensitivity of the estimand to the unidentified timing of late initiation, not estimator bias.
+* `truth_rd_window` and `truth_rd_any` differ from `truth_rd_end` because late initiators start treatment earlier under them. This gap is the sensitivity of the estimand to the unidentified timing of late initiation, not estimator bias.
 * S3: with an unmeasured confounder the estimate is biased even though the code is correct. Compare with the all-cause
   death result (`outcome == 't_death'`) to see how much of a death "signal" reaches the outcome; this is the input to a
   quantitative bias analysis.

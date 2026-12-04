@@ -13,7 +13,7 @@
 #   3. Panel                    f_grid, f_panel, f_panel_checks
 #   4. Estimator                IPCW weights, cause-specific rate models, standardized CIF
 #   5. Bootstrap                Bayesian bootstrap, paired replicates, checkpointing
-#   6. Contrasts                RD / RR / VE / NNV with percentile intervals
+#   6. Contrasts                RD / RR / RRR / NNT with percentile intervals
 #   7. Balance diagnostics      SMDs targeted at the CCW pseudo-populations
 #   8. Simulation               known-truth data-generating process
 #   9. Empirical calibration    negative-control null model
@@ -113,7 +113,7 @@ f_fmt_pct_ci <- function(est, lo, hi, digits = 1) {
   sprintf('%s%% (%s, %s)', f(est), f(lo), f(hi))
 }
 
-# ratio-scale estimate + CI (as percent, e.g. vaccine effectiveness) -> same format
+# ratio-scale estimate + CI (as percent, e.g. relative risk reduction) -> same format
 f_fmt_num_ci <- function(est, lo, hi, digits = 1) {
   f <- function(z) formatC(z, format = 'f', digits = digits)
   sprintf('%s (%s, %s)', f(est), f(lo), f(hi))
@@ -144,7 +144,7 @@ f_auc <- function(y, p) {
 # Same-day ties (tie_rule = 'event_first', default):
 #     outcome > death > artificial censor > administrative end
 # 'art_first' gives artificial censoring priority over death (legacy behavior
-# when vaccination and death share a day). The number of ties is returned as
+# when treatment initiation and death share a day). The number of ties is returned as
 # attr(., 'tie_diag') so the choice can be reviewed.
 #
 # Flags (mutually exclusive, sum to 1): event, cens_death, cens_art, cens_end
@@ -614,7 +614,7 @@ f_ipcw_deadline <- function(dta, g, ipw_vars, tk, bk) {
   )
 }
 
-# ---- IPCW: "never vaccinated" strategy ----------------------------------------------------
+# ---- IPCW: "never treated" strategy ------------------------------------------------------
 f_ipcw_pooled <- function(dta, ipw_vars, tk, bk) {
   fit_den <- f_fit_glm(
     f_make_X(dta, tk, bk, ipw_vars),
@@ -1132,7 +1132,7 @@ f_read_ckpt <- function(ckpt_dir, run_id) {
 # =============================================================================
 
 # =============================================================================
-# contrasts.R -- paired bootstrap contrasts (RD, RR, VE, NNV) from est_long
+# contrasts.R -- paired bootstrap contrasts (RD, RR, RRR, NNT) from est_long
 #
 # est_long columns: run_id, rep ('pe' = point estimate, 'bb_####' = replicate),
 #   strategy, outcome, t_int_end, risk_cif, risk_net, risk_death, survival.
@@ -1168,7 +1168,7 @@ f_effect_draws <- function(
         rd = trt - ref,
         rr = trt / ref
       )]
-      mm[, ve := 1 - rr]
+      mm[, rrr := 1 - rr]
       mm
     }) |>
       data.table::rbindlist()
@@ -1176,7 +1176,7 @@ f_effect_draws <- function(
   data.table::rbindlist(out)
 }
 
-# Point estimate + percentile CI for ref, trt, rd, rr, ve at every time
+# Point estimate + percentile CI for ref, trt, rd, rr, rrr at every time
 f_effect_summary <- function(draws) {
   pe <- draws[rep == 'pe']
   bt <- draws[rep != 'pe']
@@ -1192,32 +1192,32 @@ f_effect_summary <- function(draws) {
       rd_hi = q(rd, .975),
       rr_lo = q(rr, .025),
       rr_hi = q(rr, .975),
-      ve_lo = q(ve, .025),
-      ve_hi = q(ve, .975)
+      rrr_lo = q(rrr, .025),
+      rrr_hi = q(rrr, .975)
     ),
     by = .(contrast_id, measure, outcome, t_int_end)
   ]
   res <- merge(
-    pe[, .(contrast_id, measure, outcome, t_int_end, ref, trt, rd, rr, ve)],
+    pe[, .(contrast_id, measure, outcome, t_int_end, ref, trt, rd, rr, rrr)],
     ci,
     by = c('contrast_id', 'measure', 'outcome', 't_int_end'),
     all.x = TRUE
   )
-  # NNV/NNH only when the RD interval excludes 0; bounds from the RD interval (monotone transform)
+  # NNT/NNH only when the RD interval excludes 0; bounds from the RD interval (monotone transform)
   res[, excl0 := !is.na(rd_lo) & (rd_lo > 0 | rd_hi < 0)]
   res[, `:=`(
-    nnv = 1 / abs(rd),
-    nnv_lo = data.table::fifelse(
+    nnt = 1 / abs(rd),
+    nnt_lo = data.table::fifelse(
       excl0,
       1 / pmax(abs(rd_lo), abs(rd_hi)),
       NA_real_
     ),
-    nnv_hi = data.table::fifelse(
+    nnt_hi = data.table::fifelse(
       excl0,
       1 / pmin(abs(rd_lo), abs(rd_hi)),
       NA_real_
     ),
-    nnv_lab = data.table::fifelse(rd < 0, 'NNV', 'NNH')
+    nnt_lab = data.table::fifelse(rd < 0, 'NNT', 'NNH')
   )]
   res[]
 }
@@ -1364,12 +1364,12 @@ f_balance_summary <- function(tab, label, thr = 0.1) {
 # 8. Simulation: data-generating process with a KNOWN truth
 # =============================================================================
 
-# Times are in days; vaccination is a latent time observed only if the person is alive.
+# Times are in days; treatment initiation is a latent time observed only if the person is alive.
 #   measured   : L1 ~ Bernoulli(.4) (frailty-like), age ~ N(0,1);   unmeasured: U ~ N(0,1)
-#   vaccination: constant hazard  rv  = exp(a0 + aL*L1 + aA*age + aU*U)
+#   treatment:   constant hazard  rv  = exp(a0 + aL*L1 + aA*age + aU*U)
 #   outcome    : hazard lam = exp(d0 + dL*L1 + dA*age + dU*U) * exp(psi_d * 1[t > T_v])
 #   death      : hazard mu  = exp(m0 + mL*L1 + mA*age + mU*U) * exp(psi_m * 1[t > T_v])
-# psi_* = log hazard ratio after vaccination. Non-zero U coefficients create unmeasured confounding.
+# psi_* = log hazard ratio after treatment initiation. Non-zero U coefficients create unmeasured confounding.
 
 # Piecewise-constant hazard that switches by `mult` at Tv: invert the cumulative hazard at Exp(1) draw E
 f_inv_t <- function(E, r0, mult, Tv) {
@@ -1382,11 +1382,11 @@ f_draw_cov <- function(n) {
 
 # Truth by Monte Carlo (n people from the same population) under the strategies the pipeline targets:
 #   never           : T_v = Inf
-#   deadline_end    : T* = min(T_v, grace). THE ESTIMAND THE CODE IMPLEMENTS: clones are uncensored and unvaccinated
+#   deadline_end    : T* = min(T_v, grace). THE ESTIMAND THE CODE IMPLEMENTS: clones are uncensored and untreated
 #                     until `grace`; weights represent clones censored at the deadline by window initiators only AFTER grace.
 #   deadline_window : natural time if T_v <= grace - final_window, else natural hazard truncated to the final window
 #   deadline_any    : T_v drawn from its natural distribution conditional on T_v <= grace
-# window/any are for comparison only: "at least one dose by day `grace`" does not identify WHEN late initiators are vaccinated.
+# window/any are for comparison only: "initiate by day `grace`" does not identify WHEN late initiators start treatment.
 f_sim_truth <- function(
   p,
   n = 4e5,
@@ -1443,7 +1443,7 @@ f_sim_gen <- function(p, n) {
     age = x$age,
     t_outcome = ifelse(Td <= Tm, Td, Inf), # outcome only observed if before death
     t_death = Tm,
-    t_trt = ifelse(Tv < Tm, Tv, Inf), # vaccination only observed if alive (strictly before death)
+    t_trt = ifelse(Tv < Tm, Tv, Inf), # treatment only observed if alive (strictly before death)
     t_end = 1500
   ) # administrative end beyond the horizon
 }
@@ -1528,7 +1528,7 @@ f_ec_apply <- function(logrr, se, fit, level = 0.95) {
   )
 }
 
-# Count (or flag) point events (visits, vaccinations, diagnoses) dated in [index - window, index - 1].
+# Count (or flag) point events (visits, treatments, diagnoses) dated in [index - window, index - 1].
 # ev: id, dt.  A record on the index date itself is excluded (it may be the index event).
 f_event_window <- function(idx, ev, window_days) {
   i <- data.table::as.data.table(data.table::copy(idx))
