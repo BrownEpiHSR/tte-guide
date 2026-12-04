@@ -1,0 +1,11 @@
+# What is being estimated {#sec-estimands}
+
+::: {.callout-warning}
+## Draft
+This chapter is a placeholder. Planned content:
+
+- "Initiate by day g" does not say *when* late initiators are treated
+- Three versions: `deadline_end` (T* = min[T_v, g]), `deadline_window`, `deadline_any`
+- Which one the standard CCW implementation targets, and how far apart they are (simulation)
+- Competing risks: cumulative incidence vs death-censored (net) risk as different estimands
+:::

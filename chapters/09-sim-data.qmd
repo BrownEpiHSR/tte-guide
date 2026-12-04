@@ -1,0 +1,10 @@
+# Simulated data with a known answer {#sec-sim-data}
+
+::: {.callout-warning}
+## Draft
+This chapter is a placeholder. Planned content:
+
+- The data-generating process; scenarios (null, protective, unmeasured confounding)
+- Computing the truth by intervening on treatment time
+- Currently in @sec-worked-example
+:::

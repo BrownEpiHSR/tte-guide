@@ -1,0 +1,11 @@
+# Reporting {#sec-reporting}
+
+::: {.callout-warning}
+## Draft
+This chapter is a placeholder. Planned content:
+
+- Cohort description for cloned data
+- Cumulative incidence curves and contrasts (RD, RR, NNT)
+- Small-cell suppression
+- A reporting checklist
+:::

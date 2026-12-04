@@ -1,5 +1,21 @@
-# Welcome! {.unnumbered} 
+# Welcome {.unnumbered}
 
-This is the website for a guide to help researchers interested in applying target trial emulation methods, specifically use of the "clone-censor-weight" or CCW approach.  
+This book is a guide for researchers who want to emulate a target trial using the
+**clone-censor-weight (CCW)** approach: cloning each person into every treatment strategy, artificially
+censoring clones when their observed treatment departs from the strategy, and correcting the resulting
+selection with inverse-probability-of-censoring weights.
 
-CCW is popular in the pharmacoepidemiology field, but its execution can be tricky. A TTE need not be done using CCW, but the approach is popular due to its flexibility. This website will provide a step-by-step guide on how to use this method. I also provide some in-depth discussions of particular aspects of the method, best practices, how to overcome common obstacles etc.
+CCW is popular in pharmacoepidemiology because it handles strategies with grace periods, but its details
+are easy to get wrong. The book covers:
+
+- **Concepts**: what a CCW analysis estimates, including an often-overlooked ambiguity in "initiate by day *g*" strategies.
+- **Statistical background**: person-time panels, cause-specific rate models, censoring weights,
+  standardized cumulative incidence with competing risks, and the paired Bayesian bootstrap.
+- **A worked example** on simulated data where the true effect is known, with diagnostics.
+- **Extensions**: computation at scale, negative controls, and bias analysis.
+
+All code is in R and runs on simulated data; no patient-level data are used.
+
+::: {.callout-note}
+This guide replaces the earlier *Tutorial on Clone-Censor-Weight* (kmcconeghy/ccwtutorial).
+:::

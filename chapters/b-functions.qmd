@@ -1,0 +1,8 @@
+# Function reference {#sec-functions}
+
+::: {.callout-warning}
+## Draft
+This chapter is a placeholder. Planned content:
+
+- One line per function in `R/ccw_functions.R`, grouped by step
+:::

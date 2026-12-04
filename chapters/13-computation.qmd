@@ -1,0 +1,10 @@
+# Computation at scale {#sec-computation}
+
+::: {.callout-warning}
+## Draft
+This chapter is a placeholder. Planned content:
+
+- Panels on disk; fast GLM fitting
+- Parallel replicates and checkpointing
+- Benchmarks and scaling with N and B
+:::

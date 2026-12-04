@@ -1,0 +1,11 @@
+# Diagnostics {#sec-diagnostics}
+
+::: {.callout-warning}
+## Draft
+This chapter is a placeholder. Planned content:
+
+- Balance against the correct target population (not the baseline cohort, not the other arm)
+- Weight distribution, effective sample size, truncation
+- Positivity at the decision interval; ties; model convergence and aliasing
+- Currently in @sec-worked-example
+:::

@@ -1,0 +1,11 @@
+# Artificial-censoring weights {#sec-weights}
+
+::: {.callout-warning}
+## Draft
+This chapter is a placeholder. Planned content:
+
+- Deadline strategies: one binary decision model at the deadline interval; unstabilized; applied from day g+1
+- Never-treated strategy: pooled cloglog model with offset and time spline; stabilized
+- Timing: through-interval vs lagged weights
+- Truncation, re-estimated in every bootstrap replicate
+:::

@@ -1,0 +1,8 @@
+# Notation {#sec-notation}
+
+::: {.callout-warning}
+## Draft
+This chapter is a placeholder. Planned content:
+
+- Table of symbols used throughout the book
+:::

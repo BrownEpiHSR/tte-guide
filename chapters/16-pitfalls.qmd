@@ -1,0 +1,8 @@
+# Common pitfalls {#sec-pitfalls}
+
+::: {.callout-warning}
+## Draft
+This chapter is a placeholder. Planned content:
+
+- A checklist of errors seen in CCW analyses and how the diagnostics catch them
+:::

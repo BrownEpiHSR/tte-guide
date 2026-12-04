@@ -1,0 +1,26 @@
+# Monte Carlo snippet moved from the original tutorial (section 10). To become sim/ scripts.
+# 10. Optional: repeat the simulation (bias and Monte Carlo error)
+
+Point estimates only (no bootstrap), over `R` fresh datasets, to estimate bias and Monte Carlo standard error. Change
+`eval = FALSE` to `TRUE` on the chunk below and increase `N` and `R` for a real validation; runtime scales roughly
+linearly in `N * R`.
+
+```{r mc, eval = FALSE}
+run_mc = TRUE; R = 50L
+mc = lapply(seq_len(R), function(r) {
+  set.seed(5000 + r)
+  dd  = f_sim_gen(p, N)
+  pdr = file.path(work_dir, 'mc_panels', r)
+  f_prepare_panels(dd, strategies, outcomes, pdr, keep = c('L1', 'age'))
+  cx  = f_make_ctx(dd[, .(id, L1, age)], runs, strategies, pdr, c('L1', 'age'), c('L1', 'age'))
+  x   = f_run_all(NULL, cx)$risk[t_int_end == 1080 & outcome == 't_outcome']
+  data.frame(rep = r, rd = x$risk_cif[x$strategy == 'deadline'] - x$risk_cif[x$strategy == 'never'])
+})
+mc = do.call(rbind, mc)
+c(mean_rd = mean(mc$rd), bias_vs_end = mean(mc$rd) - truth_rd[['end']],
+  mc_se = sd(mc$rd) / sqrt(nrow(mc)))
+```
+
+In S1 and S2, `bias_vs_end` should be within about 2 x `mc_se` of 0 (the pipeline recovers the estimand it implements
+when confounding is measured).
+

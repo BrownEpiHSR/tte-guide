@@ -1,4 +1,10 @@
 
+## Version 0.2 (in progress)
+  - Dropped the KM/Cox/pooled-logistic chapters and scripts
+  - New book structure (Concepts, Statistical background, Worked example, Extensions)
+  - Function library `R/ccw_functions.R` (generic identifiers); worked example ported from the standalone tutorial
+  - Execution results frozen (`_freeze/`)
+
 ## Version 0.1 06/16/2026
   - Switch to BrownEpiHSR github
   - Reconfigured as Quarto book

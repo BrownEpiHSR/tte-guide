@@ -1,0 +1,11 @@
+# Strategies, cloning and artificial censoring {#sec-cloning}
+
+::: {.callout-warning}
+## Draft
+This chapter is a placeholder. Planned content:
+
+- The strategy table as the single definition of each strategy
+- Cloning: one copy per strategy at time zero
+- Artificial censoring rules for `never` and `deadline` strategies
+- End-of-follow-up flags, same-day tie rules, and why zero follow-up must be excluded at eligibility
+:::

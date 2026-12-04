@@ -1,0 +1,10 @@
+# From rates to a standardized cumulative incidence {#sec-cif}
+
+::: {.callout-warning}
+## Draft
+This chapter is a placeholder. Planned content:
+
+- Aalen-Johansen-type accumulation from piecewise-constant cause-specific rates
+- Regression standardization over the full baseline cohort
+- Net (death-censored) risk from the same rates, and its interpretation
+:::

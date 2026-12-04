@@ -1,0 +1,11 @@
+# Inference with the paired Bayesian bootstrap {#sec-bootstrap}
+
+::: {.callout-warning}
+## Draft
+This chapter is a placeholder. Planned content:
+
+- Person-level Dirichlet weights shared across clones, strategies and outcomes
+- What must be re-estimated inside each replicate (weights, truncation cap, models, standardization)
+- Percentile intervals; how many replicates; reproducibility (`seed + b`)
+- Comparison with the nonparametric bootstrap
+:::

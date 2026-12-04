@@ -2,61 +2,68 @@ project:
   type: book
   output-dir: _book
 
+execute:
+  freeze: auto   # executed results stored in _freeze/ (committed); re-run a chapter only when its code changes
+
 book:
   title: "Trial by Emulation"
+  subtitle: "A guide to clone-censor-weight target trial emulation"
+  author: "Kevin W. McConeghy"
   reader-mode: true
-  
-  page-footer:
-    left: |
-      Trial by Emulation (1e) was written by Kevin W. McConeghy, 
-    right: |
-      This book was built with <a href="https://quarto.org/">Quarto</a>.
-    background: "#D9E3E4"
-
-  site-url: "https://BrownEpiHSR.github.io/tte-guide/qmd/"
+  site-url: "https://brownepihsr.github.io/tte-guide/"
   repo-url: "https://github.com/BrownEpiHSR/tte-guide"
   repo-actions: [edit, issue]
-  
-  announcement: 
+  page-footer:
+    left: "Trial by Emulation, by Kevin W. McConeghy"
+    right: "Built with [Quarto](https://quarto.org/)."
+    background: "#D9E3E4"
+  announcement:
     icon: info-circle
     dismissable: true
-    content: "**Alert** - This is a work-in-progress, errors may exist in code"
+    content: "**Work in progress.** Chapters and code are being rebuilt; expect changes."
     type: primary
     position: below-navbar
-    
+
   chapters:
     - index.qmd
-  
-    - part: surv_00_summ.qmd
-      chapters:      
-        - surv_01_kaplan.qmd
-        - surv_02_disctime.qmd
-        
-    - part: ccw_00_summ.qmd
+    - part: "Concepts"
       chapters:
-        - ccw_01_intro.qmd
-        - ccw_02_est.qmd
-        - ccw_03_inf.qmd
-        - ccw_04_diag.qmd
-        - ccw_05_rep.qmd
-        
-    - part: app_00_summ.qmd
+        - chapters/01-why-ccw.qmd
+        - chapters/02-cloning-censoring.qmd
+        - chapters/03-estimands.qmd
+    - part: "Statistical background"
       chapters:
-        - app_01_syndata.qmd
-        - app_02_boot.qmd
-        - app_03_speed.qmd
-        
+        - chapters/04-panels.qmd
+        - chapters/05-rate-models.qmd
+        - chapters/06-weights.qmd
+        - chapters/07-cif.qmd
+        - chapters/08-bootstrap.qmd
+    - part: "Worked example"
+      chapters:
+        - chapters/09-sim-data.qmd
+        - chapters/10-worked-example.qmd
+        - chapters/11-diagnostics.qmd
+        - chapters/12-reporting.qmd
+    - part: "Extensions"
+      chapters:
+        - chapters/13-computation.qmd
+        - chapters/14-negative-controls.qmd
+        - chapters/15-bias-analysis.qmd
+        - chapters/16-pitfalls.qmd
+    - chapters/references.qmd
+  appendices:
+    - chapters/a-notation.qmd
+    - chapters/b-functions.qmd
     - about.qmd
+
+bibliography: references.bib
 
 format:
   html:
     theme: cosmo
     css: styles.css
     code-link: true
-    
-    author-meta: "Kevin W. McConeghy"
+    code-fold: show
     callout-appearance: simple
-  
+
 editor: source
-
-

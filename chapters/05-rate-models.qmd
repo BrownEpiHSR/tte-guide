@@ -1,0 +1,11 @@
+# Cause-specific rate models {#sec-rate-models}
+
+::: {.callout-warning}
+## Draft
+This chapter is a placeholder. Planned content:
+
+- Piecewise-exponential models as weighted Poisson regression with a log-exposure offset
+- Why the offset matters with unequal intervals
+- Relation to complementary log-log models for grouped survival data
+- Outcome and death-before-outcome models; time splines; baseline-only covariates
+:::

@@ -1,0 +1,10 @@
+# Person-time panels and unequal intervals {#sec-panels}
+
+::: {.callout-warning}
+## Draft
+This chapter is a placeholder. Planned content:
+
+- Discrete intervals as inclusive day ranges; observed exposure `ptime`; midpoints
+- The wide decision interval ending at the deadline: what it buys and what it assumes
+- Bookkeeping baseline rows; panel invariants (`f_panel_checks`)
+:::

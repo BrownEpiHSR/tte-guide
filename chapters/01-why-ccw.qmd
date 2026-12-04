@@ -1,0 +1,11 @@
+# Target trials and why clone-censor-weight {#sec-why-ccw}
+
+::: {.callout-warning}
+## Draft
+This chapter is a placeholder. Planned content:
+
+- The target trial framework: eligibility, time zero, strategies, follow-up, outcome, causal contrast
+- Why naive comparisons of treated vs untreated fail: immortal time, selection at time zero
+- Strategies with grace periods and why they need cloning
+- Where CCW sits among alternatives (sequential trials, g-methods)
+:::

@@ -1,0 +1,10 @@
+# Unmeasured confounding and bias analysis {#sec-bias-analysis}
+
+::: {.callout-warning}
+## Draft
+This chapter is a placeholder. Planned content:
+
+- What the unmeasured-confounding scenario shows
+- E-values and related approaches
+- Using the all-cause death result as a signal of residual confounding
+:::

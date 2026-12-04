@@ -1,0 +1,10 @@
+# Negative-control outcomes and empirical calibration {#sec-negative-controls}
+
+::: {.callout-warning}
+## Draft
+This chapter is a placeholder. Planned content:
+
+- Choosing negative-control outcomes
+- The null-distribution model (`f_ec_fit`, `f_ec_apply`)
+- The untestable exchangeability assumption
+:::

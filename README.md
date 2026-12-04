@@ -1,18 +1,34 @@
 # Trial by Emulation
 
-Guidance and tutorial on target trial emulation and related causal inference and statistical methods
+A guide to clone-censor-weight (CCW) target trial emulation: concepts, statistical background, a worked
+example on simulated data with a known answer, diagnostics, and inference with the paired Bayesian bootstrap.
 
-This repository contains the source of *insert citation* book.
-The book is built using [Quarto](https://quarto.org/).
+**Read it:** https://brownepihsr.github.io/tte-guide/
 
-# Usage  
+This repository replaces [kmcconeghy/ccwtutorial](https://github.com/kmcconeghy/ccwtutorial) and
+[kmcconeghy/ccw_example](https://github.com/kmcconeghy/ccw_example).
 
-People interested in the tutorial only, need but go to: https://BrownEpiHSR.github.io/tte-guide/
-Those interested in reproducing all the output, may fork the package 
-then run the `onetime.R` file to initialize Renv and install necessary packages.  
+## Layout
 
-# Latest Version Updates  
-This book is in the early stages of development. Many chapters may change in a short amount of time.  
+| Path | Contents |
+|---|---|
+| `_quarto.yml`, `index.qmd`, `chapters/` | the book (Quarto) |
+| `R/ccw_functions.R` | all functions used by the book (sourced, not a package) |
+| `sim/` | Monte Carlo validation studies |
+| `manuscript/` | companion methods paper |
+| `dev/` | roadmap and working notes |
 
-# Authors  
-Kevin W. McConeghy, Pharm.D, Ph.D., MS, Providence VA Medical Center, Brown University School of Public Health, Dept. Health Services Research  
+## Reproducing
+
+Requires R >= 4.1 and [Quarto](https://quarto.org/). Package versions are pinned with renv:
+
+```r
+renv::restore()
+```
+
+then `quarto render` from the project root. Executed results are cached in `_freeze/`.
+
+## Author
+
+Kevin W. McConeghy, PharmD, PhD, MS. Providence VA Medical Center; Brown University School of Public
+Health, Dept. Health Services Research.
