@@ -7,3 +7,7 @@
 % clone examples, data.frame output with long names) fit the text width.
 \usepackage{etoolbox}
 \AtBeginEnvironment{longtable}{\footnotesize\renewcommand{\_}{\textunderscore\allowbreak}}
+% Floating tables (e.g. side-by-side kable(list(...)) output) stay where the code puts them, so a table is
+% not moved above the rest of the code chunk that prints it.
+\usepackage{float}
+\floatplacement{table}{H}

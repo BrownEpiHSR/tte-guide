@@ -1,11 +1,105 @@
 # Inference with the paired Bayesian bootstrap {#sec-bootstrap}
 
-::: {.callout-warning}
-## Draft
-This chapter is a placeholder. Planned content:
+The point estimate of @sec-cif is the end of a long chain: cloning, censoring models, weights, a truncation
+cap, two rate models per arm, and standardization. Every link adds uncertainty, and the clones of one
+person are not independent. This chapter explains why the usual model-based standard errors do not
+apply, how the paired Bayesian bootstrap handles all of these at once, and what it does and does not cover.
 
-- Person-level Dirichlet weights shared across clones, strategies and outcomes
-- What must be re-estimated inside each replicate (weights, truncation cap, models, standardization)
-- Percentile intervals; how many replicates; reproducibility (`seed + b`)
-- Comparison with the nonparametric bootstrap
-:::
+## Why model-based standard errors fail
+
+Three features of the pipeline break the assumptions behind the standard errors that regression software
+reports.
+
+1. **Clones are dependent.** Each person contributes a clone to every strategy, and before anyone deviates
+   the clones share the same follow-up and events. Treating the cloned dataset as independent observations
+   overstates the information in it.
+2. **The weights are estimated.** The censoring weights come from fitted models, and their truncation cap
+   is a sample percentile. Treating them as known ignores that uncertainty.
+3. **The estimand is a nonlinear function of several models.** The standardized risk combines two rate
+   models through a nonlinear accumulation and an average over people; the contrast combines two such
+   risks.
+
+A resampling method that repeats the *whole* chain, at the level of the person, addresses all three.
+
+## The Bayesian bootstrap
+
+In the ordinary (nonparametric) bootstrap, each replicate samples $N$ people with replacement, which is
+equivalent to giving each person an integer weight (0, 1, 2, ...) that sums to $N$. The Bayesian bootstrap
+replaces the integer weights with continuous ones [@rubin1981]. In replicate $b$, draw independent
+exponential variables $E_{i} \sim \text{Exp}(1)$ for the $N$ eligible people and set
+
+$$
+b_i = N \frac{E_{i}}{\sum_{j=1}^{N} E_{j}},
+$$
+
+so the weights follow a Dirichlet distribution scaled to sum to $N$. Under a noninformative prior on the
+distribution of the data, the distribution of an estimate across replicates approximates its posterior
+distribution; in large samples the Bayesian and nonparametric bootstraps behave alike.
+
+Continuous weights have a practical advantage here. In the nonparametric bootstrap about 37% of people get
+weight zero in each replicate. With rare events, or a decision set with few recent initiators, a replicate
+can then lack the people needed to fit a model, or a covariate level can disappear. With the Bayesian
+bootstrap every person keeps a positive weight in every replicate, so every model can be fitted on the same
+records.
+
+## Pairing: the same weight everywhere
+
+In a given replicate, person $i$ carries the **same** weight $b_i$ in every record, every clone, every
+strategy, every outcome analysis and every sensitivity run. Two consequences:
+
+- The dependence between a person's clones is preserved, because the clones are reweighted together.
+- The replicates are **paired** across strategies and analyses. A contrast is formed within each replicate
+  from that replicate's two risks, so its distribution reflects the correlation between the arms. The
+  same pairing lets sensitivity analyses be compared with the primary analysis replicate by replicate.
+
+`f_bb_tab()` generates the weights with `set.seed(seed + b)` for replicate $b$, so replicate $b$ has the same
+weights whichever worker runs it and in whatever order (@sec-computation).
+
+## What is re-estimated in each replicate
+
+Everything that depends on the data, in order:
+
+1. the deadline decision model and the never-arm censoring models, fitted with the bootstrap weights;
+2. the censoring weights and their truncation cap;
+3. both cause-specific rate models in each arm, with analysis weights $b_i \widetilde W_i^{a}(k)$;
+4. the standardized risks, averaged over the cohort with weights $b_i$;
+5. the contrasts.
+
+The cloning and the panels do not change: they are deterministic functions of the data and the strategy
+definitions, so they are built once and reused. Skipping any of steps 1 to 4 inside the replicates would
+treat an estimated quantity as known and make the intervals too narrow.
+
+## Intervals and number of replicates
+
+The interval for a risk or a contrast is formed from the 2.5th and 97.5th percentiles of its distribution
+across replicates. Percentile endpoints are tail quantities and need many replicates to be stable:
+2,000 is a reasonable number for a primary analysis and 500 for sensitivity analyses. The worked example
+uses 100 to keep the book quick to build, which is enough to show the mechanics but not for reporting.
+
+Each replicate repeats every model fit, so the bootstrap dominates computing time. Replicates are
+independent and run in parallel, with a checkpoint file per replicate so an interrupted run resumes where
+it stopped (@sec-computation).
+
+## What the bootstrap does not cover
+
+The bootstrap reflects sampling variability given the analysis plan. It does not account for:
+
+- choices made after looking at the data (knots, covariate sets, interval widths), unless those choices
+  are repeated inside each replicate;
+- unmeasured confounding or other systematic error, which bias analysis and negative controls address
+  (@sec-bias-analysis, @sec-negative-controls);
+- model misspecification, which shifts the whole distribution rather than widening it.
+
+Whether the intervals have their nominal 95% coverage in realistic settings is one of the questions of the
+simulation study planned for this book (@sec-sim-data). Until that study is complete, the intervals should be
+read as approximate.
+
+## Summary
+
+- Model-based standard errors ignore clone dependence, estimated weights and the nonlinear chain of models.
+- The Bayesian bootstrap gives each person a Dirichlet weight; every person keeps a positive weight.
+- The same weight is used for a person everywhere in a replicate, which preserves dependence and pairs the
+  arms and analyses.
+- Censoring models, weights, the truncation cap, rate models, standardization and contrasts are all
+  re-estimated in each replicate; panels are not.
+- Percentile intervals need many replicates; seeds of the form `seed + b` make replicates reproducible.

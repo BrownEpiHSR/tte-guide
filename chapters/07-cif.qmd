@@ -1,10 +1,122 @@
 # From rates to a standardized cumulative incidence {#sec-cif}
 
-::: {.callout-warning}
-## Draft
-This chapter is a placeholder. Planned content:
+The rate models of @sec-rate-models describe how fast the outcome and death occur, interval by interval,
+for a person with given baseline covariates under each strategy. The estimand of @sec-estimands is a risk:
+the probability of the outcome by the horizon, with death competing, averaged over the population. This
+chapter turns the fitted rates into that risk. It has two steps: accumulate each person's cumulative
+incidence over intervals, then average the individual curves over the baseline cohort.
 
-- Aalen-Johansen-type accumulation from piecewise-constant cause-specific rates
-- Regression standardization over the full baseline cohort
-- Net (death-censored) risk from the same rates, and its interpretation
-:::
+## Each person's cumulative incidence
+
+For every person $i$ in the baseline cohort and every interval $k$ of strategy $a$'s grid, we predict the
+outcome and death rates, $\hat\lambda_{Yik}^{a}$ and $\hat\lambda_{Mik}^{a}$, at the interval midpoint, with
+the person's baseline covariates at their observed values. No offset is used in prediction; rates are per
+day. The full interval width $w_k$ is then applied (@sec-panels).
+
+Let $\Lambda_{ik}^{a} = \hat\lambda_{Yik}^{a} + \hat\lambda_{Mik}^{a}$ be the total event rate. Because rates
+are constant within an interval, the probability of remaining free of both events throughout interval $k$,
+given event-free at its start, is
+
+$$
+\sigma_{ik}^{a} = \exp\left(-\Lambda_{ik}^{a}\, w_k\right),
+$$
+
+and the conditional probability that the event in the interval is the outcome is
+
+$$
+p_{Yik}^{a} = \frac{\hat\lambda_{Yik}^{a}}{\Lambda_{ik}^{a}}
+\left\{1 - \exp\left(-\Lambda_{ik}^{a}\, w_k\right)\right\}.
+$$
+
+The death probability $p_{Mik}^{a}$ replaces the numerator with $\hat\lambda_{Mik}^{a}$. If both rates are
+zero, both probabilities are zero. Starting from $S_i^{a}(0) = 1$, event-free survival and the cumulative
+incidence of the outcome are
+
+$$
+S_i^{a}(k) = \prod_{j=1}^{k} \sigma_{ij}^{a}, \qquad
+F_{Y,i}^{a}(k) = \sum_{j=1}^{k} S_i^{a}(j - 1)\, p_{Yij}^{a}.
+$$
+
+Each interval's conditional event probability is multiplied exactly once by the probability of reaching
+that interval event-free. Accumulating the death probabilities the same way gives $F_{M,i}^{a}(k)$, and the
+three always sum to one:
+
+$$
+F_{Y,i}^{a}(k) + F_{M,i}^{a}(k) + S_i^{a}(k) = 1.
+$$
+
+This is an Aalen-Johansen-type accumulation using fitted, piecewise-constant cause-specific rates: a
+regression-based analogue of the nonparametric Aalen-Johansen estimator, not that estimator applied to
+weighted risk sets [@kipourou2019]. Death remains a competing event throughout. If a strategy changes
+mortality, it changes the outcome's cumulative incidence by changing the probability of being alive and
+outcome-free to experience it (@sec-estimands).
+
+The accumulated risk after interval $k$ is assigned to its last day, $u_k$. Midpoints are used to evaluate
+the rates, not to label the horizon of a risk.
+
+## Standardization over the baseline cohort
+
+Each person's curve is then averaged over the baseline population:
+
+$$
+\hat F_{Y}^{a}(k) = \frac{\sum_{i=1}^{N} b_i\, F_{Y,i}^{a}(k)}{\sum_{i=1}^{N} b_i}.
+$$
+
+For the point estimate, $b_i = 1$ and this is a plain mean over the $N$ eligible people. Within a bootstrap
+replicate it is a mean using that replicate's person-level weights (@sec-bootstrap). The censoring weights
+entered the model fits and are **not** applied a second time here: the population being standardized to is
+the full eligible cohort at time zero, the population both arms of the target trial would start with.
+
+The order of operations matters. We compute each person's risk and then average risks; we do not average
+the rates and then compute one risk. Because risk is a nonlinear function of the rates, the two give
+different answers whenever covariates affect the rates, and only the first is the population risk under the
+strategy [@kipourou2019; @hernanrobins2020].
+
+Standardization is also what makes the two arms comparable. Both are averaged over the same people with the
+same covariates, so differences between the standardized curves reflect the strategies, not differences in
+who remained in each arm.
+
+## Net (death-censored) risk
+
+From the same outcome rates we also compute each person's net risk, the risk of the outcome if death could
+not occur:
+
+$$
+F_{Y,i}^{a,\text{net}}(k) = 1 - \exp\left\{-\sum_{j=1}^{k} \hat\lambda_{Yij}^{a}\, w_j\right\},
+$$
+
+averaged over the cohort in the same way. Using the same outcome model for both quantities isolates the
+consequence of letting death compete. Net risk is not the cumulative incidence in the world where people
+die, and interpreting a contrast of net risks as a causal effect under the elimination of death requires
+further, untestable assumptions [@young2020]. It is reported as a sensitivity quantity and labelled as a
+different estimand.
+
+## Contrasts
+
+At the horizon $H$, the risk difference is the deadline-strategy risk minus the never-strategy risk, the
+risk ratio is their quotient, and the relative risk reduction is one minus the risk ratio. These contrasts
+are computed for both the CIF and the net risk. For a contrast that reduces risk and whose interval for the
+risk difference excludes zero, the number needed to treat is $1/|\text{RD}|$, with risks expressed as
+proportions; a harmful contrast gives a number needed to harm in the same way.
+
+In every bootstrap replicate the contrasts are formed from that replicate's two standardized risks, so the
+intervals reflect the dependence between the arms (@sec-bootstrap).
+
+## Why a model-based curve?
+
+A weighted Kaplan-Meier or Aalen-Johansen estimator applied directly to each arm is a reasonable
+alternative, and it does not need an outcome model. The approach here trades some model dependence for
+three practical gains: standardization to the baseline cohort is direct, the curves are smooth even when
+events are sparse, and the same fitted rates give the CIF and the net risk together. The rate model's
+assumptions are the price, which is why they are checked in @sec-rate-models and why the simulation in
+@sec-sim-data compares the result with a known truth.
+
+## Summary
+
+- Predict each person's outcome and death rates per interval; convert them to within-interval event-free
+  and event probabilities using the full interval width.
+- Accumulate the outcome probabilities weighted by event-free survival to the start of each interval; the
+  CIF, the death CIF and survival sum to one.
+- Average individual risks over the full baseline cohort; do not reapply the censoring weights.
+- Net risk comes from the same outcome rates and is a different estimand.
+- Contrasts are formed within each bootstrap replicate.

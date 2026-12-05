@@ -1,11 +1,125 @@
 # Cause-specific rate models {#sec-rate-models}
 
-::: {.callout-warning}
-## Draft
-This chapter is a placeholder. Planned content:
+With follow-up arranged as person-time records (@sec-panels), the next step is to model how fast events
+happen. This chapter describes the outcome models: what they model, why they are fitted as weighted Poisson
+regressions with an exposure offset, how that relates to the complementary log-log models often used for
+grouped survival data, and what their specification assumes.
 
-- Piecewise-exponential models as weighted Poisson regression with a log-exposure offset
-- Why the offset matters with unequal intervals
-- Relation to complementary log-log models for grouped survival data
-- Outcome and death-before-outcome models; time splines; baseline-only covariates
-:::
+## Two causes, two models, per strategy
+
+Death competes with the outcome (@sec-estimands). Within each strategy we therefore fit two
+**cause-specific rate models** on the same person-time and with the same weights:
+
+- one for the outcome ($c = Y$), and
+- one for death before the outcome ($c = M$).
+
+A clone that dies without the outcome contributes its exposure to both models, a death indicator of one and
+an outcome indicator of zero in its last record. No person-time after the outcome or after death enters
+either model. Coefficients are estimated separately for each strategy and cause; nothing is shared between
+the two arms.
+
+When the outcome of interest is all-cause death itself, there is no competing event, follow-up continues
+after the primary outcome, and a single death-rate model is fitted. That analysis answers a different
+question from "death before the outcome" and its risks are reported separately.
+
+## The model
+
+Let $d_{cik}^{a}$ be the indicator that the record of clone $i$ in strategy $a$ and interval $k$ ends with
+cause $c$, and $Z_i$ the vector of baseline covariates in the outcome model. The rate of cause $c$ in
+interval $k$ is
+
+$$
+\log \lambda_{cik}^{a} = \alpha_c^{a} + f_c^{a}(m_k) + Z_i^{\mathsf{T}} \beta_c^{a},
+$$
+
+where $f_c^{a}$ is a natural cubic spline in the interval midpoint. In the running example the spline has
+interior knots at days 180, 360 and 720 and boundary knots at days 0 and 1080 (`i_spline`). The rate is
+treated as constant within each interval, with its time component evaluated at the midpoint.
+
+## Why Poisson regression with an offset
+
+We fit the binary end-of-record indicators with a weighted Poisson likelihood, log link, and offset
+$\log e_{ik}^{a}$. The working mean of a record is $\mu_{cik}^{a} = e_{ik}^{a}\,\lambda_{cik}^{a}$, and,
+apart from terms that do not involve the rate parameters, the record contributes
+
+$$
+\ell_{cik}^{a} = d_{cik}^{a} \log \lambda_{cik}^{a} - e_{ik}^{a}\, \lambda_{cik}^{a}
+$$
+
+to the log-likelihood. This is exactly the likelihood contribution of a piecewise-exponential survival model,
+in which the hazard is constant within intervals [@holford1980; @laird1981]. Using the Poisson form is a
+computational device: it does not assume that anyone can have the outcome more than once.
+
+The **offset** has a fixed coefficient of one. It separates two reasons a record might be expected to carry
+more events: longer observation and a higher rate. For the same rate and covariates, a record with 90 days
+of exposure carries three times the integrated hazard of a record with 30 days. Its event probability is
+not three times as large, because probability saturates; the integrated hazard is what scales with time.
+Without the offset, the unequal intervals of the deadline grid (@sec-panels) would be confounded with the
+rate itself.
+
+## Relation to complementary log-log models
+
+For a constant rate $\lambda$ over a prespecified interval of width $w$, the probability of an event in the
+interval is $p = 1 - \exp(-\lambda w)$, so
+
+$$
+\log\{-\log(1 - p)\} = \log \lambda + \log w.
+$$
+
+This identity is why the complementary log-log link is natural for grouped survival data
+[@prentice1978]. It does not make a Bernoulli model for "event in this interval" identical to the
+likelihood above when exposure is cut short at the event or censoring day. Our records keep that
+event-truncated person-time, so the Poisson form with the observed-exposure offset is the one that matches
+the data. The censoring model for the never strategy (@sec-weights) uses the complementary log-log link with
+a log-exposure offset, which is close to, but not the same as, this rate model.
+
+## Weights in the fit
+
+Each record enters both models with the analysis weight $b_i \widetilde{W}_i^{a}(k)$: the truncated
+artificial-censoring weight from @sec-weights times the person-level bootstrap weight from
+@sec-bootstrap (equal to one for the point estimate). With weights the Poisson "likelihood" is a weighted
+estimating equation, and the standard errors the software reports are not valid. We never use them:
+uncertainty comes from the bootstrap, in which the weights and the models are re-estimated together.
+
+Models are fitted with `fastglm`, which is much faster than `glm()` on panels with millions of records
+(@sec-computation). Each fit records whether it converged, whether the design matrix had full rank, and
+which terms, if any, were aliased; @sec-diagnostics shows these flags.
+
+## Why baseline covariates only
+
+The outcome models adjust for baseline covariates $Z_i$ only, measured at time zero. Two reasons:
+
+1. **Standardization.** Risks are predicted for every person in the baseline cohort and averaged
+   (@sec-cif). That requires a model whose inputs are known for everyone at time zero.
+2. **Division of labour.** Time-varying confounding of *censoring* (who initiates, and when) is handled by
+   the censoring weights, which can use time-updated covariates. Adding post-baseline covariates to the
+   outcome model would adjust away part of the effect of the strategy itself.
+
+The baseline covariates in the outcome model need not be the same as those in the censoring models, but
+in practice they usually overlap heavily.
+
+## What the specification assumes
+
+The model above is deliberately simple: a smooth function of time, plus covariate effects that are the
+same at every time (proportional rates). Two cautions follow.
+
+- **Covariate effects can change over follow-up.** In the deadline arm, the grace period mixes treated and
+  not-yet-treated person-time, and the treated fraction depends on the covariates that drive initiation.
+  If treatment works, the covariates' association with the outcome rate then differs between the grace
+  period and the time after it, which a single coefficient cannot capture. In our simulations this mild
+  misspecification biased the estimate when the censoring weights were omitted, and the bias disappeared
+  with weights (@sec-weights). More flexible specifications, such as covariate-by-period terms, are an
+  option; whether they should be recommended alongside the weights is still being evaluated.
+- **The spline must be flexible enough** for the baseline rate. Knots placed at the deadline and at
+  clinically meaningful times are a reasonable default; the result should not hinge on them.
+
+## Summary
+
+- Within each strategy, separate cause-specific rate models are fitted for the outcome and for death before
+  the outcome, on the same person-time and weights.
+- Poisson regression with a log-exposure offset reproduces the piecewise-exponential likelihood and handles
+  unequal intervals correctly.
+- The complementary log-log link applies to grouped data with full-interval exposure; with event-truncated
+  exposure the Poisson form is the right one.
+- Model-based standard errors are not used; the bootstrap provides uncertainty.
+- Outcome models use baseline covariates only; time-varying confounding of censoring belongs in the weights.

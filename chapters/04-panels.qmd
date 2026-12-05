@@ -1,10 +1,181 @@
 # Person-time panels and unequal intervals {#sec-panels}
 
-::: {.callout-warning}
-## Draft
-This chapter is a placeholder. Planned content:
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+source(here::here('R', 'ccw_functions.R'))
+```
 
-- Discrete intervals as inclusive day ranges; observed exposure `ptime`; midpoints
-- The wide decision interval ending at the deadline: what it buys and what it assumes
-- Bookkeeping baseline rows; panel invariants (`f_panel_checks`)
-:::
+After cloning (@sec-cloning), each clone is one row: a follow-up time $X_i^{a}$ and one of four ways it ended.
+The models in the following chapters need more structure than that. Censoring weights change over
+follow-up, outcome rates change with time since time zero, and time-updated covariates must be attached to
+the time at which they were measured. This chapter splits each clone's follow-up into **intervals** and
+explains the bookkeeping that makes the later chapters work: what an interval is, how much person-time a
+clone contributes to it, and why the deadline strategy uses one wide interval.
+
+## Intervals as inclusive day ranges
+
+Follow-up is divided into intervals $k = 1, 2, \ldots$. Interval $k$ covers the whole days $l_k$ through
+$u_k$, inclusive: the first interval of the running example covers days 1 to 30, the second days 31 to 60,
+and so on. (The strategy index is suppressed on interval boundaries for readability; intervals can differ
+between strategies, as described below.) Three quantities describe an interval and a clone's place in it:
+
+$$
+w_k = u_k - l_k + 1, \qquad
+e_{ik}^{a} = \min\left(u_k,\ X_i^{a}\right) - \left(l_k - 1\right), \qquad
+m_k = \frac{l_k + u_k}{2}.
+$$
+
+- The **full width** $w_k$ is the number of days the interval covers.
+- The **observed exposure** $e_{ik}^{a}$ is the number of days the clone actually contributed before its
+  follow-up ended. A clone followed through day 90 contributes 30 days to the interval 61 to 90; a clone
+  whose follow-up ends on day 75 contributes 15 days; one whose follow-up ends on day 61 contributes 1 day.
+  The same arithmetic applies whether follow-up ended with an event or with censoring.
+- The **midpoint** $m_k$ locates the interval on the follow-up clock.
+
+A clone has a record for every interval it entered, that is, every interval with $l_k \le X_i^{a}$. The
+record for the interval in which follow-up ended carries the end-of-follow-up flag (`int_event`, `int_death`,
+`int_art`, or `int_end`); all earlier records carry zeros. Exposure is counted in days because event dates
+are recorded in days. It is a statement about day-level follow-up, not a claim to know when within a day an
+event happened.
+
+In code these are the columns `t_int_srt` ($l_k$), `t_int_end` ($u_k$), `ptime` ($e_{ik}^{a}$), and
+`t_mid` ($m_k$), built by `f_grid()` and `f_panel()`.
+
+## Exposure and width have different jobs
+
+The two quantities are easy to confuse, and they enter the analysis at different stages.
+
+- **Model fitting uses observed exposure** $e_{ik}^{a}$: the time actually at risk before an event or
+  censoring. It enters the rate models as an offset (@sec-rate-models).
+- **Prediction uses full width** $w_k$: to accumulate risk (@sec-cif) we ask for the probability of an event
+  during the entire interval, given that a person is event-free at its start. This does not assume that
+  everyone survives the interval; survival and event probabilities are calculated together.
+
+Likewise the midpoint and the exposure are different things. The midpoint tells the time model *where* on
+the clock an interval sits; the exposure tells the likelihood *how long* a clone was at risk in it. A risk
+accumulated over the whole of interval $k$ is a risk through its end, $u_k$, not through its midpoint.
+
+## The baseline bookkeeping row
+
+Each clone also carries a record labelled $(0, 0)$, with `is_baseline = TRUE`. It holds no person-time and
+no events. It exists only so that tables of baseline characteristics can read day-0 covariates from the
+same panel. It is removed before every model fit, weight calculation and prediction. Reported risk curves
+start from a separately added point with zero cumulative incidence and survival one.
+
+## Equal and unequal grids
+
+The never strategy uses equal 30-day intervals to the horizon. The deadline strategy uses 30-day intervals
+up to day $s - 1$, one wide interval from day $s$ to the deadline $g$, and 30-day intervals after the
+deadline. In the running example $g = 360$ and the wide interval covers days 241 to 360
+(`final_window = 120`). The two grids, as `f_grid()` builds them:
+
+```{r}
+#| label: grids
+g_never <- f_grid('never', interval = 30, horizon = 1080)
+g_deadline <- f_grid(
+  'deadline',
+  grace = 360,
+  final_window = 120,
+  interval = 30,
+  horizon = 1080
+)
+
+knitr::kable(
+  list(
+    g_never[is_baseline == FALSE & t_int_end <= 450,
+      .(t_int_srt, t_int_end, width = t_int_end - t_int_srt + 1)],
+    g_deadline[is_baseline == FALSE & t_int_end <= 450,
+      .(t_int_srt, t_int_end, width = t_int_end - t_int_srt + 1)]
+  ),
+  caption = 'First intervals of each grid: never (left) and deadline (right)'
+)
+# number of intervals to day 1080 (excluding the baseline row)
+c(never = nrow(g_never) - 1, deadline = nrow(g_deadline) - 1)
+```
+
+The never grid has 36 intervals and the deadline grid 33: eight 30-day intervals through day 240, the wide
+interval, and 24 thirty-day intervals after the deadline. The grids differ, but they share the interval
+ends that matter: day 360, every 30 days after it, and the horizon. Risks are always compared on the same
+follow-up day, never on the same interval index.
+
+## What the wide interval buys, and what it costs
+
+The wide interval is there for the deadline censoring model (@sec-weights). That model compares, among
+people still untreated at the start of the interval, those who initiate before the deadline with those who
+reach the deadline untreated. With a 30-day final interval, few people would initiate in it, and the model
+would rest on a small number of recent initiators. Widening the interval to 120 days gathers more of them.
+This is the practical form of the positivity approximation discussed in @sec-estimands: recent initiators
+stand in for what initiation exactly at day $g$ would have done.
+
+The wide interval does **not** move the deadline, and it does not move events to the interval midpoint.
+Exposure inside it is still counted in days. What it costs is resolution and assumptions:
+
+- the outcome rate is treated as constant within each modelled interval, so a 120-day interval assumes
+  less detail about how risk changes within those four months;
+- covariates used by the censoring model must be measured at the start of the interval, day $s - 1$, so
+  changes during the interval are not seen;
+- people who initiated early in the interval and those who initiated late are treated alike, which is
+  adequate only if the effect of treatment does not depend strongly on exactly when, within the interval,
+  it started.
+
+A narrower final interval leans less on these assumptions and has fewer recent initiators; a wider one the
+reverse. Reporting the result for more than one width (for example 90 and 120 days) shows how much the
+choice matters.
+
+## A small panel
+
+The two clones of person B from @sec-cloning (who initiates on day 300 and has the outcome on day 500),
+expanded to their panels:
+
+```{r}
+#| label: toy-panel
+toy <- data.table::data.table(
+  id = 'B',
+  dt_index = as.Date('2020-01-01'),
+  t_trt = 300,
+  t_outcome = 500,
+  t_death = Inf,
+  t_end = 1500
+)
+cl_never <- f_clone(toy, outcome = 't_outcome', type = 'never')
+cl_deadline <- f_clone(
+  toy,
+  outcome = 't_outcome',
+  type = 'deadline',
+  grace = 360
+)
+
+cols <- c('t_int_srt', 't_int_end', 'ptime', 'int_event', 'int_art')
+p_never <- f_panel(cl_never, g_never)[is_baseline == FALSE, ..cols]
+p_deadline <- f_panel(cl_deadline, g_deadline)[is_baseline == FALSE, ..cols]
+
+knitr::kable(p_never[t_int_srt >= 241], caption = 'Never clone of B, from day 241')
+knitr::kable(p_deadline[t_int_srt >= 241], caption = 'Deadline clone of B, from day 241')
+```
+
+The never clone ends in the interval 271 to 300 with artificial censoring on day 300, after 30 days of
+exposure in that interval. The deadline clone has one 120-day record for days 241 to 360 and continues
+until the outcome on day 500, in the interval 481 to 510, with 20 days of exposure in that last record.
+
+## Panel invariants
+
+Because every later step reads the panel, it is worth checking that the panel reproduces the clones
+exactly. `f_panel_checks()` verifies, for every clone with follow-up of at least one day, that
+
+- the exposures of its records sum to its follow-up time, $\sum_k e_{ik}^{a} = X_i^{a}$;
+- each of the four end-of-follow-up flags appears in its records exactly as often as on the clone (once or
+  never);
+- the baseline bookkeeping rows carry no flags.
+
+It stops with an error if any of these fails. @sec-diagnostics shows the checks for the worked example.
+
+## Summary
+
+- Interval $k$ covers days $l_k$ to $u_k$ inclusive; width $w_k$, exposure $e_{ik}^{a}$, midpoint $m_k$.
+- Fitting uses exposure; prediction uses width; the midpoint only locates time.
+- The baseline row is bookkeeping and never enters a model.
+- The deadline grid has one wide interval ending at $g$ to gather recent initiators; it trades temporal
+  resolution for assumptions about timing within the interval.
+- Panel invariants confirm that the panel reproduces the clones before anything is fitted.
