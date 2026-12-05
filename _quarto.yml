@@ -13,6 +13,7 @@ book:
   site-url: "https://brownepihsr.github.io/tte-guide/"
   repo-url: "https://github.com/BrownEpiHSR/tte-guide"
   repo-actions: [edit, issue]
+  downloads: [pdf]
   page-footer:
     left: "Trial by Emulation, by Kevin W. McConeghy. Text and figures [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); code [MIT](https://github.com/BrownEpiHSR/tte-guide/blob/main/LICENSE)."
     right: "Built with [Quarto](https://quarto.org/)."
@@ -65,5 +66,17 @@ format:
     code-link: true
     code-fold: show
     callout-appearance: simple
+  pdf:
+    documentclass: scrreprt
+    papersize: letter
+    fontsize: 11pt
+    geometry:
+      - margin=1in
+    pdf-engine: xelatex
+    toc-depth: 2
+    number-sections: true
+    colorlinks: true
+    include-in-header: _latex/preamble.tex
+    include-before-body: _latex/before-body.tex
 
 editor: source

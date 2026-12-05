@@ -1,11 +1,188 @@
 # Strategies, cloning and artificial censoring {#sec-cloning}
 
-::: {.callout-warning}
-## Draft
-This chapter is a placeholder. Planned content:
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+source(here::here('R', 'ccw_functions.R'))
+```
 
-- The strategy table as the single definition of each strategy
-- Cloning: one copy per strategy at time zero
-- Artificial censoring rules for `never` and `deadline` strategies
-- End-of-follow-up flags, same-day tie rules, and why zero follow-up must be excluded at eligibility
-:::
+@sec-why-ccw introduced cloning and artificial censoring informally. This chapter states the rules
+precisely, because every later step (panels, weights, the cumulative incidence) depends on them, and small
+differences in the rules change the estimand.
+
+## Notation
+
+Event times are measured in whole days from time zero, day 0. For person $i$:
+
+| Symbol | Column | Meaning |
+|---|---|---|
+| $t_i^{A}$ | `t_trt` | Day of treatment initiation; $\infty$ (`Inf`) if not observed to initiate |
+| $t_i^{Y}$ | `t_outcome` | Day of the outcome, if it occurred before death; otherwise $\infty$ |
+| $t_i^{M}$ | `t_death` | Day of death; otherwise $\infty$ |
+| $t_i^{E}$ | `t_end` | Last day of available data (administrative end) |
+| $H$ | `i_study$horizon` | Analysis horizon (day 1080 in the running example) |
+| $g$ | `grace` | Deadline of the deadline strategy (day 360) |
+| $a$ | `strategy` | Assigned strategy, `never` or `deadline` |
+| $X_i^{a}$ | `time` | Last day of follow-up of the clone of person $i$ in strategy $a$ |
+
+`Inf` means "did not happen". A missing value (`NA`) is never a valid event time: it means the data are
+incomplete, and the code stops rather than guess.
+
+## The strategy table
+
+Each strategy is defined in one place, a table with one row per strategy. Every function that needs to
+know what a strategy means reads this table; nothing about a strategy is hard-coded elsewhere.
+
+```{r}
+#| label: strategy-table
+strategies <- tibble::tribble(
+  ~strategy  , ~type      , ~grace , ~final_window ,
+  'never'    , 'never'    , NA     , NA            ,
+  'deadline' , 'deadline' , 360    , 120
+)
+knitr::kable(strategies)
+```
+
+`type` selects the censoring rule. `grace` is the deadline $g$. `final_window` is used later to build the
+person-time panel (@sec-panels): it is the width of the last interval before the deadline, in which recent
+initiators are compared with people who reach the deadline untreated (@sec-weights). It does not change
+who is censored or when.
+
+## Cloning
+
+At time zero each eligible person is copied once per strategy. Each clone keeps the person's identifier and
+baseline covariates and is assigned one strategy. Both arms therefore contain exactly the same people at
+time zero, with the same covariate distribution: the balance that randomization would give, obtained by
+construction.
+
+Clones of the same person are not independent. Before anyone deviates from a strategy, a person's two
+clones share the same follow-up and the same events. This dependence is not a problem for point estimation,
+but it must be respected when estimating uncertainty (@sec-bootstrap).
+
+## Artificial censoring rules
+
+A clone is followed until its observed history becomes incompatible with its strategy. The day this
+happens is the artificial censoring day, $t_i^{C,a}$.
+
+- **never**: the clone deviates when the person initiates, so $t_i^{C,\text{never}} = t_i^{A}$.
+- **deadline**: a person who initiates on or before day $g$ never deviates. A person who has not
+  initiated by day $g$ deviates at $g$, so
+  $t_i^{C,\text{deadline}} = g$ if $t_i^{A} > g$, and $\infty$ otherwise.
+
+Follow-up of the clone ends at the first of the outcome, death, artificial censoring, the end of data, or
+the horizon:
+
+$$
+X_i^{a} = \min\{t_i^{Y},\ t_i^{M},\ t_i^{C,a},\ t_i^{E},\ H\}.
+$$
+
+Each clone ends in exactly one way, recorded in four mutually exclusive flags: `event` (the outcome),
+`cens_death` (death before the outcome, a competing event), `cens_art` (artificial censoring), and
+`cens_end` (end of data or the horizon). They sum to one for every clone, which the code checks.
+
+Two features of the deadline rule are worth stating explicitly.
+
+1. **Nobody in the deadline arm is censored before day $g$.** A person who has not yet initiated on day
+   200 is still consistent with "initiate by day 360". Their follow-up, and any outcome or death before
+   day $g$, counts in the deadline arm, exactly as it counts in the never arm.
+2. **The deadline arm censors at one moment.** All artificial censoring happens on day $g$, among people
+   still untreated, alive and outcome-free. This single decision is what the deadline weights model
+   (@sec-weights).
+
+## Six people, two clones each
+
+The table below follows six hypothetical people through both strategies, using the library function
+`f_clone()`. They are chosen to cover every case.
+
+```{r}
+#| label: toy-people
+toy <- data.table::data.table(
+  id = c('A', 'B', 'C', 'D', 'E', 'F'),
+  t_trt = c(45, 300, Inf, Inf, 400, Inf),
+  t_outcome = c(Inf, 500, 150, Inf, Inf, Inf),
+  t_death = c(Inf, Inf, Inf, 200, 800, Inf),
+  t_end = 1500
+)
+
+clones <- data.table::rbindlist(list(
+  never = f_clone(toy, outcome = 't_outcome', type = 'never'),
+  deadline = f_clone(toy, outcome = 't_outcome', type = 'deadline', grace = 360)
+), idcol = 'strategy')
+
+knitr::kable(clones[order(id, strategy), .(
+  id, strategy, t_trt, time, event, cens_death, cens_art, cens_end
+)])
+```
+
+- **A** initiates on day 45. The never clone is censored on day 45. The deadline clone has followed its
+  strategy and is followed to the horizon.
+- **B** initiates on day 300 and has the outcome on day 500. The never clone is censored on day 300, before
+  the outcome. The deadline clone counts the outcome.
+- **C** never initiates and has the outcome on day 150. The outcome occurs while C is consistent with both
+  strategies, so it counts in **both** arms.
+- **D** never initiates and dies on day 200. The death counts in both arms, for the same reason.
+- **E** initiates on day 400, after the deadline. The never clone is censored on day 400. The deadline clone
+  is censored on day 360: by then E had failed to follow "initiate by day 360".
+- **F** never initiates. The never clone is followed to the horizon. The deadline clone is censored on day
+  360.
+
+People C and D show why cloning avoids immortal time: events during the grace period are not assigned to
+whichever arm the person later turns out to follow; they count wherever the person was still consistent
+with the strategy.
+
+## Why artificial censoring needs weights
+
+Artificial censoring depends on treatment decisions, and treatment decisions depend on prognosis. In the
+never arm, the clones that remain at day 300 are people who had not initiated by then; if people at higher
+risk are less likely to initiate, the remaining never clones are increasingly high-risk. In the deadline
+arm, the people censored at day $g$ (those who did not initiate) can differ systematically from those who
+did. Ignoring this makes each arm's risk an average over a selected population.
+
+Inverse-probability-of-censoring weights correct for this under two conditions, stated formally for
+grace-period regimes in the appendix of @cain2010 and developed in @sec-weights:
+
+- **No unmeasured confounding of censoring:** given the measured covariates used in the censoring model,
+  whether a clone is artificially censored is independent of its future outcome.
+- **Positivity:** at every covariate pattern there is a nonzero probability of remaining uncensored. For the
+  deadline arm this means that, among people still untreated late in the grace period, some do and some do
+  not initiate before the deadline.
+
+## Same-day ties
+
+Event times are recorded in days, so two things can happen on the same day: a person can initiate and have
+the outcome, or die on the day of the deadline. Within a day the order is unknown, and a rule is needed.
+The default (`tie_rule = 'event_first'`) resolves ties as
+
+$$
+\text{outcome} \succ \text{death} \succ \text{artificial censoring} \succ \text{administrative end}.
+$$
+
+An outcome on the day of initiation therefore counts in the never arm, and a death on day $g$ counts in the
+deadline arm rather than being censored. The alternative (`'art_first'`) censors first. Neither rule is
+right in every application; what matters is that the rule is stated, applied identically in every arm and
+analysis, and audited. `f_clone()` stores the number of ties of each kind in `attr(., 'tie_diag')`, and
+@sec-diagnostics shows how to check them. If ties are frequent, the choice of rule can change the estimate,
+and both versions should be reported.
+
+## Zero follow-up must be excluded at eligibility
+
+A clone whose follow-up ends on day 0 contributes no person-time. This is not harmless. A person who
+initiates on day 0 would be censored at day 0 in the never arm, and so drop out of that arm only, while
+remaining in the deadline arm. The two arms would then no longer start with the same people, which is the
+point of cloning.
+
+The fix belongs in the eligibility criteria, not in the analysis: people who initiate, have the outcome, or
+die on or before the index date are not eligible, because the target trial would not have enrolled them.
+`f_clone()` stops with an error if any clone has zero follow-up, as a safety net
+(`i_study$allow_time0` overrides this but should not be needed).
+
+## Summary
+
+- The strategy table is the single definition of each strategy.
+- Cloning gives both arms the same people at time zero; clones of one person are dependent.
+- Never clones are censored at initiation; deadline clones are censored only at day $g$, if untreated.
+- Events while a person is consistent with both strategies count in both arms.
+- Artificial censoring is informative, so it needs weights, which need no unmeasured confounding of
+  censoring and positivity.
+- Tie rules and zero follow-up are design decisions, made explicitly and checked.

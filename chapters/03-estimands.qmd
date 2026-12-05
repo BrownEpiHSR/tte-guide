@@ -1,11 +1,184 @@
 # What is being estimated {#sec-estimands}
 
-::: {.callout-warning}
-## Draft
-This chapter is a placeholder. Planned content:
+```{r}
+#| label: setup
+#| include: false
+# Simulation results quoted in "How far apart are the strategies?": S2 (protective), primary CCW run,
+# outcome CIF risk difference at day 1080 (sim/mc_pilot.R, design pilot500).
+mc = read.csv(here::here('sim', 'results', 'pilot500_summary.csv'))
+mc = mc[mc$scenario == 'S2_protective' & mc$run_id == 'primary' & mc$outcome == 't_outcome', ]
+stopifnot(nrow(mc) == 1)
+```
 
-- "Initiate by day g" does not say *when* late initiators are treated
-- Three versions: `deadline_end` (T* = min[T_v, g]), `deadline_window`, `deadline_any`
-- Which one the standard CCW implementation targets, and how far apart they are (simulation)
-- Competing risks: cumulative incidence vs death-censored (net) risk as different estimands
-:::
+A strategy such as "initiate treatment by day 360" seems complete. It is not. It says *whether* everyone
+initiates by the deadline, but not *how* people who would not have initiated on their own come to be
+treated, or when. Different answers define different causal quantities, and they can differ by more than
+the statistical uncertainty of a typical study. This chapter uses the framework of @wanis2024grace to name
+the candidates, shows which one the standard CCW implementation estimates and what that requires of the
+data, and then turns to the second choice that defines the estimand: how death is handled.
+
+## Grace periods: natural and stochastic strategies
+
+A **grace period** relaxes a strict treatment rule by allowing a period during which treatment is not yet
+required. "Initiate by day $g$" is a single grace period that starts at time zero, the form used in most
+observational emulations since @cain2010. The appendix of @cain2010 already noted that "initiate within
+$m$ months" covers many versions of treatment, which differ in when, within the period, people start.
+
+@wanis2024grace formalized the distinction for sustained treatments, where grace periods allow breaks in
+adherence, and their definitions carry over directly to initiation. They distinguish two kinds of strategy.
+
+- Under a **natural grace-period strategy**, people take treatment as they naturally would during the
+  grace period, and anyone who reaches its end untreated must take treatment then. The rule uses each
+  person's *natural* treatment values.
+- Under a **stochastic grace-period strategy**, the investigator specifies the probability of treatment at
+  each time during the grace period, possibly depending on measured history, and treatment is forced at the
+  end as before. The rule depends on measured history and a randomizer, never on natural treatment values.
+
+For initiation, let $T_i^{A}$ denote the natural (latent) initiation time, the day person $i$ would initiate
+without intervention, and $T_i^{*}$ the initiation time under the strategy.
+
+| Strategy | Initiation time under the strategy | Code label (simulation) |
+|---|---|---|
+| Natural grace period, deadline $g$ | $T_i^{*} = \min(T_i^{A}, g)$: natural timing; anyone still untreated initiates *at* $g$ | `deadline_end` |
+| Natural, then stochastic in the final window | $T_i^{A}$ if $T_i^{A} < s$; otherwise a time in $[s, g]$ drawn from the natural initiation hazard restricted to that window | `deadline_window` |
+| Stochastic over the whole grace period | A time drawn from the natural initiation-time distribution conditional on initiation by $g$ | `deadline_any` |
+
+Here $s$ is the first day of the final interval before the deadline (day 241 in the running example,
+where that interval is `final_window` = 120 days wide). Many other stochastic strategies are possible: for example, a constant daily probability of
+initiation chosen by the investigator, or probabilities that differ by measured risk. The two stochastic
+versions in the table are the ones used in this book's simulations because they are natural comparisons
+for "initiate by day $g$": initiation concentrated late in the grace period, or spread across all of it.
+
+Because treatment that starts earlier has longer to act, a protective treatment whose effect does not depend
+on when it starts shows its smallest effect under the natural strategy and its largest under
+`deadline_any`.
+
+## Which strategy does CCW estimate?
+
+The standard CCW implementation (@sec-cloning) estimates the **natural grace-period strategy**,
+`deadline_end`. The reason is in the mechanics.
+
+- Before day $g$, no clone in the deadline arm is censored. People who have not yet initiated contribute
+  their natural, untreated follow-up, and their outcomes and deaths count.
+- At day $g$, clones still untreated are censored. From day $g + 1$ the weights let people who initiated
+  recently stand in for them.
+
+A person who did not initiate is therefore represented as untreated through day $g$ and, from day $g + 1$,
+as if treated: the trajectory of someone who initiates *at* the deadline. Results should be described as
+the effect of "initiation by day $g$, with natural timing before the deadline and initiation at the
+deadline for anyone not yet treated", not as the effect of initiation spread over the grace period.
+
+Three practical consequences follow.
+
+1. During the first $g$ days the two arms differ only through natural initiators. If uptake is low, the two
+   cumulative incidence curves nearly coincide until day $g$, by construction.
+2. People treated at the deadline contribute at most $H - g$ days of treated follow-up (720 of 1,080 days
+   in the running example).
+3. Risk ratios at the horizon are diluted by risk accumulated in the shared early period. The risk
+   difference and the full curves are easier to interpret.
+
+## What the natural strategy asks of the data
+
+@wanis2024grace show that the two kinds of strategy differ in what they require for identification, beyond
+the usual consistency assumption.
+
+**Positivity.** Within the grace period, positivity holds automatically for a natural strategy, because the
+strategy asks people to do what they would have done. At the end of the grace period it does not: the
+strategy forces treatment, so the data must contain people who, with the same history, actually initiated
+at that time. In observational data nobody is forced, and the number of people who happen to initiate on
+exactly day $g$ is small. The CCW implementation in this book handles this by borrowing **recent
+initiators**, those who initiated during the final interval, days $s$ to $g$, to represent what initiation at
+the deadline would have done for people still untreated (@sec-panels, @sec-weights). This is a working
+approximation, not an exact intervention on day $g$. It is adequate when the effect of treatment does not
+depend strongly on exactly when, within the final interval, it started, and when the covariates measured at
+the start of the final interval capture how recent initiators differ from those who reach the deadline
+untreated. A wider final interval gives more recent initiators but leans harder on that approximation.
+
+**Exchangeability.** Because the natural rule depends on natural treatment values, its identification can
+require stronger no-unmeasured-confounding conditions than a stochastic strategy when treatment affects
+survival: @wanis2024grace show that an unmeasured common cause of treatment decisions at different times
+can invalidate a natural strategy without invalidating a comparable stochastic one. They also show that
+when the investigator's probabilities equal the observed treatment probabilities, the natural and
+stochastic strategies share the same identifying formula. The same estimate can then still be read as the
+risk under a stochastic strategy that reproduces observed uptake, even if the conditions for the natural
+strategy fail [@wanis2024grace].
+
+**Interpretation and transportability.** A natural strategy keeps the uptake pattern of the study
+population. Its contrast therefore mixes the effect of treatment with the way people in this population
+came to be treated during the grace period. @wanis2024grace note that risks under natural strategies
+are less transportable to other populations than risks under stochastic strategies, and they recommend
+reporting risks under natural strategies alongside stochastic strategies with several levels of uptake.
+
+## How far apart are the strategies?
+
+The simulation in @sec-sim-data computes all three truths by intervening on initiation time in a large
+simulated population. In the protective scenario (outcome hazard ratio 0.7 after initiation), the true
+risk differences at day 1,080 are about $`r sprintf('%.3f', mc$truth_end)`$ (natural, `deadline_end`), $`r sprintf('%.3f', mc$truth_window)`$ (`deadline_window`),
+and $`r sprintf('%.3f', mc$truth_any)`$ (`deadline_any`).
+
+Over `r mc$n_rep` simulated datasets of 20,000 people, the mean CCW estimate was within Monte Carlo error of the
+natural-strategy truth. Its average distance from the other two truths was about `r round(abs(mc$zadj_window))` and `r round(abs(mc$zadj_any))` standard errors
+of that mean (allowing for simulation error in the truths). The pipeline recovers the strategy it
+implements, and that strategy is not interchangeable with the stochastic ones.
+
+Two cautions about this simulation. It favours the final-interval approximation: treatment acts at full
+strength immediately after initiation, so recent initiators are good stand-ins for initiation at day $g$.
+And it has no unmeasured confounding of initiation. Harder scenarios are part of the simulation study
+(@sec-sim-data).
+
+If the question of interest is a stochastic strategy, the standard CCW implementation does not answer it.
+@wanis2024grace estimate risks under stochastic grace-period strategies with the g-formula,
+inverse-probability weighting, and multiply robust estimators. Extending the pipeline in this direction is
+discussed in Part IV.
+
+## Competing risks: whose risk?
+
+The second choice that defines the estimand is how death is treated. In applied work of the author, as in most
+studies of older or sicker populations, many people die before they could have had the outcome. This high-attrition scenario is common for many pharmacoepidemiology applications and so is a major focus of this work. Death is a
+**competing event**: after death, the outcome cannot occur.
+
+Two quantities are commonly reported, and they answer different questions [@young2020].
+
+- **Cumulative incidence (CIF)**, $F_Y^{a}(t)$: the probability of having the outcome by day $t$ under
+  strategy $a$, in the world where people can die. This is what a patient or a health system experiences.
+  If a treatment reduces mortality, more people survive to be at risk of the outcome, and the CIF of the
+  outcome can rise even if the treatment has no effect on the outcome itself. The CIF contrast is a
+  *total* effect that includes this pathway.
+- **Net (death-censored) risk**, $F_Y^{a,\text{net}}(t)$: the probability of the outcome by day $t$ if
+  death could be prevented. It is computed from the outcome rates alone, treating death like censoring.
+  It describes a hypothetical world without death and requires additional, untestable assumptions to be
+  interpreted causally [@young2020].
+
+In this book the **CIF with death as a competing event is the primary estimand**. Net risk is computed from
+the same outcome model and reported as a sensitivity quantity, labelled as a different estimand. The effect
+of the strategies on all-cause death is reported alongside, because it is needed to interpret any
+difference in the outcome CIF.
+
+## The contrasts
+
+For each strategy the pipeline produces a standardized risk curve, the average over the baseline
+population of each person's predicted cumulative incidence (@sec-cif). The contrasts at the horizon $H$ are
+
+$$
+\text{RD} = F_Y^{\text{deadline}}(H) - F_Y^{\text{never}}(H), \qquad
+\text{RR} = \frac{F_Y^{\text{deadline}}(H)}{F_Y^{\text{never}}(H)},
+$$
+
+with the number needed to treat, $1/|\text{RD}|$, reported only when the interval for RD excludes zero.
+These contrast the risk had everyone followed each strategy, as defined above. They are often called
+per-protocol effects, by analogy with trials. The analogy is imperfect: in a trial the per-protocol effect
+also involves assignment, which can itself affect the outcome, whereas an observational emulation has no
+assignment and targets the effect of the treatment strategies themselves [@dahabreh2026assign].
+
+## Summary
+
+- "Initiate by day $g$" is a grace-period strategy and needs a rule for how people still untreated come to
+  be treated. Following @wanis2024grace, a *natural* strategy keeps natural timing and forces treatment at
+  $g$; a *stochastic* strategy lets the investigator specify the timing.
+- Standard CCW estimates the natural strategy (`deadline_end`). Describe results accordingly.
+- The natural strategy needs positivity at the deadline, which observational data rarely give exactly;
+  borrowing recent initiators from a final interval is a working approximation with its own assumptions.
+- Natural and stochastic strategies can differ by several standard errors, and natural-strategy risks
+  carry the study population's uptake pattern. The choice is substantive, not technical.
+- The primary quantity is the outcome CIF with death competing. Net risk is a different estimand, and the
+  effect on death is reported alongside.

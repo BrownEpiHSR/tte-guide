@@ -1,0 +1,24 @@
+# Review profile: a line-numbered PDF of the book for reading and marking up on paper.
+#
+#   quarto render --profile review --to pdf
+#
+# Settings here are merged over _quarto.yml. Output goes to _review/ (gitignored), so the book PDF in
+# _book/ is never overwritten. Executed results come from _freeze/ as usual.
+#
+# Reviewing only some chapters is NOT possible from this file: Quarto appends list values in a profile to
+# the ones in _quarto.yml, so a `book: chapters:` list here adds chapters instead of replacing them, and
+# rendering a single chapter (`quarto render chapters/04-panels.qmd --profile review --to pdf`) still
+# builds the whole book. A subset needs the chapter list moved out of _quarto.yml into profiles.
+# Until then, review the full PDF and skip to the chapters needed.
+
+project:
+  output-dir: _review
+
+format:
+  pdf:
+    # Lists here are appended to the ones in _quarto.yml: the later right margin overrides margin=1in, and
+    # review.tex is included after the book preamble.
+    geometry:
+      - right=1.75in
+    include-in-header:
+      - _latex/review.tex

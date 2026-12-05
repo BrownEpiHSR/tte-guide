@@ -1,7 +1,9 @@
-# Render the book and publish it to the gh-pages branch (served by GitHub Pages).
+# Render the book (HTML site and PDF) and publish it to the gh-pages branch (served by GitHub Pages).
+# TinyTeX is installed for the PDF; Quarto fetches any missing LaTeX packages during the render.
 # R is installed only so Quarto can link function names in code chunks (code-link: true, via downlit);
-# chunks are NOT executed here. Executed results come from the committed _freeze/ directory, so any chapter
-# whose code changed must still be re-rendered locally and its _freeze/ entry committed before pushing.
+# chunks are NOT executed here. Executed results come from the committed _freeze/ directory, which holds
+# one result per format (execute-results/html.json and tex.json), so any chapter whose code changed must
+# still be re-rendered locally in both formats (`quarto render`) and its _freeze/ entry committed.
 # renv is not restored in CI: RENV_ACTIVATE_PROJECT=false keeps .Rprofile from activating it, and the few
 # packages below go to the system library. Add a package here if its functions are called in a chunk.
 
@@ -26,6 +28,8 @@ jobs:
 
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          tinytex: true
 
       - name: Set up R
         uses: r-lib/actions/setup-r@v2

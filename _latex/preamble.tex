@@ -1,0 +1,9 @@
+% Book PDF preamble (format: pdf in _quarto.yml).
+% Wrap long lines in code and in printed output instead of running into the margin.
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,breaknonspaceingroup,commandchars=\\\{\}}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines,breakanywhere}
+% Tables: smaller type, and underscores in column names may break, so wide tables (protocol, notation,
+% clone examples, data.frame output with long names) fit the text width.
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\footnotesize\renewcommand{\_}{\textunderscore\allowbreak}}

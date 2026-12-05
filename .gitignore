@@ -54,6 +54,7 @@ rsconnect/
 **/*.quarto_ipynb
 # _freeze/ IS committed (stores executed results)
 /_example_cache/
+/_review/
 
 CLAUDE.md
 # Planning notes and Claude task files (kept local; plans also live in the claude.ai Project)

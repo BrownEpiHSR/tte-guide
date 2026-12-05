@@ -1,0 +1,13 @@
+% Review profile only (_quarto-review.yml): line numbers, 1.5 spacing, a DRAFT header with the render date.
+% Plain lineno: fvextra (book preamble, included first) already loads it without options, so options clash.
+\usepackage{lineno}
+\linenumbers
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{scrlayer-scrpage}
+\clearpairofpagestyles
+\ihead{DRAFT - for review}
+\ohead{\today}
+\ofoot{\pagemark}
+\pagestyle{scrheadings}
+\renewcommand*{\chapterpagestyle}{scrheadings}

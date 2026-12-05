@@ -1,8 +1,70 @@
 # Notation {#sec-notation}
 
-::: {.callout-warning}
-## Draft
-This chapter is a placeholder. Planned content:
+Symbols are defined where they first appear; this table collects them. Times are whole days from time
+zero (day 0). $\infty$ (`Inf` in code) means "did not happen".
 
-- Table of symbols used throughout the book
-:::
+## Indices
+
+| Symbol | Meaning |
+|---|---|
+| $i$ | Person, $i = 1, \ldots, N$ |
+| $a$ | Strategy: `never` or `deadline` |
+| $k$, $j$ | Interval of a strategy's grid |
+| $c$ | Cause: $Y$ (the outcome) or $M$ (death before the outcome) |
+| $b$ | Bootstrap replicate |
+
+## Design quantities
+
+| Symbol | Code | Meaning |
+|---|---|---|
+| $H$ | `i_study$horizon` | Analysis horizon (day 1080 in the running example) |
+| $g$ | `grace` | Deadline of the deadline strategy (day 360) |
+| $s$ | `grace - final_window + 1` | First day of the final interval before the deadline (day 241) |
+| $l_k$, $u_k$ | `t_int_srt`, `t_int_end` | First and last day of interval $k$ (inclusive) |
+| $w_k$ | `t_int_end - t_int_srt + 1` | Full width of interval $k$ |
+| $m_k$ | `t_mid` | Midpoint of interval $k$ |
+
+## Event times and follow-up
+
+| Symbol | Code | Meaning |
+|---|---|---|
+| $t_i^{A}$ | `t_trt` | Observed day of treatment initiation |
+| $t_i^{Y}$ | `t_outcome` | Day of the outcome, if before death |
+| $t_i^{M}$ | `t_death` | Day of death |
+| $t_i^{E}$ | `t_end` | Last day of available data |
+| $t_i^{C,a}$ | (`cens_art` day) | Day the clone in strategy $a$ is artificially censored |
+| $X_i^{a}$ | `time` | End of follow-up of the clone of person $i$ in strategy $a$ |
+| $e_{ik}^{a}$ | `ptime` | Observed exposure (days) of that clone in interval $k$ |
+| $T_i^{A}$ | (simulation: `T_v`) | Natural (latent) initiation time, the day person $i$ would initiate without intervention |
+| $T_i^{*}$ | | Initiation time under a strategy |
+
+## Models and weights
+
+| Symbol | Meaning |
+|---|---|
+| $Z_i$ | Baseline covariates in the outcome models |
+| $L_i(\cdot)$ | Covariates available to the censoring models at a given time (baseline and time-updated) |
+| $d_{cik}^{a}$ | Indicator that the record ends with cause $c$ |
+| $\lambda_{cik}^{a}$ | Rate of cause $c$ in interval $k$ |
+| $\alpha_c^{a}$, $f_c^{a}(\cdot)$, $\beta_c^{a}$ | Intercept, time spline and covariate coefficients of the rate model |
+| $U_i(s - 1)$ | Indicator of no initiation before day $s$ |
+| $R_i(g)$ | Indicator of availability for the deadline decision (alive, outcome-free, observed at $g$) |
+| $C_i(g)$ | Indicator of no initiation by $g$ in the decision set (censored at the deadline) |
+| $q_i$ | Probability of deadline censoring, $P\{C_i(g) = 1 \mid \cdot\}$ |
+| $\gamma_0$, $\gamma$ | Coefficients of the deadline decision model |
+| $q_{ik,\text{den}}^{a}$, $q_{ik,\text{num}}^{a}$ | Never-arm deviation probabilities, denominator and numerator models |
+| $W_i^{a}(k)$, $\widetilde W_i^{a}(k)$ | Artificial-censoring weight, before and after truncation |
+| $b_i$ | Person-level bootstrap weight ($b_i = 1$ for the point estimate) |
+
+## Risks
+
+| Symbol | Meaning |
+|---|---|
+| $\Lambda_{ik}^{a}$ | Total event rate, $\hat\lambda_{Yik}^{a} + \hat\lambda_{Mik}^{a}$ |
+| $\sigma_{ik}^{a}$ | Probability of remaining event-free through interval $k$, given event-free at its start |
+| $p_{Yik}^{a}$, $p_{Mik}^{a}$ | Conditional probability of the outcome / death in interval $k$ |
+| $S_i^{a}(k)$ | Event-free survival through interval $k$ |
+| $F_{Y,i}^{a}(k)$, $F_{M,i}^{a}(k)$ | Cumulative incidence of the outcome / death through interval $k$ |
+| $F_{Y,i}^{a,\text{net}}(k)$ | Net (death-censored) risk of the outcome |
+| $\hat F_{Y}^{a}(k)$ | Standardized cumulative incidence (average over the baseline cohort) |
+| RD, RR | Risk difference and risk ratio at the horizon, deadline vs never |
