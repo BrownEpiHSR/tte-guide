@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: >-
+  If you use this guide or its code, please cite it as below. Code is licensed under MIT;
+  the text and figures of the book are licensed under CC BY 4.0.
+type: software
+title: "Trial by Emulation: a guide to clone-censor-weight target trial emulation"
+abstract: >-
+  A guide to clone-censor-weight (CCW) target trial emulation: concepts, statistical background,
+  a worked example on simulated data with a known answer, diagnostics, and inference with the
+  paired Bayesian bootstrap. Code is MIT-licensed; text and figures are CC BY 4.0.
+authors:
+  - family-names: McConeghy
+    given-names: Kevin W.
+    affiliation: >-
+      Providence VA Medical Center; Brown University School of Public Health,
+      Dept. Health Services Research
+    orcid: "https://orcid.org/0000-0002-5056-0431"
+version: 0.2.0
+license: MIT
+repository-code: "https://github.com/BrownEpiHSR/tte-guide"
+url: "https://brownepihsr.github.io/tte-guide/"

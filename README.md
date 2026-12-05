@@ -28,6 +28,15 @@ renv::restore()
 
 then `quarto render` from the project root. Executed results are cached in `_freeze/`.
 
+## How to cite
+
+Citation metadata is in [`CITATION.cff`](CITATION.cff); GitHub shows it under "Cite this repository".
+
+## Licence
+
+- Code (`R/`, `sim/`, and the code chunks in the book): MIT, see [`LICENSE`](LICENSE).
+- Text and figures of the book: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [`LICENSE.md`](LICENSE.md).
+
 ## Author
 
 Kevin W. McConeghy, PharmD, PhD, MS. Providence VA Medical Center; Brown University School of Public

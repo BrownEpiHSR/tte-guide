@@ -1,6 +1,9 @@
 # Render the book and publish it to the gh-pages branch (served by GitHub Pages).
-# No R is installed: executed results come from the committed _freeze/ directory, so any chapter whose
-# code changed must be re-rendered locally and its _freeze/ entry committed before pushing.
+# R is installed only so Quarto can link function names in code chunks (code-link: true, via downlit);
+# chunks are NOT executed here. Executed results come from the committed _freeze/ directory, so any chapter
+# whose code changed must still be re-rendered locally and its _freeze/ entry committed before pushing.
+# renv is not restored in CI: RENV_ACTIVATE_PROJECT=false keeps .Rprofile from activating it, and the few
+# packages below go to the system library. Add a package here if its functions are called in a chunk.
 
 on:
   push:
@@ -8,6 +11,9 @@ on:
   workflow_dispatch:
 
 name: Quarto Publish
+
+env:
+  RENV_ACTIVATE_PROJECT: false
 
 jobs:
   build-deploy:
@@ -20,6 +26,19 @@ jobs:
 
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - name: Install R packages for code linking
+        run: |
+          install.packages(c(
+            'knitr', 'rmarkdown', 'downlit', 'xml2',
+            'data.table', 'here', 'tibble'
+          ))
+        shell: Rscript {0}
 
       - name: Render and publish to GitHub Pages
         uses: quarto-dev/quarto-actions/publish@v2

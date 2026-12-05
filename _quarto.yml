@@ -14,7 +14,7 @@ book:
   repo-url: "https://github.com/BrownEpiHSR/tte-guide"
   repo-actions: [edit, issue]
   page-footer:
-    left: "Trial by Emulation, by Kevin W. McConeghy"
+    left: "Trial by Emulation, by Kevin W. McConeghy. Text and figures [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); code [MIT](https://github.com/BrownEpiHSR/tte-guide/blob/main/LICENSE)."
     right: "Built with [Quarto](https://quarto.org/)."
     background: "#D9E3E4"
   announcement:

@@ -4,6 +4,10 @@
   - New book structure (Concepts, Statistical background, Worked example, Extensions)
   - Function library `R/ccw_functions.R` (generic identifiers); worked example ported from the standalone tutorial
   - Execution results frozen (`_freeze/`)
+  - Monte Carlo pilots in `sim/`: point-estimate bias in S1 (null) and S2 (protective), R = 100 and R = 500
+    per scenario, the latter with independent seeds and a no-IPCW comparison
+  - Site published with GitHub Pages (built by a GitHub Action); function links in code chunks work online
+  - Licence (code MIT, text and figures CC BY 4.0) and `CITATION.cff` added
 
 ## Version 0.1 06/16/2026
   - Switch to BrownEpiHSR github
