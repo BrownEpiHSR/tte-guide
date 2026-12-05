@@ -337,6 +337,9 @@ f_grid <- function(
 # tv     : optional time-varying panel (data.table keyed by id, t_int_srt, t_int_srt_dt)
 # tv_vars: columns to take from `tv`
 # row_filter: optional function(pnl) -> pnl, applied BEFORE the tv join (cheap landmark extraction)
+# Time-varying covariates are joined on day l_k (t_int_srt). The tv panel must be built so the value for
+# day l_k uses only measurements made by day l_k - 1 (convention fixed 2026-12-05; enforced once a
+# time-varying DGP exists).
 f_panel <- function(
   clones,
   grid,
@@ -410,7 +413,8 @@ f_panel <- function(
 #  (1) per clone, sum(ptime) == time  (no follow-up lost or double counted)
 #  (2) per clone, interval event/censor flags sum to the clone-level flags
 #  (3) baseline (0,0) rows carry no events;
-#      clones with time == 0 would violate this and are counted, not hidden.
+#      clones with time == 0 would violate this; they are counted in the summary, and any flag on a
+#      baseline row stops.
 f_panel_checks <- function(pnl, clones) {
   real <- pnl[is_baseline == FALSE]
   per <- real[,
@@ -450,6 +454,16 @@ f_panel_checks <- function(pnl, clones) {
     pnl[is_baseline == TRUE, sum(int_event + int_art + int_death + int_end)]
   } else {
     NA_integer_
+  }
+  if (!is.na(base_flags) && base_flags > 0) {
+    stop(
+      sprintf(
+        'Panel invariants violated: %d end-of-follow-up flag(s) on baseline (0,0) rows ',
+        base_flags
+      ),
+      '(a clone with zero follow-up, or a grid without its bookkeeping row)',
+      call. = FALSE
+    )
   }
   data.table::data.table(
     n_clones = nrow(clones),
@@ -507,7 +521,8 @@ f_make_X <- function(d, tk, bk, vars = character(0), use_time = TRUE) {
   X
 }
 
-# ---- GLM wrapper (fastglm, pivoted QR) with diagnostics ---------------------------
+# ---- GLM wrapper (fastglm) with diagnostics ---------------------------------------
+# LDLT Cholesky (fastglm method 3), which falls back to pivoted QR when the design is singular.
 f_fit_glm <- function(X, y, family, weights, offset = NULL) {
   if (is.null(offset)) {
     offset <- rep(0, length(y))
@@ -767,7 +782,8 @@ f_cif_std <- function(fit_d, fit_m, pop, om_vars, bb_pop, grid, tk, bk) {
 
 # ---- main entry point ---------------------------------------------------------------------------
 # file   : panel .rds written by f_prepare_panels()
-# spec   : list(strategy, type, grace, outcome)
+# spec   : list(strategy, type, grace, final_window, outcome); final_window is required for deadline
+#          strategies (the prediction grid is checked against f_grid())
 # om_vars: outcome-model covariates (baseline only). character(0) -> unadjusted.
 # ipw_vars: censoring-model covariates; used only if ipcw = TRUE
 # std_pop: data.table(id, om_vars) for ALL eligible people
@@ -900,6 +916,31 @@ f_estimate <- function(
   # 5. standardize to the full baseline cohort -----------------------------------------------------
   grid <- unique(dta[, .(t_int_srt, t_int_end)])
   data.table::setorder(grid, t_int_srt)
+  # The grid comes from the panel. An interval with nobody at risk would be missing from it and silently
+  # skipped in the CIF accumulation, so it must equal the strategy's full grid.
+  if (type == 'deadline' && (is.null(spec$final_window) || is.na(spec$final_window))) {
+    stop('spec$final_window is required for deadline strategies', call. = FALSE)
+  }
+  g_ref <- f_grid(
+    type,
+    grace = if (is.null(spec$grace)) NA else spec$grace,
+    final_window = if (is.null(spec$final_window)) NA else spec$final_window
+  )[is_baseline == FALSE]
+  key_pnl <- paste(grid$t_int_srt, grid$t_int_end, sep = '-')
+  key_ref <- paste(g_ref$t_int_srt, g_ref$t_int_end, sep = '-')
+  if (!identical(key_pnl, key_ref)) {
+    miss <- setdiff(key_ref, key_pnl)
+    extra <- setdiff(key_pnl, key_ref)
+    stop(
+      sprintf(
+        'Prediction grid from the panel differs from f_grid() for %s (intervals as start-end days). Missing: %s. Extra: %s',
+        spec$strategy,
+        if (length(miss)) paste(miss, collapse = ', ') else 'none',
+        if (length(extra)) paste(extra, collapse = ', ') else 'none'
+      ),
+      call. = FALSE
+    )
+  }
   grid[, `:=`(
     t_mid = (t_int_srt + t_int_end) / 2,
     width = t_int_end - (t_int_srt - 1)
@@ -920,6 +961,19 @@ f_estimate <- function(
       death_rank_ok = if (!is.null(fit_m)) fit_m$rank_ok else NA,
       aliased = paste(c(fit_d$aliased, fit_m$aliased), collapse = ',')
     ),
+    # Censoring-model fits, same layout as `flags`: den = deadline decision model or never-arm denominator,
+    # num = never-arm numerator (NA for deadline). NULL when no censoring model is fitted.
+    flags_censoring = if (!is.null(cens)) {
+      data.table::data.table(
+        den_conv = cens$fit$conv_ok,
+        den_rank_ok = cens$fit$rank_ok,
+        num_conv = if (!is.null(cens$fit_num)) cens$fit_num$conv_ok else NA,
+        num_rank_ok = if (!is.null(cens$fit_num)) cens$fit_num$rank_ok else NA,
+        aliased = paste(c(cens$fit$aliased, cens$fit_num$aliased), collapse = ',')
+      )
+    } else {
+      NULL
+    },
     weights = list(
       cap = cap,
       all = f_wt_summary(dta$w_all),
@@ -1229,10 +1283,11 @@ f_effect_summary <- function(draws) {
     by = c('contrast_id', 'measure', 'outcome', 't_int_end'),
     all.x = TRUE
   )
-  # NNT/NNH only when the RD interval excludes 0; bounds from the RD interval (monotone transform)
+  # NNT/NNH (point and bounds) only when the RD interval excludes 0; bounds from the RD interval (monotone
+  # transform). Otherwise all NA, including the label.
   res[, excl0 := !is.na(rd_lo) & (rd_lo > 0 | rd_hi < 0)]
   res[, `:=`(
-    nnt = 1 / abs(rd),
+    nnt = data.table::fifelse(excl0, 1 / abs(rd), NA_real_),
     nnt_lo = data.table::fifelse(
       excl0,
       1 / pmax(abs(rd_lo), abs(rd_hi)),
@@ -1243,7 +1298,11 @@ f_effect_summary <- function(draws) {
       1 / pmin(abs(rd_lo), abs(rd_hi)),
       NA_real_
     ),
-    nnt_lab = data.table::fifelse(rd < 0, 'NNT', 'NNH')
+    nnt_lab = data.table::fifelse(
+      excl0,
+      data.table::fifelse(rd < 0, 'NNT', 'NNH'),
+      NA_character_
+    )
   )]
   res[]
 }

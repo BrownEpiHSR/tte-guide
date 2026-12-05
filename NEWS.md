@@ -8,6 +8,15 @@
     per scenario, the latter with independent seeds and a no-IPCW comparison
   - Site published with GitHub Pages (built by a GitHub Action); function links in code chunks work online
   - Licence (code MIT, text and figures CC BY 4.0) and `CITATION.cff` added
+  - Function library checks and output (no change to estimates or analytic defaults):
+    - `f_panel_checks()` now stops when a baseline (0,0) row carries an end-of-follow-up flag (it was only
+      counted before)
+    - `f_estimate()` stops if the prediction grid taken from the panel differs from the strategy's
+      `f_grid()`; deadline specs must now include `final_window`
+    - `f_estimate()` returns convergence / rank / aliasing flags for the censoring-model fits
+      (`flags_censoring`)
+    - `f_effect_summary()`: the point NNT/NNH and its label are `NA` when the RD interval includes 0 (only the
+      bounds were `NA` before)
 
 ## Version 0.1 06/16/2026
   - Switch to BrownEpiHSR github

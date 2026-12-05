@@ -124,8 +124,8 @@ knitr::kable(clones[order(id, strategy), .(
 - **D** never initiates and dies on day 200. The death counts in both arms, for the same reason.
 - **E** initiates on day 400, after the deadline. The never clone is censored on day 400. The deadline clone
   is censored on day 360: by then E had failed to follow "initiate by day 360".
-- **F** never initiates. The never clone is followed to the horizon. The deadline clone is censored on day
-  360.
+- **F** never initiates. The never clone is followed to the horizon. The deadline clone is censored on
+  day 360.
 
 People C and D show why cloning avoids immortal time: events during the grace period are not assigned to
 whichever arm the person later turns out to follow; they count wherever the person was still consistent

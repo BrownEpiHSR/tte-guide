@@ -69,6 +69,10 @@ The cloning and the panels do not change: they are deterministic functions of th
 definitions, so they are built once and reused. Skipping any of steps 1 to 4 inside the replicates would
 treat an estimated quantity as known and make the intervals too narrow.
 
+If a model fails to fit inside a replicate, that replicate is dropped for the affected strategy and
+outcome, and therefore from contrasts that use them, and the failure is logged. `f_rep_counts()` reports
+how many replicates each estimate rests on; check it before reporting intervals (@sec-diagnostics).
+
 ## Intervals and number of replicates
 
 The interval for a risk or a contrast is formed from the 2.5th and 97.5th percentiles of its distribution

@@ -5,15 +5,19 @@
 #| include: false
 # Simulation results quoted in "Weights help even when confounding is baseline only" (sim/mc_pilot.R, design
 # pilot500), outcome CIF risk difference at day 1080: bias of the no-IPCW run against deadline_end in S2
-# (in Monte Carlo SEs, zadj_end), and the empirical SE of the primary run relative to no-IPCW in S1.
+# (in Monte Carlo SEs, zadj_end), and the empirical SE of the primary run relative to no-IPCW in S2
+# (protective, se_lo) and S1 (null, se_hi).
 mc <- read.csv(here::here('sim', 'results', 'pilot500_summary.csv'))
 mc <- mc[mc$outcome == 't_outcome', ]
 z_s2 <- mc$zadj_end[mc$scenario == 'S2_protective' & mc$run_id == 'noipcw']
-se_s1 <- mc$emp_se[mc$scenario == 'S1_null' & mc$run_id %in% c('primary', 'noipcw')]
-names(se_s1) <- mc$run_id[mc$scenario == 'S1_null' & mc$run_id %in% c('primary', 'noipcw')]
-stopifnot(length(z_s2) == 1, setequal(names(se_s1), c('primary', 'noipcw')))
+se <- mc[mc$run_id %in% c('primary', 'noipcw'), c('scenario', 'run_id', 'emp_se')]
+se <- reshape(se, idvar = 'scenario', timevar = 'run_id', direction = 'wide')
+se_pct <- setNames(round(100 * (se$emp_se.primary / se$emp_se.noipcw - 1)), se$scenario)
+stopifnot(length(z_s2) == 1, setequal(names(se_pct), c('S1_null', 'S2_protective')))
 noipcw_z <- round(abs(z_s2))
-se_pct <- round(100 * (se_s1[['primary']] / se_s1[['noipcw']] - 1))
+se_lo <- se_pct[['S2_protective']]
+se_hi <- se_pct[['S1_null']]
+stopifnot(se_lo <= se_hi) # the sentence reads low to high: protective, then null
 ```
 
 Artificial censoring removes clones when their data stop matching their strategy (@sec-cloning). Who is
@@ -60,6 +64,11 @@ $$
 The model has no time spline and no exposure offset: it describes one decision over an interval of common
 width, not a censoring rate that varies over time. Covariates must describe information available at the
 start of the final interval, not measurements made after a person initiated within it.
+
+In the code, a time-updated covariate enters interval $k$ with the value recorded for day $l_k$ in the
+covariate panel, and that panel must be built so the value for day $l_k$ uses only measurements made by
+day $l_k - 1$. For the decision model this makes $L_i(s - 1)$ the value attached to the final interval.
+The worked example uses baseline covariates only, so the convention is not exercised there.
 
 The predicted probability of *not* being censored is $1 - \hat q_i$. Before truncation, the weight on each
 outcome record is
@@ -123,7 +132,7 @@ remaining uncensored to the *start* of the interval.
 Both are approximations to a continuous-time process observed in discrete intervals; they differ in how
 they treat censoring and outcomes that occur in the same interval. The library's default
 (`lag_wt = FALSE`) is the through-interval weight; the lagged version is available as a sensitivity
-analysis. In our simulations the two estimates differed by at most 0.0001 on the risk-difference scale. With wider intervals,
+analysis. In our simulations the two estimates of the outcome risk difference differed by at most 0.0001. With wider intervals,
 or a strong association between initiation and outcome risk within an interval, they can differ, and the
 result should be shown both ways.
 
@@ -135,7 +144,18 @@ Large weights make estimates unstable. In each strategy-outcome fit, weights are
 percentile of their distribution across the retained person-interval records:
 $\widetilde{W}_i^{a}(k) = \min\{W_i^{a}(k), c\}$, where $c$ is that percentile (`trunc = 0.999`). The cap is
 estimated from the data, so it is re-estimated in every bootstrap replicate along with the weights
-themselves (@sec-bootstrap). Truncation trades a little bias for less variance; how much it changes the
+themselves (@sec-bootstrap).
+
+The percentile is unweighted and is taken over all retained records of the fit, including the many
+whose weight is exactly one: in the deadline arm, every record up to the deadline and every record of
+a clone that initiated before the final interval. The cap therefore depends on how many records sit at
+one as well as on the upper tail of the weights. If more than 99.9% of records had weight one, the cap
+would be one and the weights would be removed entirely. Other conventions are in use, such as taking
+the percentile among weights greater than one, weighting it by $b_i$, or truncating at a fixed value
+[@cole2008]. None is clearly best, and the choice should be reported and varied in a sensitivity
+analysis.
+
+Truncation trades a little bias for less variance; how much it changes the
 estimate is a diagnostic in its own right (@sec-diagnostics).
 
 The **analysis weight** that enters both cause-specific rate models is $b_i\, \widetilde{W}_i^{a}(k)$, the
@@ -168,8 +188,8 @@ depends less on the outcome model being exactly right. A related point, in a dif
 the appendix of @cain2010, which shows that weighting can be needed for grace-period regimes even when
 treatment probabilities do not depend on covariates.
 
-The weights also cost precision: in the same simulations the empirical standard error was about `r se_pct`% larger
-with them. At the sample size of the simulation the unweighted estimator had the smaller mean squared error;
+The weights also cost precision: in the same simulations the empirical standard error was `r se_lo`% to `r se_hi`% larger
+with them (protective and null scenarios). At the sample size of the simulation the unweighted estimator had the smaller mean squared error;
 because bias does not shrink with sample size while variance does, the weighted estimator should have the
 smaller error in the large cohorts typical of claims data.
 

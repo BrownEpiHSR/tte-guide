@@ -4,9 +4,10 @@
 # expensive steps (truth, data, panels, bootstrap) run once per cache key. Requires _example-settings.R.
 
 ## ---- truth ----
+dl = strategies[strategies$strategy == 'deadline', ]   # deadline and final window come from the strategy table
 tr = f_cache('truth', {
   set.seed(seed_truth)
-  f_sim_truth(p, H = i_study$horizon, grace = 360, final_window = 120)
+  f_sim_truth(p, H = i_study$horizon, grace = dl$grace, final_window = dl$final_window)
 })
 tr_out = tr[tr$outcome == 'outcome', ]
 risk = setNames(tr_out$truth, tr_out$strategy)   # true day-1080 outcome risk by strategy
@@ -21,7 +22,8 @@ d = f_cache('data', {
 })
 
 ## ---- clone ----
-cl = f_clone(d, outcome = 't_outcome', type = 'deadline', grace = 360)
+dl = strategies[strategies$strategy == 'deadline', ]
+cl = f_clone(d, outcome = 't_outcome', type = 'deadline', grace = dl$grace)
 
 ## ---- panels-all ----
 panel_dir = file.path(cache_dir, 'panels')
@@ -31,7 +33,9 @@ chk = f_cache('panel_checks', f_prepare_panels(d, strategies, outcomes, panel_di
 # note the authors favor a non-standard R package `fastglm` to speed computation
 # the f_estimate() can be easily modified to other models, or glm()
 std_pop = d[, .(id, L1, age)]
-spec_dl = list(strategy = 'deadline', type = 'deadline', grace = 360, outcome = 't_outcome')
+dl = strategies[strategies$strategy == 'deadline', ]
+spec_dl = list(strategy = 'deadline', type = 'deadline', grace = dl$grace, final_window = dl$final_window,
+               outcome = 't_outcome')
 e = f_cache('fit_deadline_t_outcome',
             f_estimate(file.path(panel_dir, 'panel_deadline_t_outcome.rds'), spec_dl,
                        om_vars = c('L1', 'age'), ipw_vars = c('L1', 'age'), std_pop = std_pop,

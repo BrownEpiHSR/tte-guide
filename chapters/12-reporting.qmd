@@ -14,28 +14,215 @@ knitr::read_chunk(here::here('chapters', '_example-build.R'))
 #| ref.label: !expr c('data', 'panels-all', 'estimate-one', 'bootstrap', 'contrasts')
 ```
 
-This chapter reports the contrasts estimated in @sec-pipeline (`res`, read from the cache).
-
-::: {.callout-warning}
-## Draft
-Planned content not yet written:
-
-- Cohort description for cloned data
-- Cumulative incidence curves
-- Small-cell suppression
-- A reporting checklist
-:::
-
-## Competing-risk CIF and net risk
-
-`measure == 'cif'` is the competing-risk CIF (death is a competing event; the primary estimand). `measure == 'net'` is the risk if death were removed (a different, stronger estimand that is not identified without further assumptions; report as a sensitivity analysis only).
-
-```{r contrasts-both}
-res[outcome == 't_outcome' & t_int_end == 1080,
-    .(measure, ref = round(ref, 4), trt = round(trt, 4),
-      rd = round(rd, 4), rd_lo = round(rd_lo, 4), rd_hi = round(rd_hi, 4),
-      rr = round(rr, 3), rr_lo = round(rr_lo, 3), rr_hi = round(rr_hi, 3))]
+```{r}
+#| label: horizon-results
+#| include: false
+r_h = res[t_int_end == i_study$horizon]
+p1 = r_h[outcome == 't_outcome' & measure == 'cif']   # primary result
+g_dl = strategies$grace[strategies$strategy == 'deadline']
+s_dl = g_dl - strategies$final_window[strategies$strategy == 'deadline'] + 1
 ```
+
+A CCW analysis produces more intermediate objects than a conventional cohort study: two copies of every
+person, artificial censoring, weights, and replicate-based intervals. A reader needs enough of these to
+judge the design and the analysis, but not so many that the result is buried. This chapter reports the run
+of @sec-pipeline (the objects are read from the cache) in the order a paper would: the cohort, the clones,
+the risk curves, the contrasts at the horizon, and a sentence stating the result. It ends with small-cell
+rules and a checklist.
+
+## The cohort
+
+Table 1 of a CCW study describes the **people**, not the arms. The two arms are copies of the same people,
+so their baseline characteristics are identical by construction, and a table "by arm" carries no
+information. What is informative is how people who started treatment during the grace period differed from
+those who did not, because that is the imbalance the design and the weights have to handle. Three groups
+follow from the deadline strategy: initiation before the final interval (before day $s$ =
+`r s_dl`), initiation in the final interval (days `r s_dl` to `r g_dl`), and no initiation by the deadline.
+
+```{r}
+#| label: table1
+tab1 = d[, .(
+  n = f_fmt_n(.N),
+  L1 = f_fmt_npct(sum(L1), .N),
+  age_mean_sd = f_fmt_msd(age)
+), keyby = .(group = data.table::fcase(
+  t_trt < s_dl, '1. Initiated before the final interval',
+  t_trt <= g_dl, '2. Initiated in the final interval',
+  default = '3. Not initiated by the deadline'
+))]
+tab1 = rbind(tab1, d[, .(group = 'All', n = f_fmt_n(.N), L1 = f_fmt_npct(sum(L1), .N),
+                         age_mean_sd = f_fmt_msd(age))])
+knitr::kable(tab1, caption = 'Baseline characteristics by initiation during the grace period')
+```
+
+Group 3 includes people who died or had the outcome before day `r g_dl` without initiating; the clones that
+are artificially censored at the deadline are the members of group 3 still alive, outcome-free and observed
+on that day. Group 2 is the group whose weights carry the deadline arm after day `r g_dl` (@sec-weights).
+In this simulation the groups differ in `L1` and `age` as the data-generating process intends
+(@sec-sim-data).
+
+## The clones
+
+A second table describes follow-up in each arm: how many clones there are, how their follow-up ended, and
+how much person-time they contribute. It shows the reader how much information artificial censoring removes
+from each arm and when.
+
+```{r}
+#| label: clone-table
+cl_nv = f_clone(d, outcome = 't_outcome', type = 'never')
+cl_dl = f_clone(d, outcome = 't_outcome', type = 'deadline', grace = g_dl)
+cl_both = rbind(cl_nv[, .(strategy = 'never', time, event, cens_death, cens_art, cens_end)],
+                cl_dl[, .(strategy = 'deadline', time, event, cens_death, cens_art, cens_end)])
+clone_tab = cl_both[, .(
+  clones = f_fmt_n(.N),
+  outcome = f_fmt_npct(sum(event), .N),
+  death = f_fmt_npct(sum(cens_death), .N),
+  artificially_censored = f_fmt_npct(sum(cens_art), .N),
+  reached_horizon = f_fmt_npct(sum(cens_end), .N),
+  person_years = formatC(sum(time) / 365.25, format = 'f', digits = 0, big.mark = ',')
+), keyby = strategy]
+knitr::kable(clone_tab, caption = 'Clones by strategy: how follow-up ended (unweighted)')
+```
+
+These counts are unweighted. In the never arm, clones are censored when they initiate, at any time during
+follow-up. In the deadline arm, censoring happens only on day `r g_dl`, to clones that had not initiated.
+The numbers of outcomes are not a comparison of the strategies: after censoring, each arm is a selected
+subset, and only the weighted, standardized risks below estimate what would happen under each strategy.
+
+## Risk curves
+
+The cumulative incidence curves show the whole follow-up, not only the horizon. They show when the arms
+separate, which for a deadline strategy should be gradual during the grace period and continue after the
+deadline. Shaded bands are pointwise 95% percentile intervals from the bootstrap replicates; they are not
+simultaneous bands for the whole curve.
+
+```{r}
+#| label: fig-cif
+#| fig-cap: 'Standardized cumulative incidence of the outcome (death competing) under each strategy (left) and the risk difference, deadline minus never (right). Bands: pointwise 95% intervals.'
+#| fig-width: 9
+#| fig-height: 4
+cv = res[outcome == 't_outcome' & measure == 'cif'][order(t_int_end)]
+day = c(0, cv$t_int_end)
+op = par(mfrow = c(1, 2), mar = c(4.5, 4.5, 1, 1))
+plot(day, c(0, cv$ref), type = 'n', ylim = c(0, max(cv$ref_hi, cv$trt_hi)),
+     xlab = 'Days since time zero', ylab = 'Cumulative incidence')
+polygon(c(day, rev(day)), c(0, cv$ref_lo, rev(c(0, cv$ref_hi))), col = grey(0.85), border = NA)
+polygon(c(day, rev(day)), c(0, cv$trt_lo, rev(c(0, cv$trt_hi))), col = grey(0.7, 0.5), border = NA)
+lines(day, c(0, cv$ref), lty = 1, lwd = 2)
+lines(day, c(0, cv$trt), lty = 2, lwd = 2)
+abline(v = g_dl, lty = 3)
+legend('topleft', c('never', 'deadline'), lty = c(1, 2), lwd = 2, bty = 'n')
+plot(day, c(0, cv$rd), type = 'n', ylim = range(0, cv$rd_lo, cv$rd_hi, na.rm = TRUE),
+     xlab = 'Days since time zero', ylab = 'Risk difference')
+polygon(c(day, rev(day)), c(0, cv$rd_lo, rev(c(0, cv$rd_hi))), col = grey(0.85), border = NA)
+lines(day, c(0, cv$rd), lwd = 2)
+abline(h = 0, v = g_dl, lty = 3)
+par(op)
+```
+
+The dotted vertical line marks the deadline. Risks are estimated at the end of each interval; the lines join
+those points and say nothing about the shape of the curve within an interval.
+
+## Contrasts at the horizon
+
+The main table gives, for each analysis, the risk under each strategy, the risk difference, the risk ratio,
+and the number needed to treat or harm when the interval for the risk difference excludes zero
+(@sec-cif). The net risk and all-cause death rows are labelled for what they are.
+
+- **Outcome, CIF.** The primary estimand: the risk of the outcome by day `r i_study$horizon`, with death as a
+  competing event.
+- **Outcome, net risk.** The risk if death could be removed. It is a different estimand, identified only
+  under additional assumptions about death (@sec-estimands), and belongs in a sensitivity analysis, not next to the primary result as if it were an
+  alternative estimate of the same thing.
+- **All-cause death.** Not an estimand of interest here but a check: in this simulation treatment does not
+  affect death, so the difference should be close to zero (@sec-sim-data). In real data, a large "effect" on
+  death that the treatment cannot plausibly cause is a warning sign of residual confounding
+  (@sec-negative-controls).
+
+```{r}
+#| label: contrast-table
+tab = r_h[(outcome == 't_outcome') | (outcome == 't_death' & measure == 'cif')]
+tab[, analysis := data.table::fcase(
+  outcome == 't_outcome' & measure == 'cif', 'Outcome, CIF (primary)',
+  outcome == 't_outcome' & measure == 'net', 'Outcome, net risk (sensitivity)',
+  outcome == 't_death', 'All-cause death (check)')]
+knitr::kable(
+  tab[order(analysis), .(
+    analysis,
+    never = f_fmt_pct_ci(ref, ref_lo, ref_hi),
+    deadline = f_fmt_pct_ci(trt, trt_lo, trt_hi),
+    risk_difference = f_fmt_pct_ci(rd, rd_lo, rd_hi),
+    rr = f_fmt_num_ci(rr, rr_lo, rr_hi, digits = 2),
+    nnt_nnh = data.table::fifelse(is.na(nnt), '-',
+                                  sprintf('%s %.0f (%.0f, %.0f)', nnt_lab, nnt, nnt_lo, nnt_hi))
+  )],
+  caption = sprintf('Risks and contrasts at day %d (%d bootstrap replicates; 95%% percentile intervals)',
+                    i_study$horizon, B)
+)
+```
+
+The worked example uses `r B` replicates so that the book builds quickly. Percentile intervals from so few
+replicates are unstable in their second digit; a reported analysis should use at least 1,000, and preferably
+2,000 (@sec-bootstrap).
+
+## Stating the result
+
+The sentence that reports the primary result should name the strategies as they were defined, including
+what happens to people still untreated at the deadline, and should name the competing event. For the
+natural grace-period strategy estimated here (@sec-estimands), a faithful version is:
+
+> Under a strategy in which everyone starts treatment by day `r g_dl`, at the time they naturally would or
+> on day `r g_dl` if not before, the standardized `r i_study$horizon`-day risk of the outcome, with death as
+> a competing event, was `r f_fmt_pct_ci(p1$trt, p1$trt_lo, p1$trt_hi)`, compared with
+> `r f_fmt_pct_ci(p1$ref, p1$ref_lo, p1$ref_hi)` under no treatment (risk difference
+> `r f_fmt_pct_ci(p1$rd, p1$rd_lo, p1$rd_hi)`).
+
+Two shorter versions are common and should be avoided. "Initiation within 360 days reduced the risk by ..."
+leaves out the timing of late initiation, which changes the answer (@sec-estimands). "Treatment reduced the
+risk by ..." suggests a comparison of treated with untreated time. The contrast is between two strategies,
+and under the deadline strategy everyone spends part of the grace period untreated, some of them all of it.
+
+## Small cells
+
+Data-use agreements often forbid publishing counts between 1 and a threshold (for example 10). The
+formatting helpers suppress such counts when `i_study$min_cell` is set (here `r i_study$min_cell`):
+
+```{r}
+#| label: small-cells
+f_fmt_n(c(0, 4, 10, 11, 2500))
+f_fmt_npct(c(0, 4, 250), 20000)
+```
+
+Three points are easy to miss. Zero is not suppressed, because it is not a small cell in the usual sense;
+check whether your agreement says otherwise. A suppressed count can often be recovered by subtraction from
+a total in the same table, so complementary cells may need suppressing too. And modelled quantities, such as
+standardized risks, are not counts, but a curve that steps at a single event late in follow-up can reveal
+one; report risks at fixed times where numbers at risk are adequate.
+
+## A reporting checklist
+
+Report CCW analyses following the general guidance for target trial emulations [@cashin2025target], and in
+particular:
+
+1. **The target trial.** Eligibility, time zero, strategies, follow-up, outcome and competing events, causal
+   contrast: the protocol table of @sec-why-ccw, with the emulation of each element.
+2. **The strategies, exactly.** The grace period, the deadline, what the deadline strategy assumes about
+   people untreated at the deadline (natural or stochastic timing; @sec-estimands), and the tie rule for
+   same-day events.
+3. **The estimand.** The CIF with death competing as primary; any net-risk result labelled as a different
+   estimand.
+4. **The models.** Interval grid (including the width of the final interval), outcome and death model
+   specification, covariates of each censoring model, and the truncation rule (@sec-weights).
+5. **Diagnostics.** Weight distribution and effective sample size, covariate balance against the correct
+   target, positivity at the decision interval, model convergence flags, and the number of successful
+   bootstrap replicates (@sec-diagnostics).
+6. **Inference.** The bootstrap scheme (person-level Bayesian bootstrap, paired across arms), number of
+   replicates, interval type, and what was re-estimated in each replicate (@sec-bootstrap).
+7. **The cohort and clone tables** shown above, and the curves over the whole follow-up.
+8. **Sensitivity analyses**, at least for the truncation rule and the never-arm weight timing, and a
+   negative-control outcome or bias analysis where residual confounding is plausible (@sec-negative-controls,
+   @sec-bias-analysis).
+9. **Reproducibility.** Software and package versions, random seeds, and a citable version of the code.
 
 ## Session information
 

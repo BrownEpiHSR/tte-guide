@@ -68,3 +68,15 @@ zero (day 0). $\infty$ (`Inf` in code) means "did not happen".
 | $F_{Y,i}^{a,\text{net}}(k)$ | Net (death-censored) risk of the outcome |
 | $\hat F_{Y}^{a}(k)$ | Standardized cumulative incidence (average over the baseline cohort) |
 | RD, RR | Risk difference and risk ratio at the horizon, deadline vs never |
+
+## Simulation
+
+| Symbol | Code | Meaning |
+|---|---|---|
+| $h_i^{A}$ | `rv` | Natural initiation rate (constant) |
+| $h_i^{Y}(t)$, $h_i^{M}(t)$ | `lam`, `mu` (before initiation) | Outcome and death hazards at day $t$ |
+| $\alpha_0$, $\alpha_L$, $\alpha_{\text{age}}$, $\alpha_V$ | `a0`, `aL`, `aA`, `aU` | Coefficients of the initiation rate |
+| $\delta_0$, $\delta_L$, $\delta_{\text{age}}$, $\delta_V$ | `d0`, `dL`, `dA`, `dU` | Coefficients of the outcome hazard |
+| $\nu_0$, $\nu_L$, $\nu_{\text{age}}$, $\nu_V$ | `m0`, `mL`, `mA`, `mU` | Coefficients of the death hazard |
+| $\psi_Y$, $\psi_M$ | `psi_d`, `psi_m` | Log hazard ratios of the outcome and death after initiation |
+| $V_i$ | `U` | Unmeasured confounder (standard normal; not in the analysis data) |
