@@ -58,8 +58,8 @@ knitr::kable(tab1, caption = 'Baseline characteristics by initiation during the 
 Group 3 includes people who died or had the outcome before day `r g_dl` without initiating; the clones that
 are artificially censored at the deadline are the members of group 3 still alive, outcome-free and observed
 on that day. Group 2 is the group whose weights carry the deadline arm after day `r g_dl` (@sec-weights).
-In this simulation the groups differ in `L1` and `age` as the data-generating process intends
-(@sec-sim-data).
+In this simulation groups 1 and 2 are similar, and group 3, the non-initiators, has more people with
+`L1 = 1` and is older, as the data-generating process intends (@sec-sim-data).
 
 ## The clones
 
@@ -100,7 +100,8 @@ simultaneous bands for the whole curve.
 #| label: fig-cif
 #| fig-cap: 'Standardized cumulative incidence of the outcome (death competing) under each strategy (left) and the risk difference, deadline minus never (right). Bands: pointwise 95% intervals.'
 #| fig-width: 9
-#| fig-height: 4
+#| fig-height: 3.2
+#| fig-pos: 'H'
 cv = res[outcome == 't_outcome' & measure == 'cif'][order(t_int_end)]
 day = c(0, cv$t_int_end)
 op = par(mfrow = c(1, 2), mar = c(4.5, 4.5, 1, 1))
@@ -142,16 +143,21 @@ and the number needed to treat or harm when the interval for the risk difference
 ```{r}
 #| label: contrast-table
 tab = r_h[(outcome == 't_outcome') | (outcome == 't_death' & measure == 'cif')]
-tab[, analysis := data.table::fcase(
-  outcome == 't_outcome' & measure == 'cif', 'Outcome, CIF (primary)',
-  outcome == 't_outcome' & measure == 'net', 'Outcome, net risk (sensitivity)',
-  outcome == 't_death', 'All-cause death (check)')]
+tab[, `:=`(
+  analysis = data.table::fcase(
+    outcome == 't_outcome' & measure == 'cif', 'Outcome, CIF (primary)',
+    outcome == 't_outcome' & measure == 'net', 'Outcome, net risk (sensitivity)',
+    outcome == 't_death', 'All-cause death (check)'),
+  row_order = data.table::fcase(
+    outcome == 't_outcome' & measure == 'cif', 1L,
+    outcome == 't_outcome' & measure == 'net', 2L,
+    outcome == 't_death', 3L))]
 knitr::kable(
-  tab[order(analysis), .(
+  tab[order(row_order), .(
     analysis,
     never = f_fmt_pct_ci(ref, ref_lo, ref_hi),
     deadline = f_fmt_pct_ci(trt, trt_lo, trt_hi),
-    risk_difference = f_fmt_pct_ci(rd, rd_lo, rd_hi),
+    rd_percentage_points = f_fmt_num_ci(100 * rd, 100 * rd_lo, 100 * rd_hi, digits = 1),
     rr = f_fmt_num_ci(rr, rr_lo, rr_hi, digits = 2),
     nnt_nnh = data.table::fifelse(is.na(nnt), '-',
                                   sprintf('%s %.0f (%.0f, %.0f)', nnt_lab, nnt, nnt_lo, nnt_hi))
@@ -174,10 +180,10 @@ natural grace-period strategy estimated here (@sec-estimands), a faithful versio
 > Under a strategy in which everyone starts treatment by day `r g_dl`, at the time they naturally would or
 > on day `r g_dl` if not before, the standardized `r i_study$horizon`-day risk of the outcome, with death as
 > a competing event, was `r f_fmt_pct_ci(p1$trt, p1$trt_lo, p1$trt_hi)`, compared with
-> `r f_fmt_pct_ci(p1$ref, p1$ref_lo, p1$ref_hi)` under no treatment (risk difference
-> `r f_fmt_pct_ci(p1$rd, p1$rd_lo, p1$rd_hi)`).
+> `r f_fmt_pct_ci(p1$ref, p1$ref_lo, p1$ref_hi)` under no treatment, a risk difference of
+> `r f_fmt_num_ci(100 * p1$rd, 100 * p1$rd_lo, 100 * p1$rd_hi, digits = 1)` percentage points.
 
-Two shorter versions are common and should be avoided. "Initiation within 360 days reduced the risk by ..."
+Two shorter versions are common and should be avoided. "Initiation within `r g_dl` days reduced the risk by ..."
 leaves out the timing of late initiation, which changes the answer (@sec-estimands). "Treatment reduced the
 risk by ..." suggests a comparison of treated with untreated time. The contrast is between two strategies,
 and under the deadline strategy everyone spends part of the grace period untreated, some of them all of it.

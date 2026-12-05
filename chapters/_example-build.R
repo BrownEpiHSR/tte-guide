@@ -78,3 +78,24 @@ res = f_cache('res', {
   draws = f_effect_draws(est, contrasts, measures = c('risk_cif', 'risk_net'))
   f_effect_summary(draws)
 })
+
+## ---- trunc-sens ----
+# Point estimates of both arms under three truncation rules (the primary rule is 0.999; 1 = no cap).
+pf_dl = file.path(panel_dir, 'panel_deadline_t_outcome.rds')
+spec_nv = list(strategy = 'never', type = 'never', grace = NA, outcome = 't_outcome')
+trunc_sens = f_cache('trunc_sensitivity', {
+  rules = c(0.99, 0.999, 1)
+  labels = c('99th percentile', '99.9th percentile (primary)', 'none')
+  out = vector('list', length(rules))
+  for (k in seq_along(rules)) {
+    r_dl = f_estimate(pf_dl, spec_dl, om_vars = c('L1', 'age'), ipw_vars = c('L1', 'age'),
+                      std_pop = std_pop, trunc = rules[k])$risk
+    r_nv = f_estimate(pf_nv, spec_nv, om_vars = c('L1', 'age'), ipw_vars = c('L1', 'age'),
+                      std_pop = std_pop, trunc = rules[k])$risk
+    out[[k]] = data.table::data.table(
+      truncation = labels[k],
+      never = r_nv[t_int_end == i_study$horizon, risk_cif],
+      deadline = r_dl[t_int_end == i_study$horizon, risk_cif])
+  }
+  data.table::rbindlist(out)[, rd := deadline - never][]
+})

@@ -17,6 +17,10 @@
       (`flags_censoring`)
     - `f_effect_summary()`: the point NNT/NNH and its label are `NA` when the RD interval includes 0 (only the
       bounds were `NA` before)
+  - Ch. 9 (simulated data) rewritten: the data-generating process, scenarios, the truth, and a naive comparison
+    under S2 and S1
+  - Ch. 12 (reporting) rewritten: cohort and clone tables, risk curves, contrasts at the horizon, result
+    sentence, small cells and a reporting checklist
 
 ## Version 0.1 06/16/2026
   - Switch to BrownEpiHSR github

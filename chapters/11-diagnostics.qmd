@@ -14,51 +14,205 @@ knitr::read_chunk(here::here('chapters', '_example-build.R'))
 #| ref.label: !expr c('data', 'clone', 'panels-all', 'estimate-one', 'bootstrap')
 ```
 
-This chapter checks the run of @sec-pipeline: the weights and model fits, covariate balance, the panel and tie
-bookkeeping, and the bootstrap replicates. The objects (`e`, panels, `est`) are those of @sec-pipeline, read
-from the cache.
-
-::: {.callout-warning}
-## Draft
-Planned content not yet written:
-
-- Positivity at the decision interval; truncation
-:::
-
-## Weights and model flags
-
-Always inspect the weights and the model flags before trusting a result: a skewed weight distribution, low effective
-sample size, a non-converged fit, or aliased terms are warnings.
-
-```{r diag}
-knitr::kable(rbind(all = e$weights$all, ipcw = e$weights$ipcw), digits = 3,
-             caption = 'Weight distribution (ess = effective sample size)')
-e$flags
-e$censoring$info
+```{r}
+#| label: settings-local
+#| include: false
+g_dl = strategies$grace[strategies$strategy == 'deadline']
 ```
 
-## Balance diagnostics (do the weights do their job?)
+A CCW estimate passes through cloning, panels, two kinds of censoring model, truncation, two rate models,
+standardization and a bootstrap. Each step can fail quietly: a clone can lose a day of follow-up, a model can
+fail to converge, a handful of people can carry most of the weight. None of this shows in the final risk
+difference. This chapter checks the run of @sec-pipeline, in the order the problems would arise:
 
-The target of the censoring weights is *not* the baseline cohort and *not* the other arm. For the deadline strategy at the decision point, the weighted window initiators should resemble **all** clones in the decision set (initiators plus clones censored at the deadline). Standardized mean differences (SMDs) here use the SD of the target (unweighted), so weighted and unweighted values are comparable; values > 0.1 are conventionally flagged.
+1. the bookkeeping of clones and panels;
+2. the fits of the censoring and rate models;
+3. the distribution of the weights;
+4. positivity at the decision interval;
+5. how much the truncation rule matters;
+6. whether the weights balance the covariates against the right target;
+7. the bootstrap replicates.
 
-```{r balance}
-pn   = readRDS(file.path(panel_dir, 'panel_deadline_t_outcome.rds'))[is_baseline == FALSE]
-keep = f_decision_rows(pn, g = 360, require_untreated = TRUE)
-dec  = pn[as.logical(keep)]                                  # the decision set (censoring model risk set)
-init = dec[t_trt <= 360]                               # window initiators
-# the weight is applied from day g+1: take it from the first interval after the deadline
-w361 = e$weights$panel[t_int_srt == 361, .(id, w = w_start)]
-init = merge(init, w361, by = 'id')                  # initiators still at risk at day 361
-bal  = f_balance_target(pseudo = init, w = init$w, target = dec, vars = c('L1', 'age'))
-knitr::kable(bal, digits = 3, caption = 'Deadline arm: weighted initiators vs decision set')
-f_balance_summary(bal, 'deadline, decision point')
+The objects (`cl`, the panels, `e`, `est`) are those of @sec-pipeline, read from the cache. The section at the
+end lists what to do when a check fails.
+
+## Ties and panel invariants
+
+The tie rule (@sec-cloning) decides the order of same-day events. The number of ties of each kind shows how
+often it was used. In this simulation ties arise only from rounding event times to whole days, so they are
+rare; in real data, with dates recorded to the day and treatment often started at an encounter where the
+outcome is also recorded, they can be common, and the tie rule then deserves a sensitivity analysis.
+
+```{r ties}
+attr(cl, 'tie_diag')
 ```
 
-For the `never` arm the check is interval-wise: at each interval, weighted uncensored clones should resemble weighted
-clones at risk at the start of that interval (`f_balance_never()`; it needs the panel joined to `w_ipw`, `w_start`, and the same covariates, which `keep_weights = TRUE` provides).
+`f_panel_checks()` confirms, for every panel, that follow-up is neither lost nor double-counted and that the
+end-of-follow-up flags reconcile with the clones (@sec-panels). It stops with an error otherwise, so a
+completed run has passed it; the table records that it did.
+
+```{r panel-checks}
+knitr::kable(chk, caption = 'Panel invariants (all must pass; `f_panel_checks` stops otherwise)')
+```
+
+## Model fits
+
+Every model in the pipeline reports whether it converged, whether its design matrix had full rank, and which
+terms, if any, were aliased (@sec-rate-models). `flags` covers the outcome and death models; `flags_censoring`
+covers the censoring models (for the deadline arm, the decision model; the numerator columns are empty because
+the deadline weights are not stabilized).
 
 ```{r estimate-never}
 ```
+
+```{r flags}
+rbind(cbind(strategy = 'deadline', e$flags), cbind(strategy = 'never', e_nv$flags))
+rbind(cbind(strategy = 'deadline', e$flags_censoring), cbind(strategy = 'never', e_nv$flags_censoring))
+```
+
+A model that did not converge, or a term that was aliased, means the estimate rests on a model other than
+the one specified. Find the cause (a covariate with no variation in the risk set, a sparse interval, a
+spline knot beyond the data) before going further.
+
+## Weight distribution
+
+```{r weights}
+knitr::kable(rbind(deadline = e$weights$ipcw, never = e_nv$weights$ipcw), digits = 3,
+             caption = 'Censoring weights across person-interval records (after truncation)')
+```
+
+The two arms have very different weights, by design (@sec-weights). In the deadline arm almost every record
+has weight one: every record up to the deadline, and every record of a clone that initiated before the final
+interval. Only the recent initiators, those who started in the decision interval, carry weights above one, and
+only from day `r g_dl + 1`. In the never arm the stabilized weights drift away from one gradually as clones are
+censored at initiation, and their mean should stay close to one.
+
+The **effective sample size**, $(\sum w)^2 / \sum w^2$ across records, summarizes how unequal the weights are.
+Computed over all records, it is dominated by the many records with weight one; it is more informative within
+the group whose weights vary, here the deadline-arm records after the deadline:
+
+```{r ess-post-deadline}
+wp = e$weights$panel
+w_post = wp[t_int_srt > g_dl, w_ipw]
+c(records_after_deadline = length(w_post),
+  ess_after_deadline = sum(w_post)^2 / sum(w_post^2),
+  max_weight = max(w_post))
+```
+
+## Positivity at the decision interval
+
+For the natural strategy, positivity during the grace period needs no checking: everyone who is following the
+strategy is still uncensored (@sec-estimands). It matters at the decision interval. Recent initiators stand in
+for the clones censored at the deadline, so every kind of person in the decision set needs a real chance of
+initiating in the final interval. If some kinds of people almost never initiate there, the few who do receive
+very large weights, and the estimate leans on them.
+
+The decision model's predicted probability of initiating in the final interval, $1 - \hat q_i$, shows this
+directly. Its distribution should be away from zero in both groups, and the two groups should overlap:
+
+```{r positivity}
+pr = data.table::as.data.table(e$censoring$pred)   # y = 1: censored at the deadline; q = P(y = 1)
+pr[, p_init := 1 - q]
+pr[, group := data.table::fifelse(y == 0L, 'initiated in the final interval', 'censored at the deadline')]
+knitr::kable(
+  pr[, .(n = .N, min = min(p_init), p01 = quantile(p_init, 0.01), median = median(p_init),
+         p99 = quantile(p_init, 0.99), max = max(p_init)), keyby = group],
+  digits = 3, caption = 'Predicted probability of initiating in the final interval, decision set')
+c(n_decision_set = nrow(pr),
+  share_p_init_below_0.05 = mean(pr$p_init < 0.05),
+  largest_untruncated_weight = max(1 / pr[y == 0L, p_init]),
+  cap = e$weights$cap,
+  auc_decision_model = f_auc(pr$y, pr$q))
+```
+
+```{r}
+#| label: fig-positivity
+#| fig-cap: 'Predicted probability of initiating in the final interval, by what the clone did. Overlap between the groups and distance from zero are what positivity requires.'
+#| fig-width: 7
+#| fig-height: 3.5
+#| fig-pos: 'H'
+brk = seq(0, 1, by = 0.02)
+h1 = hist(pr[y == 0L, p_init], breaks = brk, plot = FALSE)
+h0 = hist(pr[y == 1L, p_init], breaks = brk, plot = FALSE)
+op = par(mar = c(4.5, 4.5, 1, 1))
+plot(h0, col = grey(0.8), border = 'white', xlim = range(pr$p_init) + c(-0.02, 0.02),
+     ylim = c(0, max(h0$counts, h1$counts)), main = '', xlab = 'Predicted probability of initiating',
+     ylab = 'Clones')
+plot(h1, col = grey(0.3, 0.6), border = 'white', add = TRUE)
+legend('topright', c('censored at the deadline', 'initiated in the final interval'),
+       fill = c(grey(0.8), grey(0.3, 0.6)), bty = 'n')
+par(op)
+```
+
+The area under the ROC curve of the decision model says how well the covariates predict who initiates late.
+A value near 0.5 means late initiation is nearly unrelated to the covariates, and the weights do little; a
+value near 1 means the groups barely overlap, and positivity is in doubt. Neither extreme is an error in
+itself, but the second calls for a look at who the near-certain non-initiators are and whether the strategy
+is realistic for them.
+
+## Truncation
+
+Weights are capped at the 99.9th percentile of their distribution across the records of each fit
+(@sec-weights). That percentile is taken over all records, including those with weight one, so in the deadline
+arm the cap depends on how many records sit at one as well as on the tail of the weights. The cap and how many
+records it touched:
+
+```{r truncation}
+wp_nv = e_nv$weights$panel
+data.table::data.table(
+  strategy = c('deadline', 'never'),
+  cap = c(e$weights$cap, e_nv$weights$cap),
+  records = c(nrow(wp), nrow(wp_nv)),
+  records_above_1 = c(sum(wp$w_ipw > 1), sum(wp_nv$w_ipw > 1)),
+  records_at_cap = c(sum(wp$w_ipw >= e$weights$cap), sum(wp_nv$w_ipw >= e_nv$weights$cap)),
+  people_at_cap = c(data.table::uniqueN(wp[w_ipw >= e$weights$cap, id]),
+                    data.table::uniqueN(wp_nv[w_ipw >= e_nv$weights$cap, id])))
+```
+
+How much the rule matters is best seen by changing it. The point estimates below refit both arms with the cap
+at the 99th percentile, at the 99.9th (the primary analysis; it reproduces the estimate of @sec-pipeline), and
+with no cap:
+
+```{r trunc-sens}
+```
+
+```{r trunc-sens-table}
+knitr::kable(trunc_sens, digits = 4,
+             caption = sprintf('Day-%d risk of the outcome (CIF) by truncation rule, point estimates',
+                               i_study$horizon))
+```
+
+If the estimate moves materially between rules, the weights are doing a lot of work for a few people, and that
+should be reported. In this simulation the rule matters little. That is not a general result: the simulation
+has baseline confounding only and good uptake in the final interval.
+
+## Balance
+
+The censoring weights are meant to make the uncensored clones resemble the clones that would have been there
+without artificial censoring. Balance must therefore be checked against that target, not against the baseline
+cohort and not against the other arm. Standardized mean differences (SMDs) here use the standard deviation of
+the target, so weighted and unweighted values are on the same scale; values above 0.1 are conventionally
+flagged.
+
+For the deadline arm the target is the decision set: after the deadline, the weighted recent initiators
+should resemble all clones in the decision set, initiators and censored alike.
+
+```{r balance}
+pn   = readRDS(file.path(panel_dir, 'panel_deadline_t_outcome.rds'))[is_baseline == FALSE]
+keep = f_decision_rows(pn, g = g_dl, require_untreated = TRUE)
+dec  = pn[as.logical(keep)]                     # the decision set (censoring model risk set)
+init = dec[t_trt <= g_dl]                       # recent initiators
+# the weight is applied from day g + 1: take it from the first interval after the deadline
+w_next = e$weights$panel[t_int_srt == g_dl + 1, .(id, w = w_start)]
+init = merge(init, w_next, by = 'id')           # initiators still at risk after the deadline
+bal  = f_balance_target(pseudo = init, w = init$w, target = dec, vars = c('L1', 'age'))
+knitr::kable(bal, digits = 3, caption = 'Deadline arm: weighted recent initiators vs the decision set')
+f_balance_summary(bal, 'deadline, decision point')
+```
+
+For the never arm the check is made interval by interval: in each interval, the weighted clones that remain
+uncensored should resemble the weighted clones at risk at its start (`f_balance_never()`). The table gives the
+SMD pooled over intervals and the worst single interval.
 
 ```{r balance-never}
 pn_nv = readRDS(pf_nv)[is_baseline == FALSE]
@@ -69,23 +223,30 @@ knitr::kable(f_balance_never(pn_nv, vars = c('L1', 'age')), digits = 3,
              caption = 'Never arm: pooled and worst-interval weighted SMD')
 ```
 
-## Ties and panel invariants
-
-Same-day ties in the clone of @sec-pipeline (deadline strategy, outcome), and the invariants of every panel.
-
-```{r ties}
-attr(cl, 'tie_diag')
-```
-
-```{r panel-checks}
-knitr::kable(chk, caption = 'Panel invariants (all must pass; `f_panel_checks` stops otherwise)')
-```
+Balance on the covariates in the censoring model is necessary, not sufficient: it says nothing about
+confounders that are not in the model (@sec-bias-analysis).
 
 ## Bootstrap replicates
 
+A replicate in which a model fails to fit is dropped for the strategy and outcome concerned, and the failure
+is logged (@sec-bootstrap). Every strategy and outcome should have all `r B` replicates:
+
 ```{r rep-counts}
-f_rep_counts(est)   # every strategy x outcome should have B replicates
+f_rep_counts(est)
 ```
 
-If `f_rep_counts()` shows fewer than `B` replicates for some cell, replicates failed (they are skipped and logged, not
-silently dropped); look at the log before summarizing.
+If some have fewer, read the log before summarizing: failures that cluster in one arm or one outcome are a
+sign of sparse data rather than bad luck, and dropping those replicates narrows the intervals.
+
+## When a check fails
+
+| Check | Warning sign | First things to look at |
+|---|---|---|
+| Ties | Many outcome-censoring ties | Data source timing; rerun with `tie_rule = 'art_first'` |
+| Panel invariants | `f_panel_checks()` stops | Event times on day 0, `NA` instead of `Inf`, duplicate `id`s |
+| Model fits | Non-convergence, aliased terms | Covariates without variation in the risk set; sparse intervals; knots |
+| Weights | Low effective sample size, very large maximum | Positivity at the decision interval; censoring-model covariates |
+| Positivity | Many predicted probabilities near zero | Who never initiates late; whether the strategy is realistic for them |
+| Truncation | Estimate moves between rules | Report all rules; the people with the largest weights |
+| Balance | SMD > 0.1 after weighting | Censoring-model specification (missing terms, functional form) |
+| Replicates | Fewer than `B` | The log; sparse cells in one arm or outcome |

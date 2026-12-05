@@ -7,41 +7,55 @@ knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
 knitr::read_chunk(here::here('chapters', '_example-build.R'))
 ```
 
-This chapter runs the pipeline on the simulated data of @sec-sim-data. The diagnostics for this run are in
-@sec-diagnostics and the reported measures in @sec-reporting.
+This chapter runs the whole pipeline on the simulated data of @sec-sim-data, one step at a time, and ends by
+comparing the estimate with the known truth. Each step is a call to a function in `R/ccw_functions.R`; the
+reasoning behind it is in Part II, and this chapter points there rather than repeating it. The checks of
+this run are in @sec-diagnostics and the tables and figures a paper would show are in @sec-reporting.
 
-## Purpose and scope
+## What is estimated
 
-This document runs an analysis pipeline on **simulated** data, where the true effect of two treatment strategies is known by construction. It shows, in order, what each function does and why, and ends by checking
-that the pipeline recovers the answer. No patient-level data are used or required.
+Two strategies are compared over 1,080 days of follow-up:
 
-**What the pipeline estimates.** Two strategies are compared over 1,080 days of follow-up:
+- `never`: never initiate treatment;
+- `deadline`: initiate treatment by day 360, at the time one naturally would, and on day 360 if not
+  before (the natural grace-period strategy of @sec-estimands).
 
-* `never`: no treatment for the entire follow-up.
-* `deadline`: initiate treatment by day 360 (the "treat by day 360" strategy).
+The primary estimand is the risk of the outcome by the horizon, with death as a competing event, standardized
+to the whole cohort at time zero, and contrasted as a risk difference and a risk ratio.
 
-The outcome is the cumulative incidence of the outcome with death as a competing event, standardized to the full baseline
-cohort, and expressed as a risk difference (RD) at day 1,080.
+## The pipeline in one paragraph
 
-**How the pipeline works, in one paragraph.** Each person is *cloned* into one copy per strategy. A clone is followed until the first of outcome, death, administrative end, or *artificial censoring* when the person's observed treatment behaviour deviates from the clone's strategy. Follow-up is cut into discrete 30-day intervals (*panel*). Artificial censoring bias is adjusted by inverse-probability-of-censoring *weights*. Weighted cause-specific Poisson rate models for the outcome and for death before the outcome are fitted, and the cumulative incidence function (CIF) is built from the piecewise-constant rates and standardized over the baseline covariate distribution. Uncertainty comes from a Bayesian bootstrap in which each person carries the same random weight in every clone, run, and outcome of a replicate.
+Each person is **cloned** into one copy per strategy (@sec-cloning). A clone is followed until the first of
+the outcome, death, the end of data, or **artificial censoring** when the person's treatment stops matching
+the clone's strategy. Follow-up is cut into intervals to form a **panel** (@sec-panels). Inverse probability
+of censoring **weights** correct for the selection that artificial censoring creates (@sec-weights).
+Weighted cause-specific Poisson models give the rates of the outcome and of death in each interval
+(@sec-rate-models), and the rates are turned into a standardized cumulative incidence curve
+(@sec-cif). Uncertainty comes from a person-level Bayesian bootstrap, paired across the two arms
+(@sec-bootstrap).
 
-**Requirements.** R >= 4.1 and the packages `data.table`, `dplyr`, `tibble`, `fastglm`, `splines` (base), `parallel`
-(base), `knitr`. All CRAN.
+The code needs R 4.1 or later and the CRAN packages `data.table`, `dplyr`, `tibble`, `fastglm`, `here` and
+`knitr`, plus `splines` and `parallel`, which come with R.
 
-## Setup and settings
+## Settings
 
-All settings are in `chapters/_example-settings.R`, which every chapter of the worked example sources. Results
-are cached in `_example_cache/` under a key computed from the settings and the code, so the bootstrap runs once.
+All settings are in `chapters/_example-settings.R`, which every chapter of the worked example sources.
+Results are cached in `_example_cache/` under a key computed from the settings and the code, so the
+expensive steps run once and a change to either starts a fresh cache.
 
 ```{r}
 #| label: settings
 #| file: _example-settings.R
 ```
 
-The strategy table is the single definition of what each strategy means. `final_window` is the width of the one wide interval that ends at the deadline; the 30-day intervals before it end at `grace - final_window`.
+The strategy table is the single definition of each strategy. `final_window` is the width of the one wide
+interval that ends at the deadline (@sec-panels). Later code reads the deadline and the window from this
+table rather than repeating the numbers.
 
 ```{r strategies}
 knitr::kable(strategies)
+g_dl  = strategies$grace[strategies$strategy == 'deadline']
+fw_dl = strategies$final_window[strategies$strategy == 'deadline']
 ```
 
 ```{r}
@@ -52,63 +66,72 @@ knitr::kable(strategies)
 
 ## Clone
 
-`f_clone()` makes one row per person per strategy and defines follow-up time and the mutually exclusive end-of-follow-up flags `event`, `cens_death`, `cens_art`, `cens_end` (they sum to 1).
+`f_clone()` makes one row per person for a given strategy and outcome, with the follow-up time and four
+mutually exclusive flags for how it ended: `event`, `cens_death`, `cens_art` and `cens_end`.
 
-* `never`: artificially censored at treatment initiation.
-* `deadline`: *not* censored before the deadline. Anyone still untreated at day 360 is censored at 360. People who initiate before the deadline are consistent with the strategy throughout.
+- `never`: the clone is censored on the day the person initiates.
+- `deadline`: the clone is never censored before the deadline. A person still untreated on day
+  `r g_dl` is censored on that day; a person who initiates on or before it follows the strategy throughout.
 
-Same-day ties are resolved `outcome > death > artificial censoring > administrative end` (`tie_rule = 'event_first'`). The number of ties is stored in `attr(., 'tie_diag')` so the rule can be audited.
+Same-day events are resolved in the order outcome, death, artificial censoring, end of data
+(`tie_rule = 'event_first'`; @sec-cloning). The number of ties of each kind is kept in
+`attr(cl, 'tie_diag')` so the rule can be audited (@sec-diagnostics).
 
 ```{r clone}
 ```
 
 ```{r clone-summary}
 cl[, .(n_clones = .N, event = sum(event), died = sum(cens_death),
-       censored_at_deadline = sum(cens_art), admin_end = sum(cens_end))]
+       censored_at_deadline = sum(cens_art), end_of_data = sum(cens_end))]
 ```
 
-## Panel (discrete-time person-clone-interval records)
+## Panel
 
-`f_grid()` defines the intervals. For the deadline strategy: 30-day intervals up to `grace - final_window`, one wide interval ending at the deadline, then 30-day intervals to the horizon. The wide interval is the **decision interval**:
-it is the only place where the censoring model is fitted.
+`f_grid()` defines the intervals: for the deadline strategy, 30-day intervals up to day
+`r g_dl - fw_dl`, one wide interval ending at the deadline, then 30-day intervals to the horizon. The wide
+interval is the **decision interval**, the only place where the deadline censoring model is fitted
+(@sec-weights).
 
 ```{r grid}
-knitr::kable(f_grid('deadline', grace = 360, final_window = 120)[c(1:3, 8:11)],
+knitr::kable(f_grid('deadline', grace = g_dl, final_window = fw_dl)[c(1:3, 8:11)],
              caption = 'Selected rows of the deadline grid (row 1 is the (0,0) bookkeeping row)')
 ```
 
-`f_panel()` expands each clone over the intervals it was at risk at the start of. Interval conventions: intervals are
-inclusive day ranges; exposure `ptime = min(end, time) - (start - 1)`. The (0,0) row exists only so baseline covariates can be tabulated; it never enters a model. `f_panel_checks()` stops if follow-up is lost or double-counted or if interval flags do not reconcile with the clone-level flags.
+`f_panel()` gives each clone one record per interval it entered, with the days of follow-up it contributed
+(`ptime`). The (0,0) record exists only so baseline covariates can be tabulated; it never enters a model.
+`f_panel_checks()` stops if follow-up is lost or double-counted, or if the interval flags do not reconcile
+with the clone's flags (@sec-panels).
 
 ```{r panel}
 #| results: hide
-pnl = f_panel(cl, f_grid('deadline', 360, 120), keep = c('L1', 'age'))
+pnl = f_panel(cl, f_grid('deadline', grace = g_dl, final_window = fw_dl), keep = c('L1', 'age'))
 f_panel_checks(pnl, cl)
 ```
 
-Build and save the panels for every strategy x outcome used below. Each panel is one `.rds` file, which is what the
-estimator reads (so replicate workers never pass large objects around).
+The next step builds, checks and saves a panel for every strategy and outcome. Each panel is one `.rds`
+file, which is what the estimator reads, so bootstrap workers never pass large objects to each other.
 
 ```{r panels-all}
 ```
 
-## Weights and effect estimation for one panel
+## Weights and risks for one panel
 
-`f_estimate()` does, for a single strategy-outcome panel:
+`f_estimate()` does everything for one strategy and one outcome:
 
-1. **Artificial-censoring weights (IPCW).**
-   * *deadline*: one cloglog model at the decision interval, among clones untreated before that interval and alive,
-     event-free and observed at the deadline, comparing those who initiated in the window with those still untreated
-     (and so censored). Weights are unstabilized, start on day g+1, and stay fixed. Earlier initiators keep weight 1.
-   * *never*: a pooled cloglog model with a log-exposure offset and a spline in interval midpoint, stabilized with a
-     time-only numerator.
-2. Truncate weights at the 99.9th percentile (re-estimated in every bootstrap replicate).
-3. **Cause-specific Poisson models** with offset `log(ptime)` for the outcome and for death before the outcome, with time spline and baseline covariates.
-4. **Standardization**: predict rates for every person in the *full* baseline cohort (`std_pop`) under each strategy and accumulate an Aalen-Johansen-type CIF from piecewise-constant cause-specific rates.
+1. **Censoring weights** (@sec-weights). For `deadline`, one complementary log-log model of not initiating
+   in the decision interval, fitted in the decision set; its predictions weight the recent initiators from
+   day `r g_dl + 1` on. For `never`, a pooled complementary log-log model of initiation over follow-up,
+   stabilized by a model in time only.
+2. **Truncation** of the weights at the 99.9th percentile, re-estimated in every bootstrap replicate. The
+   rule is a convention, and @sec-diagnostics shows how much it matters here.
+3. **Cause-specific Poisson models** for the outcome and for death before the outcome, with an offset for
+   `log(ptime)`, a spline in time and the baseline covariates (@sec-rate-models).
+4. **Standardization**: predicted rates for everyone in the cohort at time zero (`std_pop`), accumulated
+   into the cumulative incidence of the outcome and of death (@sec-cif).
 
-Covariates for the censoring model (`ipw_vars`) and outcome model (`om_vars`) are separate arguments. Outcome-model
-covariates must be baseline-only, because standardization uses each person's baseline value (`check = TRUE` enforces
-this).
+Censoring-model covariates (`ipw_vars`) and outcome-model covariates (`om_vars`) are separate arguments.
+Outcome-model covariates must be measured at baseline, because standardization uses each person's baseline
+values; `check = TRUE` enforces this.
 
 ```{r estimate-one}
 ```
@@ -117,18 +140,27 @@ this).
 e$risk[t_int_end == 1080, .(risk_cif, risk_net, risk_death, survival)]
 ```
 
-## Uncertainty: the Bayesian bootstrap
+## Uncertainty
 
-`f_bb_tab()` draws person-level weights `w ~ Exp(1)` rescaled to sum to N, using `set.seed(seed + b)` for replicate `b`. The same weight applies to a person in every clone, strategy, outcome and run in that replicate, which preserves the dependence between a person's clones and **pairs** the replicates across strategies. Weights are generated on the fly, so a replicate is reproducible regardless of which worker runs it. Every replicate re-estimates the censoring weights, the truncation cap, the outcome models and the standardized CIF, so uncertainty in the weights propagates into the intervals.
+`f_bb_tab()` draws a weight for each person from a unit exponential distribution and rescales the weights to
+sum to `N`, with `set.seed(seed + b)` for replicate `b` (@sec-bootstrap). A person carries the same weight
+in every clone, strategy and outcome of a replicate, which keeps the dependence between a person's two
+clones and pairs the arms. Each replicate re-estimates the censoring models, the weights and their cap, the
+rate models and the standardized risks.
 
-`f_run_all()` runs every configured run x strategy x outcome for one replicate; `f_run_rep()` wraps it with a checkpoint file per run x replicate, so interrupted jobs resume. `f_run_bootstrap()` runs replicates in parallel on a PSOCK cluster.
+`f_run_all()` runs every strategy and outcome for one replicate; `f_run_rep()` adds a checkpoint file per run
+and replicate, so an interrupted job resumes where it stopped; `f_run_bootstrap()` runs replicates in parallel.
 
 ```{r bootstrap}
 ```
 
 ## Contrasts
 
-`f_effect_draws()` forms RD, RR, and the relative risk reduction (RRR = 1 - RR) **within** each replicate (paired), and `f_effect_summary()` reports the point estimate with 2.5th/97.5th percentile limits across replicates. Number needed to treat (NNT) or harm (NNH) is reported only when the RD interval excludes 0. Note that the percentile interval with a small `B` is crude; use B >= 1,000 for reporting.
+`f_effect_draws()` forms the risk difference, risk ratio and relative risk reduction within each replicate,
+and `f_effect_summary()` reports the point estimate with the 2.5th and 97.5th percentiles across replicates.
+The number needed to treat or harm is reported only when the interval for the risk difference excludes zero.
+This example uses `r B` replicates so the book builds quickly; a reported analysis needs at least 1,000, and
+2,000 for a primary result (@sec-bootstrap).
 
 ```{r contrasts}
 ```
@@ -152,12 +184,19 @@ cmp = data.frame(
 knitr::kable(cmp, digits = 4)
 ```
 
-**How to read this.**
+The estimate is compared with `truth_rd_end`, the true risk difference for the natural grace-period strategy
+that the pipeline targets. In this dataset the interval `r if (cmp$covered_end) "covers" else "does not cover"`
+it. One dataset can show a gross error but not a small bias, and it says nothing about how often the interval
+covers the truth: that takes many datasets. Over 500 simulated datasets of this kind the pipeline was
+unbiased for `truth_rd_end` (@sec-estimands).
 
-* S1 and S2: the estimated RD should be close to `truth_rd_end`, and the interval should cover it. The truth is a single-dataset comparison, so one run cannot establish coverage; the Monte Carlo study (sim/) repeats it for verification.
-* `truth_rd_window` and `truth_rd_any` differ from `truth_rd_end` because late initiators start treatment earlier under them. This gap is the sensitivity of the estimand to the unidentified timing of late initiation, not estimator bias.
-* S3: with an unmeasured confounder the estimate is biased even though the code is correct. Compare with the all-cause
-  death result (`outcome == 't_death'`) to see how much of a death "signal" reaches the outcome; this is the input to a
-  quantitative bias analysis.
+The other two columns are not targets of this pipeline. `truth_rd_window` and `truth_rd_any` are larger in
+magnitude because under them late initiators start treatment earlier than day `r g_dl`. The gap between them
+and `truth_rd_end` measures how much the answer depends on the timing of late initiation, which the data
+cannot tell apart from the strategy definition (@sec-estimands). It is not bias of the estimator.
 
-Before trusting these numbers, check the weights, models and replicates (@sec-diagnostics).
+To see what the method cannot fix, set `scenario = 'S3_null_U_confound'` in the settings file. Treatment then
+has no effect, but an unmeasured confounder makes the estimate look protective even though every step is
+implemented correctly (@sec-bias-analysis).
+
+Before trusting these numbers, check the weights, the models and the replicates (@sec-diagnostics).

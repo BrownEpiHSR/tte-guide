@@ -38,7 +38,7 @@ given the covariates.
 would start treatment if nobody intervened. It is exponential with rate
 
 $$
-h_i^{A} = \exp(\alpha_0 + \alpha_L L_{1i} + \alpha_{\text{age}}\, \text{age}_i + \alpha_V V_i).
+h_i^{A} = \exp(\kappa_0 + \kappa_{\mathrm{L1}}\, \mathrm{L1}_i + \kappa_{\mathrm{age}}\, \mathrm{age}_i + \kappa_V V_i).
 $$
 
 $T_i^{A}$ is latent: it is defined for everyone, but it is observed only if the person is alive on that day.
@@ -47,12 +47,12 @@ $T_i^{A}$ is latent: it is defined for everyone, but it is observed only if the 
 a fixed factor from the day of initiation on:
 
 $$
-h_i^{Y}(t) = \exp(\delta_0 + \delta_L L_{1i} + \delta_{\text{age}}\, \text{age}_i + \delta_V V_i)\,
+h_i^{Y}(t) = \exp(\delta_0 + \delta_{\mathrm{L1}}\, \mathrm{L1}_i + \delta_{\mathrm{age}}\, \mathrm{age}_i + \delta_V V_i)\,
   \exp\{\psi_Y\, 1(t > T_i^{A})\},
 $$
 
 $$
-h_i^{M}(t) = \exp(\nu_0 + \nu_L L_{1i} + \nu_{\text{age}}\, \text{age}_i + \nu_V V_i)\,
+h_i^{M}(t) = \exp(\nu_0 + \nu_{\mathrm{L1}}\, \mathrm{L1}_i + \nu_{\mathrm{age}}\, \mathrm{age}_i + \nu_V V_i)\,
   \exp\{\psi_M\, 1(t > T_i^{A})\}.
 $$
 
@@ -70,11 +70,10 @@ The parameters are in `chapters/_example-dgp.R`:
 
 Three features matter for what follows.
 
-- **Confounding.** `L1` and `age` lower the initiation rate ($\alpha_L, \alpha_{\text{age}} < 0$) and raise
+- **Confounding.** `L1` and `age` lower the initiation rate ($\kappa_{\mathrm{L1}}, \kappa_{\mathrm{age}} < 0$) and raise
   the hazards of the outcome and of death. Frailer people are less likely to start treatment and more
-  likely to have the outcome or die. A naive comparison of treated with untreated people therefore makes
-  treatment look protective even when it has no effect. Both covariates are measured, so in scenarios S1 and
-  S2 adjusting for them removes this confounding.
+  likely to have the outcome or die. Both covariates are measured, so in scenarios S1 and S2 adjusting for
+  them removes this confounding.
 - **Competing death.** Death is common relative to the outcome (the baseline death hazard is about three
   times the outcome hazard), and it shares the same risk factors. This is the setting in which the CIF and
   the net risk differ appreciably (@sec-estimands).
@@ -100,7 +99,7 @@ knitr::kable(
 
 - **S1 (null).** Treatment has no effect. The true risk difference is zero under every strategy, and the
   estimate should be close to zero.
-- **S2 (protective).** After initiation the outcome hazard is multiplied by 0.7. The worked example uses this
+- **S2 (protective).** After initiation the outcome hazard is multiplied by `r exp(scen[['S2_protective']]$psi_d)`. The worked example uses this
   scenario (`scenario = 'S2_protective'` in the settings file).
 - **S3 (unmeasured confounding).** Treatment has no effect, but $V_i$ lowers initiation and raises the outcome
   and death hazards. Because $V_i$ is not in the data, the pipeline is biased toward a protective effect even
@@ -137,7 +136,7 @@ same day count as the outcome, which matches the tie rule used by the pipeline (
 ```
 
 ```{r truth-table}
-knitr::kable(tr, digits = 4, caption = 'True day-1080 risks by strategy (outcome = outcome CIF; death = all-cause)')
+knitr::kable(tr, digits = 4, caption = sprintf('True day-%d risks by strategy (outcome = outcome CIF; death = all-cause)', i_study$horizon))
 round(truth_rd, 4)
 ```
 
@@ -165,9 +164,13 @@ Event times are in days from time zero, and `Inf` means "did not happen"; `NA` i
 ```
 
 ```{r data-summary}
-d[, .(n = .N, pct_treated = round(100 * mean(is.finite(t_trt)), 1),
-      pct_outcome = round(100 * mean(is.finite(t_outcome)), 1),
-      pct_died = round(100 * mean(t_death <= 1080), 1))]
+g_dl = strategies$grace[strategies$strategy == 'deadline']
+H = i_study$horizon
+d[, .(n = .N,
+      pct_init_by_deadline = round(100 * mean(t_trt <= g_dl), 1),
+      pct_init_by_horizon = round(100 * mean(t_trt <= H), 1),
+      pct_outcome_by_horizon = round(100 * mean(t_outcome <= H), 1),
+      pct_died_by_horizon = round(100 * mean(t_death <= H), 1))]
 ```
 
 The confounding is visible in the data. People with `L1 = 1` initiate less often during the grace period and
@@ -176,24 +179,37 @@ have the outcome more often:
 ```{r}
 #| label: data-confounding
 d[, .(n = .N,
-      pct_init_by_360 = round(100 * mean(t_trt <= 360), 1),
-      pct_outcome_by_1080 = round(100 * mean(t_outcome <= 1080), 1),
-      pct_died_by_1080 = round(100 * mean(t_death <= 1080), 1)),
+      pct_init_by_deadline = round(100 * mean(t_trt <= g_dl), 1),
+      pct_outcome_by_horizon = round(100 * mean(t_outcome <= H), 1),
+      pct_died_by_horizon = round(100 * mean(t_death <= H), 1)),
   keyby = L1]
 ```
 
-A naive analysis that compares people who initiated within 360 days with those who did not mixes this
-confounding with immortal time: to be counted as an initiator, a person must have survived, outcome-free,
-until the day they initiated (@sec-why-ccw). The crude difference in outcome risk between the two groups is
-far from the true effect:
+A naive analysis compares people who initiated by the deadline with those who did not. Two biases act at
+once. Initiators are healthier at baseline, which makes treatment look protective. And to be counted as an
+initiator, a person must have been alive on the day they initiated (@sec-why-ccw): initiators are selected for
+having survived the competing risk of death for a while, which gives them more time in which to have the
+outcome and makes treatment look harmful. Which bias dominates depends on the details of the data. The
+naive comparison in the data of the worked example, and in a dataset of the same size drawn under S1, where
+treatment has no effect:
 
 ```{r}
 #| label: naive
-naive = d[, .(risk_1080 = mean(t_outcome <= 1080)), keyby = .(initiated_by_360 = t_trt <= 360)]
+naive = d[, .(risk = mean(t_outcome <= H)), keyby = .(initiated_by_deadline = t_trt <= g_dl)]
 naive
-round(diff(naive$risk_1080), 4)   # initiators minus non-initiators
-round(truth_rd[['end']], 4)       # the true risk difference for the natural deadline strategy
+naive_rd = diff(naive$risk)   # initiators minus non-initiators
+
+set.seed(seed_data)
+d_s1 = f_sim_gen(scen[['S1_null']], N)
+naive_s1 = d_s1[, .(risk = mean(t_outcome <= H)), keyby = .(initiated_by_deadline = t_trt <= g_dl)]
+naive_rd_s1 = diff(naive_s1$risk)
+round(c(naive_S2 = naive_rd, truth_S2 = truth_rd[['end']], naive_S1 = naive_rd_s1, truth_S1 = 0), 4)
 ```
+
+In the worked example the naive difference, `r sprintf('%.4f', naive_rd)`, has the same sign as the true risk
+difference for the natural deadline strategy, `r sprintf('%.4f', truth_rd[['end']])`, but is a different number. Under
+S1 the same comparison gives `r sprintf('%.4f', naive_rd_s1)` for a treatment with no effect. A crude comparison can
+fall near the truth, away from it, or on the wrong side of zero, and nothing in the data says which.
 
 ## What this simulation does not test
 

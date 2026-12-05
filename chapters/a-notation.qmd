@@ -75,8 +75,10 @@ zero (day 0). $\infty$ (`Inf` in code) means "did not happen".
 |---|---|---|
 | $h_i^{A}$ | `rv` | Natural initiation rate (constant) |
 | $h_i^{Y}(t)$, $h_i^{M}(t)$ | `lam`, `mu` (before initiation) | Outcome and death hazards at day $t$ |
-| $\alpha_0$, $\alpha_L$, $\alpha_{\text{age}}$, $\alpha_V$ | `a0`, `aL`, `aA`, `aU` | Coefficients of the initiation rate |
-| $\delta_0$, $\delta_L$, $\delta_{\text{age}}$, $\delta_V$ | `d0`, `dL`, `dA`, `dU` | Coefficients of the outcome hazard |
-| $\nu_0$, $\nu_L$, $\nu_{\text{age}}$, $\nu_V$ | `m0`, `mL`, `mA`, `mU` | Coefficients of the death hazard |
+| $\mathrm{L1}_i$, $\mathrm{age}_i$ | `L1`, `age` | Measured baseline covariates of the simulation (upright, to distinguish them from $L_i(\cdot)$) |
+| $\kappa_0$, $\kappa_{\mathrm{L1}}$, $\kappa_{\mathrm{age}}$, $\kappa_V$ | `a0`, `aL`, `aA`, `aU` | Coefficients of the initiation rate |
+| $\delta_0$, $\delta_{\mathrm{L1}}$, $\delta_{\mathrm{age}}$, $\delta_V$ | `d0`, `dL`, `dA`, `dU` | Coefficients of the outcome hazard |
+| $\nu_0$, $\nu_{\mathrm{L1}}$, $\nu_{\mathrm{age}}$, $\nu_V$ | `m0`, `mL`, `mA`, `mU` | Coefficients of the death hazard |
 | $\psi_Y$, $\psi_M$ | `psi_d`, `psi_m` | Log hazard ratios of the outcome and death after initiation |
 | $V_i$ | `U` | Unmeasured confounder (standard normal; not in the analysis data) |
+| $T_i^{Y}$, $T_i^{M}$ | `Td`, `Tm` | Latent outcome and death times in the simulation (the observed $t_i^{Y}$, $t_i^{M}$ follow from them) |
