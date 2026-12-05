@@ -1,11 +1,44 @@
 # Reporting {#sec-reporting}
 
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+source(here::here('chapters', '_example-settings.R'))
+knitr::read_chunk(here::here('chapters', '_example-build.R'))
+```
+
+```{r}
+#| label: pipeline
+#| include: false
+#| ref.label: !expr c('data', 'panels-all', 'estimate-one', 'bootstrap', 'contrasts')
+```
+
+This chapter reports the contrasts estimated in @sec-pipeline (`res`, read from the cache).
+
 ::: {.callout-warning}
 ## Draft
-This chapter is a placeholder. Planned content:
+Planned content not yet written:
 
 - Cohort description for cloned data
-- Cumulative incidence curves and contrasts (RD, RR, NNT)
+- Cumulative incidence curves
 - Small-cell suppression
 - A reporting checklist
 :::
+
+## Competing-risk CIF and net risk
+
+`measure == 'cif'` is the competing-risk CIF (death is a competing event; the primary estimand). `measure == 'net'` is the risk if death were removed (a different, stronger estimand that is not identified without further assumptions; report as a sensitivity analysis only).
+
+```{r contrasts-both}
+res[outcome == 't_outcome' & t_int_end == 1080,
+    .(measure, ref = round(ref, 4), trt = round(trt, 4),
+      rd = round(rd, 4), rd_lo = round(rd_lo, 4), rd_hi = round(rd_hi, 4),
+      rr = round(rr, 3), rr_lo = round(rr_lo, 3), rr_hi = round(rr_hi, 3))]
+```
+
+## Session information
+
+```{r session}
+sessionInfo()
+```

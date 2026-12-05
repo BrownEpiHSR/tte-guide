@@ -1,10 +1,48 @@
 # Simulated data with a known answer {#sec-sim-data}
 
-::: {.callout-warning}
-## Draft
-This chapter is a placeholder. Planned content:
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+source(here::here('chapters', '_example-settings.R'))
+knitr::read_chunk(here::here('chapters', '_example-build.R'))
+```
 
-- The data-generating process; scenarios (null, protective, unmeasured confounding)
-- Computing the truth by intervening on treatment time
-- Currently in @sec-worked-example
-:::
+The worked example in this part (@sec-pipeline, @sec-diagnostics, @sec-reporting) uses simulated data, so the
+true effect is known. This chapter describes how the data and the truth are generated; the settings (scenario,
+`N`) are shown in @sec-pipeline.
+
+## The data-generating process and the truth
+
+The simulation mirrors the real problem. Treatment initiation, the outcome, and death all depend on a measured frailty-like covariate `L1` and on `age`; treatment initiation is a latent time observed only if the person is alive; death is a competing
+event; and treatment can change the outcome and death hazards after initiation (`psi_d`, `psi_m`, log hazard ratios).
+
+```{r}
+#| label: dgp
+#| file: _example-dgp.R
+```
+
+**Truth.** `f_sim_truth()` simulates 400,000 people from the same population under each strategy by *intervening* on the treatment initiation time, `T_v`. For the deadline strategy the pipeline targets a version that is conventionally how many CCW designs are described, `deadline_end`: anyone not yet treated initiates *at* day 360 (T* = min[T_v, grace]).
+
+Two other versions are reported for comparison (`deadline_window`, `deadline_any`) because "initiate by day 360" does not specify *when* late initiators start treatment, and the estimand depends on that timing. Deadline window, refers to natural time if `T_v <= grace - final_window`, else natural hazard truncated to the final window. Deadline any, `T_v` drawn from its natural distribution conditional on `T_v` <= grace.
+
+```{r truth}
+```
+
+```{r truth-table}
+knitr::kable(tr, digits = 4, caption = 'True day-1080 risks by strategy (outcome = outcome CIF; death = all-cause)')
+round(truth_rd, 4)
+```
+
+**Observational data.** `f_sim_gen()` returns one row per person in the schema the pipeline expects. Event times are in days from time zero; `Inf` means "did not happen" (NA is not allowed and stops `f_clone`). The outcome is observed only if it occurs before death, and treatment initiation only if the person is alive at the time.
+
+```{r data}
+```
+
+```{r data-summary}
+d[, .(n = .N, pct_treated = round(100 * mean(is.finite(t_trt)), 1),
+      pct_outcome = round(100 * mean(is.finite(t_outcome)), 1),
+      pct_died = round(100 * mean(t_death <= 1080), 1))]
+```
+
+@sec-pipeline runs the pipeline on `d` and compares its estimate with `truth_rd`.

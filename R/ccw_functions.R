@@ -8,7 +8,7 @@
 #
 # Contents
 #   0. Default settings         (i_study, i_spline, i_cohort)
-#   1. Utilities                logging, schema checks, small-cell-safe formatting
+#   1. Utilities                logging, schema checks, small-cell-safe formatting, result cache
 #   2. Clone                    f_clone
 #   3. Panel                    f_grid, f_panel, f_panel_checks
 #   4. Estimator                IPCW weights, cause-specific rate models, standardized CIF
@@ -74,6 +74,32 @@ f_save_atomic <- function(x, path) {
     file.remove(path)
   }
   file.rename(tmp, path)
+}
+
+# ---- Result cache (used by the worked example, chapters 9-12) ------------
+# Short hash of a set of files. The worked example keys its cache directory on its settings, its build
+# steps and this library, so changing any of them starts a new, empty cache.
+f_cache_key <- function(files) {
+  stopifnot(all(file.exists(files)))
+  tmp <- tempfile()
+  on.exit(unlink(tmp))
+  writeLines(unname(tools::md5sum(files)), tmp)
+  substr(unname(tools::md5sum(tmp)), 1, 12)
+}
+
+# Return the object saved as <dir>/<name>.rds; if absent, evaluate `expr`, save the result and return it.
+# `expr` is a promise: it is evaluated (in the caller's environment) only when the file is missing, so the
+# code that builds a result and the code that reuses it are the same call.
+f_cache <- function(name, expr, dir = cache_dir) {
+  path <- file.path(dir, paste0(name, '.rds'))
+  if (file.exists(path)) {
+    return(readRDS(path))
+  }
+  dir.create(dir, showWarnings = FALSE, recursive = TRUE)
+  f_log('cache: building ', name)
+  x <- expr
+  f_save_atomic(x, path)
+  x
 }
 
 # ---- Small-cell-safe formatting (suppress counts 1..min_cell-1; optional) --

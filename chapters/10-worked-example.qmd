@@ -1,16 +1,14 @@
-# Worked example: the full pipeline on simulated data {#sec-worked-example}
+# The pipeline, step by step {#sec-pipeline}
 
 ```{r}
 #| label: setup
 #| include: false
 knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+knitr::read_chunk(here::here('chapters', '_example-build.R'))
 ```
 
-::: {.callout-note}
-This chapter is the complete walk-through in one place. It will be split across the Part III chapters
-(simulated data, pipeline, diagnostics, reporting) once a shared cached setup is in place, because each
-chapter of a Quarto book renders in a fresh R session.
-:::
+This chapter runs the pipeline on the simulated data of @sec-sim-data. The diagnostics for this run are in
+@sec-diagnostics and the reported measures in @sec-reporting.
 
 ## Purpose and scope
 
@@ -32,92 +30,24 @@ cohort, and expressed as a risk difference (RD) at day 1,080.
 
 ## Setup and settings
 
-```{r settings}
-# Path to the function library. Bootstrap workers re-source this file, so it must be an absolute path.
-fun_file = here::here('R', 'ccw_functions.R')
+All settings are in `chapters/_example-settings.R`, which every chapter of the worked example sources. Results
+are cached in `_example_cache/` under a key computed from the settings and the code, so the bootstrap runs once.
 
-# --- Simulation size -------------------------------------------------------------------------------------
-# Defaults are a quick demonstration. Increase N and B for stable estimates (see the simulation chapters).
-N         = 20000L   # people in the observational dataset
-B         = 100L     # Bayesian-bootstrap replicates (use >= 1,000 for reporting)
-n_workers = 4L       # parallel workers for the bootstrap (1 = serial)
-scenario  = 'S2_protective'   # 'S1_null' | 'S2_protective' | 'S3_null_U_confound'
-
-# --- Analysis settings (defaults) -------------------------------------------------
-# Defined BEFORE sourcing the library so they override the library defaults. In the real project these live in
-# one parameter file; every analytic choice changes an estimate and should be logged there.
-i_study = list(
-  horizon     = 1080L,          # days of follow-up
-  interval    = 30L,            # discrete-time interval width (days)
-  min_cell    = 11L,            # small-cell suppression threshold (optional; e.g. data-use agreements)
-  tie_rule    = 'event_first',  # same-day ties: outcome > death > artificial censor > admin end
-  allow_time0 = FALSE,          # stop if any clone has zero follow-up
-  seed        = 20260803L       # bootstrap replicate b uses set.seed(seed + b)
-)
-i_spline = list(tk = c(180, 360, 720), bk = c(0, 1080))   # natural cubic spline on interval midpoint
-
-source(fun_file)
-
-work_dir = file.path(tempdir(), 'ccw_tutorial')   # change to keep panels / checkpoints between sessions
-dir.create(work_dir, showWarnings = FALSE, recursive = TRUE)
-set.seed(2026)
+```{r}
+#| label: settings
+#| file: _example-settings.R
 ```
 
 The strategy table is the single definition of what each strategy means. `final_window` is the width of the one wide interval that ends at the deadline; the 30-day intervals before it end at `grace - final_window`.
 
 ```{r strategies}
-strategies = tibble::tribble(
-  ~strategy,  ~type,      ~grace, ~final_window,
-  'never',    'never',    NA,     NA,
-  'deadline', 'deadline', 360,    120
-)
-outcomes = c('t_outcome', 't_death')   # primary outcome and all-cause death (the death panel has one rate model)
 knitr::kable(strategies)
 ```
 
-## The data-generating process and the truth
-
-The simulation mirrors the real problem. Treatment initiation, the outcome, and death all depend on a measured frailty-like covariate `L1` and on `age`; treatment initiation is a latent time observed only if the person is alive; death is a competing
-event; and treatment can change the outcome and death hazards after initiation (`psi_d`, `psi_m`, log hazard ratios).
-
-```{r dgp}
-base_par = list(a0 = log(1.4e-3), aL = -0.4, aA = -0.2, aU = 0,      # treatment initiation rate
-                d0 = log(1.7e-4), dL =  0.5, dA =  0.6, dU = 0,      # outcome hazard
-                m0 = log(5.5e-4), mL =  0.6, mA =  0.5, mU = 0,      # death hazard
-                psi_d = 0, psi_m = 0)                                # effect of treatment (log HR)
-scen = list(
-  # S1: no effect, all confounding measured -> estimated RD should be ~0 and match the truth
-  S1_null            = base_par,
-  # S2: HR 0.7 for the outcome after treatment initiation, all confounding measured -> should recover the (negative) true RD
-  S2_protective      = modifyList(base_par, list(psi_d = log(0.7))),
-  # S3: no effect but an UNMEASURED confounder U -> shows the direction and size of bias
-  S3_null_U_confound = modifyList(base_par, list(aU = -0.5, dU = 0.4, mU = 0.5)))
-p = scen[[scenario]]
-```
-
-**Truth.** `f_sim_truth()` simulates 400,000 people from the same population under each strategy by *intervening* on the treatment initiation time, `T_v`. For the deadline strategy the pipeline targets a version that is conventionally how many CCW designs are described, `deadline_end`: anyone not yet treated initiates *at* day 360 (T* = min[T_v, grace]). 
-
-Two other versions are reported for comparison (`deadline_window`, `deadline_any`) because "initiate by day 360" does not specify *when* late initiators start treatment, and the estimand depends on that timing. Deadline window, refers to natural time if `T_v <= grace - final_window`, else natural hazard truncated to the final window. Deadline any, `T_v` drawn from its natural distribution conditional on `T_v` <= grace.
-
-```{r truth}
-set.seed(11)
-tr = f_sim_truth(p, H = i_study$horizon, grace = 360, final_window = 120)
-tv = function(s, o) tr$truth[tr$strategy == s & tr$outcome == o]
-truth_rd = c(end    = tv('deadline_end', 'outcome')    - tv('never', 'outcome'),
-             window = tv('deadline_window', 'outcome') - tv('never', 'outcome'),
-             any    = tv('deadline_any', 'outcome')    - tv('never', 'outcome'))
-knitr::kable(tr, digits = 4, caption = 'True day-1080 risks by strategy (outcome = outcome CIF; death = all-cause)')
-round(truth_rd, 4)
-```
-
-**Observational data.** `f_sim_gen()` returns one row per person in the schema the pipeline expects. Event times are in days from time zero; `Inf` means "did not happen" (NA is not allowed and stops `f_clone`). The outcome is observed only if it occurs before death, and treatment initiation only if the person is alive at the time.
-
-```{r data}
-set.seed(1000)
-d = f_sim_gen(p, N)
-d[, .(n = .N, pct_treated = round(100 * mean(is.finite(t_trt)), 1),
-      pct_outcome = round(100 * mean(is.finite(t_outcome)), 1),
-      pct_died = round(100 * mean(t_death <= 1080), 1))]
+```{r}
+#| label: sim-data
+#| include: false
+#| ref.label: !expr c('truth', 'data')
 ```
 
 ## Clone
@@ -130,10 +60,11 @@ d[, .(n = .N, pct_treated = round(100 * mean(is.finite(t_trt)), 1),
 Same-day ties are resolved `outcome > death > artificial censoring > administrative end` (`tie_rule = 'event_first'`). The number of ties is stored in `attr(., 'tie_diag')` so the rule can be audited.
 
 ```{r clone}
-cl = f_clone(d, outcome = 't_outcome', type = 'deadline', grace = 360)
+```
+
+```{r clone-summary}
 cl[, .(n_clones = .N, event = sum(event), died = sum(cens_death),
        censored_at_deadline = sum(cens_art), admin_end = sum(cens_end))]
-attr(cl, 'tie_diag')
 ```
 
 ## Panel (discrete-time person-clone-interval records)
@@ -150,6 +81,7 @@ knitr::kable(f_grid('deadline', grace = 360, final_window = 120)[c(1:3, 8:11)],
 inclusive day ranges; exposure `ptime = min(end, time) - (start - 1)`. The (0,0) row exists only so baseline covariates can be tabulated; it never enters a model. `f_panel_checks()` stops if follow-up is lost or double-counted or if interval flags do not reconcile with the clone-level flags.
 
 ```{r panel}
+#| results: hide
 pnl = f_panel(cl, f_grid('deadline', 360, 120), keep = c('L1', 'age'))
 f_panel_checks(pnl, cl)
 ```
@@ -158,9 +90,6 @@ Build and save the panels for every strategy x outcome used below. Each panel is
 estimator reads (so replicate workers never pass large objects around).
 
 ```{r panels-all}
-panel_dir = file.path(work_dir, 'panels')
-chk = f_prepare_panels(d, strategies, outcomes, panel_dir, keep = c('L1', 'age'))
-knitr::kable(chk, caption = 'Panel invariants (all must pass; `f_panel_checks` stops otherwise)')
 ```
 
 ## Weights and effect estimation for one panel
@@ -182,57 +111,10 @@ covariates must be baseline-only, because standardization uses each person's bas
 this).
 
 ```{r estimate-one}
-# note the authors favor a non-standard R package `fastglm` to speed computation
-# the f_estimate() can be easily modified to other models, or glm()
-std_pop = d[, .(id, L1, age)]
-spec_dl = list(strategy = 'deadline', type = 'deadline', grace = 360, outcome = 't_outcome')
-e = f_estimate(file.path(panel_dir, 'panel_deadline_t_outcome.rds'), spec_dl,
-               om_vars = c('L1', 'age'), ipw_vars = c('L1', 'age'), std_pop = std_pop,
-               ipcw = TRUE, keep_weights = TRUE, check = TRUE)
+```
+
+```{r estimate-one-risk}
 e$risk[t_int_end == 1080, .(risk_cif, risk_net, risk_death, survival)]
-```
-
-Always inspect the weights and the model flags before trusting a result: a skewed weight distribution, low effective
-sample size, a non-converged fit, or aliased terms are warnings.
-
-```{r diag}
-knitr::kable(rbind(all = e$weights$all, ipcw = e$weights$ipcw), digits = 3,
-             caption = 'Weight distribution (ess = effective sample size)')
-e$flags
-e$censoring$info
-```
-
-## Balance diagnostics (do the weights do their job?)
-
-The target of the censoring weights is *not* the baseline cohort and *not* the other arm. For the deadline strategy at the decision point, the weighted window initiators should resemble **all** clones in the decision set (initiators plus clones censored at the deadline). Standardized mean differences (SMDs) here use the SD of the target (unweighted), so weighted and unweighted values are comparable; values > 0.1 are conventionally flagged.
-
-```{r balance}
-pn   = readRDS(file.path(panel_dir, 'panel_deadline_t_outcome.rds'))[is_baseline == FALSE]
-keep = f_decision_rows(pn, g = 360, require_untreated = TRUE)
-dec  = pn[as.logical(keep)]                                  # the decision set (censoring model risk set)
-init = dec[t_trt <= 360]                               # window initiators
-# the weight is applied from day g+1: take it from the first interval after the deadline
-w361 = e$weights$panel[t_int_srt == 361, .(id, w = w_start)]
-init = merge(init, w361, by = 'id')                  # initiators still at risk at day 361
-bal  = f_balance_target(pseudo = init, w = init$w, target = dec, vars = c('L1', 'age'))
-knitr::kable(bal, digits = 3, caption = 'Deadline arm: weighted initiators vs decision set')
-f_balance_summary(bal, 'deadline, decision point')
-```
-
-For the `never` arm the check is interval-wise: at each interval, weighted uncensored clones should resemble weighted
-clones at risk at the start of that interval (`f_balance_never()`; it needs the panel joined to `w_ipw`, `w_start`, and the same covariates, which `keep_weights = TRUE` provides).
-
-```{r balance-never}
-pf_nv = file.path(panel_dir, 'panel_never_t_outcome.rds')
-e_nv  = f_estimate(pf_nv, list(strategy = 'never', type = 'never', grace = NA, outcome = 't_outcome'),
-                   om_vars = c('L1', 'age'), ipw_vars = c('L1', 'age'), std_pop = std_pop,
-                   ipcw = TRUE, keep_weights = TRUE)
-pn_nv = readRDS(pf_nv)[is_baseline == FALSE]
-pn_nv = merge(pn_nv[, .(id, t_int_srt, L1, age)],
-              e_nv$weights$panel[, .(id, t_int_srt, int_art, w_ipw, w_start)],
-              by = c('id', 't_int_srt'))
-knitr::kable(f_balance_never(pn_nv, vars = c('L1', 'age')), digits = 3,
-             caption = 'Never arm: pooled and worst-interval weighted SMD')
 ```
 
 ## Uncertainty: the Bayesian bootstrap
@@ -242,48 +124,21 @@ knitr::kable(f_balance_never(pn_nv, vars = c('L1', 'age')), digits = 3,
 `f_run_all()` runs every configured run x strategy x outcome for one replicate; `f_run_rep()` wraps it with a checkpoint file per run x replicate, so interrupted jobs resume. `f_run_bootstrap()` runs replicates in parallel on a PSOCK cluster.
 
 ```{r bootstrap}
-runs = tibble::tibble(
-  run_id = 'primary', strategies = list(c('never', 'deadline')), outcomes = list(outcomes),
-  ipcw = TRUE, lag_wt = FALSE, trunc = 0.999, adj = TRUE, n_boot = B)
-
-ctx = f_make_ctx(std_pop = std_pop, runs = runs, strategies = strategies, panel_dir = panel_dir,
-                 om_vars = c('L1', 'age'), ipw_vars = c('L1', 'age'))
-
-# point estimate (b = NULL: all bootstrap weights = 1)
-pe = f_run_all(NULL, ctx, keep_diag = FALSE)$risk
-pe[, rep := 'pe']
-
-# replicates, checkpointed under work_dir/ckpt
-ckpt_dir = file.path(work_dir, 'ckpt')
-t0 = Sys.time()
-f_run_bootstrap(ctx, B, ckpt_dir, fun_file, workers = n_workers)
-message('bootstrap: ', round(difftime(Sys.time(), t0, units = 'mins'), 1), ' min')
-
-est = rbind(pe[, run_id := 'primary'], f_read_ckpt(ckpt_dir, 'primary'), fill = TRUE)
-f_rep_counts(est)   # every strategy x outcome should have B replicates
 ```
-
-If `f_rep_counts()` shows fewer than `B` replicates for some cell, replicates failed (they are skipped and logged, not
-silently dropped); look at the log before summarizing.
 
 ## Contrasts
 
 `f_effect_draws()` forms RD, RR, and the relative risk reduction (RRR = 1 - RR) **within** each replicate (paired), and `f_effect_summary()` reports the point estimate with 2.5th/97.5th percentile limits across replicates. Number needed to treat (NNT) or harm (NNH) is reported only when the RD interval excludes 0. Note that the percentile interval with a small `B` is crude; use B >= 1,000 for reporting.
 
 ```{r contrasts}
-contrasts = tibble::tribble(
-  ~contrast_id, ~ref_run,   ~ref_strategy, ~trt_run,   ~trt_strategy,
-  'primary',    'primary',  'never',       'primary',  'deadline')
-draws = f_effect_draws(est, contrasts, measures = c('risk_cif', 'risk_net'))
-res   = f_effect_summary(draws)
+```
 
+```{r contrasts-table}
 res[outcome == 't_outcome' & t_int_end == 1080 & measure == 'cif',
     .(ref = round(ref, 4), trt = round(trt, 4),
       rd = round(rd, 4), rd_lo = round(rd_lo, 4), rd_hi = round(rd_hi, 4),
       rr = round(rr, 3), rr_lo = round(rr_lo, 3), rr_hi = round(rr_hi, 3))]
 ```
-
-`measure == 'cif'` is the competing-risk CIF (death is a competing event; the primary estimand). `measure == 'net'` is the risk if death were removed (a different, stronger estimand that is not identified without further assumptions; report as a sensitivity analysis only).
 
 ## Does the pipeline recover the truth?
 
@@ -299,20 +154,10 @@ knitr::kable(cmp, digits = 4)
 
 **How to read this.**
 
-* S1 and S2: the estimated RD should be close to `truth_rd_end`, and the interval should cover it. The truth is a single-dataset comparison, so one run cannot establish coverage; the Monte Carlo study (sim/) repeats it for verification. 
+* S1 and S2: the estimated RD should be close to `truth_rd_end`, and the interval should cover it. The truth is a single-dataset comparison, so one run cannot establish coverage; the Monte Carlo study (sim/) repeats it for verification.
 * `truth_rd_window` and `truth_rd_any` differ from `truth_rd_end` because late initiators start treatment earlier under them. This gap is the sensitivity of the estimand to the unidentified timing of late initiation, not estimator bias.
 * S3: with an unmeasured confounder the estimate is biased even though the code is correct. Compare with the all-cause
   death result (`outcome == 't_death'`) to see how much of a death "signal" reaches the outcome; this is the input to a
   quantitative bias analysis.
 
-## Other functions in `ccw_functions.R` (not exercised here)
-
-| Section | Functions | Use |
-|---|---|---|
-| 9 | `f_ec_fit`, `f_ec_apply` | Empirical calibration against negative-control outcomes (Schuemie et al. 2014 null model, written out so each step is auditable). Assumes the outcome's systematic error is exchangeable with the negative controls', which cannot be tested. |
-
-## Session information
-
-```{r session}
-sessionInfo()
-```
+Before trusting these numbers, check the weights, models and replicates (@sec-diagnostics).

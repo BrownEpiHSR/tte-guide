@@ -1,11 +1,91 @@
 # Diagnostics {#sec-diagnostics}
 
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+source(here::here('chapters', '_example-settings.R'))
+knitr::read_chunk(here::here('chapters', '_example-build.R'))
+```
+
+```{r}
+#| label: pipeline
+#| include: false
+#| ref.label: !expr c('data', 'clone', 'panels-all', 'estimate-one', 'bootstrap')
+```
+
+This chapter checks the run of @sec-pipeline: the weights and model fits, covariate balance, the panel and tie
+bookkeeping, and the bootstrap replicates. The objects (`e`, panels, `est`) are those of @sec-pipeline, read
+from the cache.
+
 ::: {.callout-warning}
 ## Draft
-This chapter is a placeholder. Planned content:
+Planned content not yet written:
 
-- Balance against the correct target population (not the baseline cohort, not the other arm)
-- Weight distribution, effective sample size, truncation
-- Positivity at the decision interval; ties; model convergence and aliasing
-- Currently in @sec-worked-example
+- Positivity at the decision interval; truncation
 :::
+
+## Weights and model flags
+
+Always inspect the weights and the model flags before trusting a result: a skewed weight distribution, low effective
+sample size, a non-converged fit, or aliased terms are warnings.
+
+```{r diag}
+knitr::kable(rbind(all = e$weights$all, ipcw = e$weights$ipcw), digits = 3,
+             caption = 'Weight distribution (ess = effective sample size)')
+e$flags
+e$censoring$info
+```
+
+## Balance diagnostics (do the weights do their job?)
+
+The target of the censoring weights is *not* the baseline cohort and *not* the other arm. For the deadline strategy at the decision point, the weighted window initiators should resemble **all** clones in the decision set (initiators plus clones censored at the deadline). Standardized mean differences (SMDs) here use the SD of the target (unweighted), so weighted and unweighted values are comparable; values > 0.1 are conventionally flagged.
+
+```{r balance}
+pn   = readRDS(file.path(panel_dir, 'panel_deadline_t_outcome.rds'))[is_baseline == FALSE]
+keep = f_decision_rows(pn, g = 360, require_untreated = TRUE)
+dec  = pn[as.logical(keep)]                                  # the decision set (censoring model risk set)
+init = dec[t_trt <= 360]                               # window initiators
+# the weight is applied from day g+1: take it from the first interval after the deadline
+w361 = e$weights$panel[t_int_srt == 361, .(id, w = w_start)]
+init = merge(init, w361, by = 'id')                  # initiators still at risk at day 361
+bal  = f_balance_target(pseudo = init, w = init$w, target = dec, vars = c('L1', 'age'))
+knitr::kable(bal, digits = 3, caption = 'Deadline arm: weighted initiators vs decision set')
+f_balance_summary(bal, 'deadline, decision point')
+```
+
+For the `never` arm the check is interval-wise: at each interval, weighted uncensored clones should resemble weighted
+clones at risk at the start of that interval (`f_balance_never()`; it needs the panel joined to `w_ipw`, `w_start`, and the same covariates, which `keep_weights = TRUE` provides).
+
+```{r estimate-never}
+```
+
+```{r balance-never}
+pn_nv = readRDS(pf_nv)[is_baseline == FALSE]
+pn_nv = merge(pn_nv[, .(id, t_int_srt, L1, age)],
+              e_nv$weights$panel[, .(id, t_int_srt, int_art, w_ipw, w_start)],
+              by = c('id', 't_int_srt'))
+knitr::kable(f_balance_never(pn_nv, vars = c('L1', 'age')), digits = 3,
+             caption = 'Never arm: pooled and worst-interval weighted SMD')
+```
+
+## Ties and panel invariants
+
+Same-day ties in the clone of @sec-pipeline (deadline strategy, outcome), and the invariants of every panel.
+
+```{r ties}
+attr(cl, 'tie_diag')
+```
+
+```{r panel-checks}
+knitr::kable(chk, caption = 'Panel invariants (all must pass; `f_panel_checks` stops otherwise)')
+```
+
+## Bootstrap replicates
+
+```{r rep-counts}
+f_rep_counts(est)   # every strategy x outcome should have B replicates
+```
+
+If `f_rep_counts()` shows fewer than `B` replicates for some cell, replicates failed (they are skipped and logged, not
+silently dropped); look at the log before summarizing.

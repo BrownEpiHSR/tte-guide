@@ -6,3 +6,9 @@ This chapter is a placeholder. Planned content:
 
 - One line per function in `R/ccw_functions.R`, grouped by step
 :::
+
+## Other functions in `ccw_functions.R` (not exercised in the worked example)
+
+| Section | Functions | Use |
+|---|---|---|
+| 9 | `f_ec_fit`, `f_ec_apply` | Empirical calibration against negative-control outcomes (Schuemie et al. 2014 null model, written out so each step is auditable). Assumes the outcome's systematic error is exchangeable with the negative controls', which cannot be tested. |
