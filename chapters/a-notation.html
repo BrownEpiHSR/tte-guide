@@ -655,29 +655,39 @@ window.Quarto = {
 <td>Outcome and death hazards at day <span class="math inline">\(t\)</span></td>
 </tr>
 <tr class="odd">
-<td><span class="math inline">\(\alpha_0\)</span>, <span class="math inline">\(\alpha_L\)</span>, <span class="math inline">\(\alpha_{\text{age}}\)</span>, <span class="math inline">\(\alpha_V\)</span></td>
+<td><span class="math inline">\(\mathrm{L1}_i\)</span>, <span class="math inline">\(\mathrm{age}_i\)</span></td>
+<td><code>L1</code>, <code>age</code></td>
+<td>Measured baseline covariates of the simulation (upright, to distinguish them from <span class="math inline">\(L_i(\cdot)\)</span>)</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\kappa_0\)</span>, <span class="math inline">\(\kappa_{\mathrm{L1}}\)</span>, <span class="math inline">\(\kappa_{\mathrm{age}}\)</span>, <span class="math inline">\(\kappa_V\)</span></td>
 <td><code>a0</code>, <code>aL</code>, <code>aA</code>, <code>aU</code></td>
 <td>Coefficients of the initiation rate</td>
 </tr>
-<tr class="even">
-<td><span class="math inline">\(\delta_0\)</span>, <span class="math inline">\(\delta_L\)</span>, <span class="math inline">\(\delta_{\text{age}}\)</span>, <span class="math inline">\(\delta_V\)</span></td>
+<tr class="odd">
+<td><span class="math inline">\(\delta_0\)</span>, <span class="math inline">\(\delta_{\mathrm{L1}}\)</span>, <span class="math inline">\(\delta_{\mathrm{age}}\)</span>, <span class="math inline">\(\delta_V\)</span></td>
 <td><code>d0</code>, <code>dL</code>, <code>dA</code>, <code>dU</code></td>
 <td>Coefficients of the outcome hazard</td>
 </tr>
-<tr class="odd">
-<td><span class="math inline">\(\nu_0\)</span>, <span class="math inline">\(\nu_L\)</span>, <span class="math inline">\(\nu_{\text{age}}\)</span>, <span class="math inline">\(\nu_V\)</span></td>
+<tr class="even">
+<td><span class="math inline">\(\nu_0\)</span>, <span class="math inline">\(\nu_{\mathrm{L1}}\)</span>, <span class="math inline">\(\nu_{\mathrm{age}}\)</span>, <span class="math inline">\(\nu_V\)</span></td>
 <td><code>m0</code>, <code>mL</code>, <code>mA</code>, <code>mU</code></td>
 <td>Coefficients of the death hazard</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><span class="math inline">\(\psi_Y\)</span>, <span class="math inline">\(\psi_M\)</span></td>
 <td><code>psi_d</code>, <code>psi_m</code></td>
 <td>Log hazard ratios of the outcome and death after initiation</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><span class="math inline">\(V_i\)</span></td>
 <td><code>U</code></td>
 <td>Unmeasured confounder (standard normal; not in the analysis data)</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(T_i^{Y}\)</span>, <span class="math inline">\(T_i^{M}\)</span></td>
+<td><code>Td</code>, <code>Tm</code></td>
+<td>Latent outcome and death times in the simulation (the observed <span class="math inline">\(t_i^{Y}\)</span>, <span class="math inline">\(t_i^{M}\)</span> follow from them)</td>
 </tr>
 </tbody>
 </table>

@@ -390,16 +390,16 @@ window.Quarto = {
 <p>Time is measured in days from time zero. Three things can happen to a person, each with a constant hazard given the covariates.</p>
 <p><strong>Treatment initiation.</strong> The natural initiation time <span class="math inline">\(T_i^{A}\)</span> (<code>T_v</code> in the code) is the day the person would start treatment if nobody intervened. It is exponential with rate</p>
 <p><span class="math display">\[
-h_i^{A} = \exp(\alpha_0 + \alpha_L L_{1i} + \alpha_{\text{age}}\, \text{age}_i + \alpha_V V_i).
+h_i^{A} = \exp(\kappa_0 + \kappa_{\mathrm{L1}}\, \mathrm{L1}_i + \kappa_{\mathrm{age}}\, \mathrm{age}_i + \kappa_V V_i).
 \]</span></p>
 <p><span class="math inline">\(T_i^{A}\)</span> is latent: it is defined for everyone, but it is observed only if the person is alive on that day.</p>
 <p><strong>Outcome and death.</strong> The outcome and death have hazards that are constant before initiation and change by a fixed factor from the day of initiation on:</p>
 <p><span class="math display">\[
-h_i^{Y}(t) = \exp(\delta_0 + \delta_L L_{1i} + \delta_{\text{age}}\, \text{age}_i + \delta_V V_i)\,
+h_i^{Y}(t) = \exp(\delta_0 + \delta_{\mathrm{L1}}\, \mathrm{L1}_i + \delta_{\mathrm{age}}\, \mathrm{age}_i + \delta_V V_i)\,
   \exp\{\psi_Y\, 1(t &gt; T_i^{A})\},
 \]</span></p>
 <p><span class="math display">\[
-h_i^{M}(t) = \exp(\nu_0 + \nu_L L_{1i} + \nu_{\text{age}}\, \text{age}_i + \nu_V V_i)\,
+h_i^{M}(t) = \exp(\nu_0 + \nu_{\mathrm{L1}}\, \mathrm{L1}_i + \nu_{\mathrm{age}}\, \mathrm{age}_i + \nu_V V_i)\,
   \exp\{\psi_M\, 1(t &gt; T_i^{A})\}.
 \]</span></p>
 <p><span class="math inline">\(\psi_Y\)</span> (<code>psi_d</code>) and <span class="math inline">\(\psi_M\)</span> (<code>psi_m</code>) are log hazard ratios for the effect of treatment on the outcome and on death. The effect starts at initiation and stays constant; there is no ramp-up. Because the hazard changes only at <span class="math inline">\(T_i^{A}\)</span>, each event time can be drawn exactly by inverting its cumulative hazard at a unit exponential draw (<code>f_inv_t()</code>).</p>
@@ -422,7 +422,7 @@ h_i^{M}(t) = \exp(\nu_0 + \nu_L L_{1i} + \nu_{\text{age}}\, \text{age}_i + \nu_V
 <p>Three features matter for what follows.</p>
 <ul>
 <li>
-<strong>Confounding.</strong> <code>L1</code> and <code>age</code> lower the initiation rate (<span class="math inline">\(\alpha_L, \alpha_{\text{age}} &lt; 0\)</span>) and raise the hazards of the outcome and of death. Frailer people are less likely to start treatment and more likely to have the outcome or die. A naive comparison of treated with untreated people therefore makes treatment look protective even when it has no effect. Both covariates are measured, so in scenarios S1 and S2 adjusting for them removes this confounding.</li>
+<strong>Confounding.</strong> <code>L1</code> and <code>age</code> lower the initiation rate (<span class="math inline">\(\kappa_{\mathrm{L1}}, \kappa_{\mathrm{age}} &lt; 0\)</span>) and raise the hazards of the outcome and of death. Frailer people are less likely to start treatment and more likely to have the outcome or die. Both covariates are measured, so in scenarios S1 and S2 adjusting for them removes this confounding.</li>
 <li>
 <strong>Competing death.</strong> Death is common relative to the outcome (the baseline death hazard is about three times the outcome hazard), and it shares the same risk factors. This is the setting in which the CIF and the net risk differ appreciably (<a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>).</li>
 <li>
@@ -537,7 +537,7 @@ h_i^{M}(t) = \exp(\nu_0 + \nu_L L_{1i} + \nu_{\text{age}}\, \text{age}_i + \nu_V
 </details>
 </div>
 <div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">tr</span>, digits <span class="op">=</span> <span class="fl">4</span>, caption <span class="op">=</span> <span class="st">'True day-1080 risks by strategy (outcome = outcome CIF; death = all-cause)'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">tr</span>, digits <span class="op">=</span> <span class="fl">4</span>, caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html">sprintf</a></span><span class="op">(</span><span class="st">'True day-%d risks by strategy (outcome = outcome CIF; death = all-cause)'</span>, <span class="va">i_study</span><span class="op">$</span><span class="va">horizon</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details><div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <caption>True day-1080 risks by strategy (outcome = outcome CIF; death = all-cause)</caption>
@@ -621,50 +621,61 @@ h_i^{M}(t) = \exp(\nu_0 + \nu_L L_{1i} + \nu_{\text{age}}\, \text{age}_i + \nu_V
 </details>
 </div>
 <div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">d</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span>n <span class="op">=</span> <span class="va">.N</span>, pct_treated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html">is.finite</a></span><span class="op">(</span><span class="va">t_trt</span><span class="op">)</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>      pct_outcome <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html">is.finite</a></span><span class="op">(</span><span class="va">t_outcome</span><span class="op">)</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>      pct_died <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">t_death</span> <span class="op">&lt;=</span> <span class="fl">1080</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">g_dl</span> <span class="op">=</span> <span class="va">strategies</span><span class="op">$</span><span class="va">grace</span><span class="op">[</span><span class="va">strategies</span><span class="op">$</span><span class="va">strategy</span> <span class="op">==</span> <span class="st">'deadline'</span><span class="op">]</span></span>
+<span><span class="va">H</span> <span class="op">=</span> <span class="va">i_study</span><span class="op">$</span><span class="va">horizon</span></span>
+<span><span class="va">d</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span>n <span class="op">=</span> <span class="va">.N</span>,</span>
+<span>      pct_init_by_deadline <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">t_trt</span> <span class="op">&lt;=</span> <span class="va">g_dl</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>      pct_init_by_horizon <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">t_trt</span> <span class="op">&lt;=</span> <span class="va">H</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>      pct_outcome_by_horizon <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">t_outcome</span> <span class="op">&lt;=</span> <span class="va">H</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>      pct_died_by_horizon <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">t_death</span> <span class="op">&lt;=</span> <span class="va">H</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details><div class="cell-output cell-output-stdout">
-<pre><code>       n pct_treated pct_outcome pct_died
-   &lt;int&gt;       &lt;num&gt;       &lt;num&gt;    &lt;num&gt;
-1: 20000        61.2        19.7     54.1</code></pre>
+<pre><code>       n pct_init_by_deadline pct_init_by_horizon pct_outcome_by_horizon
+   &lt;int&gt;                &lt;num&gt;               &lt;num&gt;                  &lt;num&gt;
+1: 20000                 31.6                54.4                   13.2
+   pct_died_by_horizon
+                 &lt;num&gt;
+1:                54.1</code></pre>
 </div>
 </div>
 <p>The confounding is visible in the data. People with <code>L1 = 1</code> initiate less often during the grace period and have the outcome more often:</p>
 <div class="cell">
 <details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">d</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span>n <span class="op">=</span> <span class="va">.N</span>,</span>
-<span>      pct_init_by_360 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">t_trt</span> <span class="op">&lt;=</span> <span class="fl">360</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>      pct_outcome_by_1080 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">t_outcome</span> <span class="op">&lt;=</span> <span class="fl">1080</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>      pct_died_by_1080 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">t_death</span> <span class="op">&lt;=</span> <span class="fl">1080</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>      pct_init_by_deadline <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">t_trt</span> <span class="op">&lt;=</span> <span class="va">g_dl</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>      pct_outcome_by_horizon <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">t_outcome</span> <span class="op">&lt;=</span> <span class="va">H</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>      pct_died_by_horizon <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">t_death</span> <span class="op">&lt;=</span> <span class="va">H</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  keyby <span class="op">=</span> <span class="va">L1</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details><div class="cell-output cell-output-stdout">
 <pre><code>Key: &lt;L1&gt;
-      L1     n pct_init_by_360 pct_outcome_by_1080 pct_died_by_1080
-   &lt;int&gt; &lt;int&gt;           &lt;num&gt;               &lt;num&gt;            &lt;num&gt;
-1:     0 12064            36.4                  12             46.3
-2:     1  7936            24.3                  15             65.9</code></pre>
+      L1     n pct_init_by_deadline pct_outcome_by_horizon pct_died_by_horizon
+   &lt;int&gt; &lt;int&gt;                &lt;num&gt;                  &lt;num&gt;               &lt;num&gt;
+1:     0 12064                 36.4                     12                46.3
+2:     1  7936                 24.3                     15                65.9</code></pre>
 </div>
 </div>
-<p>A naive analysis that compares people who initiated within 360 days with those who did not mixes this confounding with immortal time: to be counted as an initiator, a person must have survived, outcome-free, until the day they initiated (<a href="01-why-ccw.html" class="quarto-xref"><span>Chapter 1</span></a>). The crude difference in outcome risk between the two groups is far from the true effect:</p>
+<p>A naive analysis compares people who initiated by the deadline with those who did not. Two biases act at once. Initiators are healthier at baseline, which makes treatment look protective. And to be counted as an initiator, a person must have been alive on the day they initiated (<a href="01-why-ccw.html" class="quarto-xref"><span>Chapter 1</span></a>): initiators are selected for having survived the competing risk of death for a while, which gives them more time in which to have the outcome and makes treatment look harmful. Which bias dominates depends on the details of the data. The naive comparison in the data of the worked example, and in a dataset of the same size drawn under S1, where treatment has no effect:</p>
 <div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">naive</span> <span class="op">=</span> <span class="va">d</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span>risk_1080 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">t_outcome</span> <span class="op">&lt;=</span> <span class="fl">1080</span><span class="op">)</span><span class="op">)</span>, keyby <span class="op">=</span> <span class="fu">.</span><span class="op">(</span>initiated_by_360 <span class="op">=</span> <span class="va">t_trt</span> <span class="op">&lt;=</span> <span class="fl">360</span><span class="op">)</span><span class="op">]</span></span>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">naive</span> <span class="op">=</span> <span class="va">d</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span>risk <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">t_outcome</span> <span class="op">&lt;=</span> <span class="va">H</span><span class="op">)</span><span class="op">)</span>, keyby <span class="op">=</span> <span class="fu">.</span><span class="op">(</span>initiated_by_deadline <span class="op">=</span> <span class="va">t_trt</span> <span class="op">&lt;=</span> <span class="va">g_dl</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">naive</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details><div class="cell-output cell-output-stdout">
-<pre><code>Key: &lt;initiated_by_360&gt;
-   initiated_by_360 risk_1080
-             &lt;lgcl&gt;     &lt;num&gt;
-1:            FALSE 0.1375805
-2:             TRUE 0.1199431</code></pre>
+<pre><code>Key: &lt;initiated_by_deadline&gt;
+   initiated_by_deadline      risk
+                  &lt;lgcl&gt;     &lt;num&gt;
+1:                 FALSE 0.1375805
+2:                  TRUE 0.1199431</code></pre>
 </div>
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html">diff</a></span><span class="op">(</span><span class="va">naive</span><span class="op">$</span><span class="va">risk_1080</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span>   <span class="co"># initiators minus non-initiators</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">naive_rd</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html">diff</a></span><span class="op">(</span><span class="va">naive</span><span class="op">$</span><span class="va">risk</span><span class="op">)</span>   <span class="co"># initiators minus non-initiators</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="va">seed_data</span><span class="op">)</span></span>
+<span><span class="va">d_s1</span> <span class="op">=</span> <span class="fu">f_sim_gen</span><span class="op">(</span><span class="va">scen</span><span class="op">[[</span><span class="st">'S1_null'</span><span class="op">]</span><span class="op">]</span>, <span class="va">N</span><span class="op">)</span></span>
+<span><span class="va">naive_s1</span> <span class="op">=</span> <span class="va">d_s1</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span>risk <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">t_outcome</span> <span class="op">&lt;=</span> <span class="va">H</span><span class="op">)</span><span class="op">)</span>, keyby <span class="op">=</span> <span class="fu">.</span><span class="op">(</span>initiated_by_deadline <span class="op">=</span> <span class="va">t_trt</span> <span class="op">&lt;=</span> <span class="va">g_dl</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">naive_rd_s1</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html">diff</a></span><span class="op">(</span><span class="va">naive_s1</span><span class="op">$</span><span class="va">risk</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>naive_S2 <span class="op">=</span> <span class="va">naive_rd</span>, truth_S2 <span class="op">=</span> <span class="va">truth_rd</span><span class="op">[[</span><span class="st">'end'</span><span class="op">]</span><span class="op">]</span>, naive_S1 <span class="op">=</span> <span class="va">naive_rd_s1</span>, truth_S1 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details><div class="cell-output cell-output-stdout">
-<pre><code>[1] -0.0176</code></pre>
-</div>
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">truth_rd</span><span class="op">[[</span><span class="st">'end'</span><span class="op">]</span><span class="op">]</span>, <span class="fl">4</span><span class="op">)</span>       <span class="co"># the true risk difference for the natural deadline strategy</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output cell-output-stdout">
-<pre><code>[1] -0.024</code></pre>
+<pre><code>naive_S2 truth_S2 naive_S1 truth_S1 
+ -0.0176  -0.0240   0.0092   0.0000 </code></pre>
 </div>
 </div>
+<p>In the worked example the naive difference, -0.0176, has the same sign as the true risk difference for the natural deadline strategy, -0.0240, but is a different number. Under S1 the same comparison gives 0.0092 for a treatment with no effect. A crude comparison can fall near the truth, away from it, or on the wrong side of zero, and nothing in the data says which.</p>
 </section><section id="what-this-simulation-does-not-test" class="level2" data-number="9.6"><h2 data-number="9.6" class="anchored" data-anchor-id="what-this-simulation-does-not-test">
 <span class="header-section-number">9.6</span> What this simulation does not test</h2>
 <p>The generator is deliberately simple, so that the truth is easy to compute and the worked example runs in minutes. It leaves out several features of real data:</p>

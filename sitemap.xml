@@ -2,90 +2,90 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/index.html</loc>
-    <lastmod>2026-12-05T16:09:31.336Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.615Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/chapters/01-why-ccw.html</loc>
-    <lastmod>2026-12-05T16:09:31.335Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.614Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/chapters/02-cloning-censoring.html</loc>
-    <lastmod>2026-12-05T16:09:31.335Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.614Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/chapters/03-estimands.html</loc>
-    <lastmod>2026-12-05T16:09:31.335Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.614Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/chapters/04-panels.html</loc>
-    <lastmod>2026-12-05T16:09:31.335Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.614Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/chapters/05-rate-models.html</loc>
-    <lastmod>2026-12-05T16:09:31.335Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.614Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/chapters/06-weights.html</loc>
-    <lastmod>2026-12-05T16:09:31.335Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.614Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/chapters/07-cif.html</loc>
-    <lastmod>2026-12-05T16:09:31.335Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.614Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/chapters/08-bootstrap.html</loc>
-    <lastmod>2026-12-05T16:09:31.335Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.614Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/chapters/09-sim-data.html</loc>
-    <lastmod>2026-12-05T16:09:31.335Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.614Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/chapters/10-worked-example.html</loc>
-    <lastmod>2026-12-05T16:09:31.335Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.614Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/chapters/11-diagnostics.html</loc>
-    <lastmod>2026-12-05T16:09:31.335Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.614Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/chapters/12-reporting.html</loc>
-    <lastmod>2026-12-05T16:09:31.335Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.615Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/chapters/13-computation.html</loc>
-    <lastmod>2026-12-05T16:09:31.335Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.615Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/chapters/14-negative-controls.html</loc>
-    <lastmod>2026-12-05T16:09:31.335Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.615Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/chapters/15-bias-analysis.html</loc>
-    <lastmod>2026-12-05T16:09:31.335Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.615Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/chapters/16-pitfalls.html</loc>
-    <lastmod>2026-12-05T16:09:31.335Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.615Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/chapters/references.html</loc>
-    <lastmod>2026-12-05T16:09:31.336Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.615Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/chapters/a-notation.html</loc>
-    <lastmod>2026-12-05T16:09:31.336Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.615Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/chapters/b-functions.html</loc>
-    <lastmod>2026-12-05T16:09:31.336Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.615Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/about.html</loc>
-    <lastmod>2026-12-05T16:09:31.335Z</lastmod>
+    <lastmod>2026-12-05T16:36:49.614Z</lastmod>
   </url>
   <url>
     <loc>https://brownepihsr.github.io/tte-guide/Trial-by-Emulation.pdf</loc>
-    <lastmod>2026-12-05T16:11:07.391Z</lastmod>
+    <lastmod>2026-12-05T16:38:42.922Z</lastmod>
   </url>
 </urlset>

@@ -454,7 +454,7 @@ window.Quarto = {
 </table>
 </div>
 </div>
-<p>Group 3 includes people who died or had the outcome before day 360 without initiating; the clones that are artificially censored at the deadline are the members of group 3 still alive, outcome-free and observed on that day. Group 2 is the group whose weights carry the deadline arm after day 360 (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>). In this simulation the groups differ in <code>L1</code> and <code>age</code> as the data-generating process intends (<a href="09-sim-data.html" class="quarto-xref"><span>Chapter 9</span></a>).</p>
+<p>Group 3 includes people who died or had the outcome before day 360 without initiating; the clones that are artificially censored at the deadline are the members of group 3 still alive, outcome-free and observed on that day. Group 2 is the group whose weights carry the deadline arm after day 360 (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>). In this simulation groups 1 and 2 are similar, and group 3, the non-initiators, has more people with <code>L1 = 1</code> and is older, as the data-generating process intends (<a href="09-sim-data.html" class="quarto-xref"><span>Chapter 9</span></a>).</p>
 </section><section id="the-clones" class="level2" data-number="12.2"><h2 data-number="12.2" class="anchored" data-anchor-id="the-clones">
 <span class="header-section-number">12.2</span> The clones</h2>
 <p>A second table describes follow-up in each arm: how many clones there are, how their follow-up ended, and how much person-time they contribute. It shows the reader how much information artificial censoring removes from each arm and when.</p>
@@ -539,9 +539,9 @@ window.Quarto = {
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">0</span>, v <span class="op">=</span> <span class="va">g_dl</span>, lty <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details><div class="cell-output-display">
-<div id="fig-cif" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-cif" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H">
 <figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-cif-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="12-reporting_files/figure-html/fig-cif-1.png" class="img-fluid figure-img" width="864">
+<img src="12-reporting_files/figure-html/fig-cif-1.png" class="img-fluid figure-img" data-fig-pos="H" width="864">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cif-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;12.1: Standardized cumulative incidence of the outcome (death competing) under each strategy (left) and the risk difference, deadline minus never (right). Bands: pointwise 95% intervals.
@@ -563,16 +563,21 @@ Figure&nbsp;12.1: Standardized cumulative incidence of the outcome (death compet
 </ul>
 <div class="cell">
 <details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">tab</span> <span class="op">=</span> <span class="va">r_h</span><span class="op">[</span><span class="op">(</span><span class="va">outcome</span> <span class="op">==</span> <span class="st">'t_outcome'</span><span class="op">)</span> <span class="op">|</span> <span class="op">(</span><span class="va">outcome</span> <span class="op">==</span> <span class="st">'t_death'</span> <span class="op">&amp;</span> <span class="va">measure</span> <span class="op">==</span> <span class="st">'cif'</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="va">tab</span><span class="op">[</span>, <span class="va">analysis</span> <span class="op">:=</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/fcase.html">fcase</a></span><span class="op">(</span></span>
-<span>  <span class="va">outcome</span> <span class="op">==</span> <span class="st">'t_outcome'</span> <span class="op">&amp;</span> <span class="va">measure</span> <span class="op">==</span> <span class="st">'cif'</span>, <span class="st">'Outcome, CIF (primary)'</span>,</span>
-<span>  <span class="va">outcome</span> <span class="op">==</span> <span class="st">'t_outcome'</span> <span class="op">&amp;</span> <span class="va">measure</span> <span class="op">==</span> <span class="st">'net'</span>, <span class="st">'Outcome, net risk (sensitivity)'</span>,</span>
-<span>  <span class="va">outcome</span> <span class="op">==</span> <span class="st">'t_death'</span>, <span class="st">'All-cause death (check)'</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">tab</span><span class="op">[</span>, <span class="fu">`:=`</span><span class="op">(</span></span>
+<span>  analysis <span class="op">=</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/fcase.html">fcase</a></span><span class="op">(</span></span>
+<span>    <span class="va">outcome</span> <span class="op">==</span> <span class="st">'t_outcome'</span> <span class="op">&amp;</span> <span class="va">measure</span> <span class="op">==</span> <span class="st">'cif'</span>, <span class="st">'Outcome, CIF (primary)'</span>,</span>
+<span>    <span class="va">outcome</span> <span class="op">==</span> <span class="st">'t_outcome'</span> <span class="op">&amp;</span> <span class="va">measure</span> <span class="op">==</span> <span class="st">'net'</span>, <span class="st">'Outcome, net risk (sensitivity)'</span>,</span>
+<span>    <span class="va">outcome</span> <span class="op">==</span> <span class="st">'t_death'</span>, <span class="st">'All-cause death (check)'</span><span class="op">)</span>,</span>
+<span>  row_order <span class="op">=</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/fcase.html">fcase</a></span><span class="op">(</span></span>
+<span>    <span class="va">outcome</span> <span class="op">==</span> <span class="st">'t_outcome'</span> <span class="op">&amp;</span> <span class="va">measure</span> <span class="op">==</span> <span class="st">'cif'</span>, <span class="fl">1L</span>,</span>
+<span>    <span class="va">outcome</span> <span class="op">==</span> <span class="st">'t_outcome'</span> <span class="op">&amp;</span> <span class="va">measure</span> <span class="op">==</span> <span class="st">'net'</span>, <span class="fl">2L</span>,</span>
+<span>    <span class="va">outcome</span> <span class="op">==</span> <span class="st">'t_death'</span>, <span class="fl">3L</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span></span>
-<span>  <span class="va">tab</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="va">analysis</span><span class="op">)</span>, <span class="fu">.</span><span class="op">(</span></span>
+<span>  <span class="va">tab</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="va">row_order</span><span class="op">)</span>, <span class="fu">.</span><span class="op">(</span></span>
 <span>    <span class="va">analysis</span>,</span>
 <span>    never <span class="op">=</span> <span class="fu">f_fmt_pct_ci</span><span class="op">(</span><span class="va">ref</span>, <span class="va">ref_lo</span>, <span class="va">ref_hi</span><span class="op">)</span>,</span>
 <span>    deadline <span class="op">=</span> <span class="fu">f_fmt_pct_ci</span><span class="op">(</span><span class="va">trt</span>, <span class="va">trt_lo</span>, <span class="va">trt_hi</span><span class="op">)</span>,</span>
-<span>    risk_difference <span class="op">=</span> <span class="fu">f_fmt_pct_ci</span><span class="op">(</span><span class="va">rd</span>, <span class="va">rd_lo</span>, <span class="va">rd_hi</span><span class="op">)</span>,</span>
+<span>    rd_percentage_points <span class="op">=</span> <span class="fu">f_fmt_num_ci</span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">rd</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">rd_lo</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">rd_hi</span>, digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    rr <span class="op">=</span> <span class="fu">f_fmt_num_ci</span><span class="op">(</span><span class="va">rr</span>, <span class="va">rr_lo</span>, <span class="va">rr_hi</span>, digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
 <span>    nnt_nnh <span class="op">=</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/fifelse.html">fifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">nnt</span><span class="op">)</span>, <span class="st">'-'</span>,</span>
 <span>                                  <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html">sprintf</a></span><span class="op">(</span><span class="st">'%s %.0f (%.0f, %.0f)'</span>, <span class="va">nnt_lab</span>, <span class="va">nnt</span>, <span class="va">nnt_lo</span>, <span class="va">nnt_hi</span><span class="op">)</span><span class="op">)</span></span>
@@ -587,7 +592,7 @@ Figure&nbsp;12.1: Standardized cumulative incidence of the outcome (death compet
 <col style="width: 25%">
 <col style="width: 15%">
 <col style="width: 15%">
-<col style="width: 15%">
+<col style="width: 16%">
 <col style="width: 14%">
 <col style="width: 13%">
 </colgroup>
@@ -595,34 +600,34 @@ Figure&nbsp;12.1: Standardized cumulative incidence of the outcome (death compet
 <th style="text-align: left;">analysis</th>
 <th style="text-align: left;">never</th>
 <th style="text-align: left;">deadline</th>
-<th style="text-align: left;">risk_difference</th>
+<th style="text-align: left;">rd_percentage_points</th>
 <th style="text-align: left;">rr</th>
 <th style="text-align: left;">nnt_nnh</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">All-cause death (check)</td>
-<td style="text-align: left;">53.7% (52.7, 54.6)</td>
-<td style="text-align: left;">53.6% (52.0, 54.9)</td>
-<td style="text-align: left;">-0.1% (-1.5, 1.2)</td>
-<td style="text-align: left;">1.00 (0.97, 1.02)</td>
-<td style="text-align: left;">-</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;">Outcome, CIF (primary)</td>
 <td style="text-align: left;">14.6% (14.0, 15.2)</td>
 <td style="text-align: left;">12.8% (12.1, 13.5)</td>
-<td style="text-align: left;">-1.7% (-2.6, -1.0)</td>
+<td style="text-align: left;">-1.7 (-2.6, -1.0)</td>
 <td style="text-align: left;">0.88 (0.82, 0.93)</td>
 <td style="text-align: left;">NNT 58 (38, 101)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Outcome, net risk (sensitivity)</td>
 <td style="text-align: left;">23.0% (22.2, 24.1)</td>
 <td style="text-align: left;">19.6% (18.2, 20.7)</td>
-<td style="text-align: left;">-3.4% (-4.9, -2.0)</td>
+<td style="text-align: left;">-3.4 (-4.9, -2.0)</td>
 <td style="text-align: left;">0.85 (0.79, 0.91)</td>
 <td style="text-align: left;">NNT 30 (20, 50)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">All-cause death (check)</td>
+<td style="text-align: left;">53.7% (52.7, 54.6)</td>
+<td style="text-align: left;">53.6% (52.0, 54.9)</td>
+<td style="text-align: left;">-0.1 (-1.5, 1.2)</td>
+<td style="text-align: left;">1.00 (0.97, 1.02)</td>
+<td style="text-align: left;">-</td>
 </tr>
 </tbody>
 </table>
@@ -633,7 +638,7 @@ Figure&nbsp;12.1: Standardized cumulative incidence of the outcome (death compet
 <span class="header-section-number">12.5</span> Stating the result</h2>
 <p>The sentence that reports the primary result should name the strategies as they were defined, including what happens to people still untreated at the deadline, and should name the competing event. For the natural grace-period strategy estimated here (<a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>), a faithful version is:</p>
 <blockquote class="blockquote">
-<p>Under a strategy in which everyone starts treatment by day 360, at the time they naturally would or on day 360 if not before, the standardized 1080-day risk of the outcome, with death as a competing event, was 12.8% (12.1, 13.5), compared with 14.6% (14.0, 15.2) under no treatment (risk difference -1.7% (-2.6, -1.0)).</p>
+<p>Under a strategy in which everyone starts treatment by day 360, at the time they naturally would or on day 360 if not before, the standardized 1080-day risk of the outcome, with death as a competing event, was 12.8% (12.1, 13.5), compared with 14.6% (14.0, 15.2) under no treatment, a risk difference of -1.7 (-2.6, -1.0) percentage points.</p>
 </blockquote>
 <p>Two shorter versions are common and should be avoided. “Initiation within 360 days reduced the risk by …” leaves out the timing of late initiation, which changes the answer (<a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>). “Treatment reduced the risk by …” suggests a comparison of treated with untreated time. The contrast is between two strategies, and under the deadline strategy everyone spends part of the grace period untreated, some of them all of it.</p>
 </section><section id="small-cells" class="level2" data-number="12.6"><h2 data-number="12.6" class="anchored" data-anchor-id="small-cells">
