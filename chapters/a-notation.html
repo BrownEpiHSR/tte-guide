@@ -337,6 +337,7 @@ window.Quarto = {
   <li><a href="#event-times-and-follow-up" id="toc-event-times-and-follow-up" class="nav-link" data-scroll-target="#event-times-and-follow-up"><span class="header-section-number">A.3</span> Event times and follow-up</a></li>
   <li><a href="#models-and-weights" id="toc-models-and-weights" class="nav-link" data-scroll-target="#models-and-weights"><span class="header-section-number">A.4</span> Models and weights</a></li>
   <li><a href="#risks" id="toc-risks" class="nav-link" data-scroll-target="#risks"><span class="header-section-number">A.5</span> Risks</a></li>
+  <li><a href="#simulation" id="toc-simulation" class="nav-link" data-scroll-target="#simulation"><span class="header-section-number">A.6</span> Simulation</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/a-notation.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -623,6 +624,60 @@ window.Quarto = {
 <tr class="even">
 <td>RD, RR</td>
 <td>Risk difference and risk ratio at the horizon, deadline vs never</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="simulation" class="level2" data-number="A.6">
+<h2 data-number="A.6" class="anchored" data-anchor-id="simulation"><span class="header-section-number">A.6</span> Simulation</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(h_i^{A}\)</span></td>
+<td><code>rv</code></td>
+<td>Natural initiation rate (constant)</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(h_i^{Y}(t)\)</span>, <span class="math inline">\(h_i^{M}(t)\)</span></td>
+<td><code>lam</code>, <code>mu</code> (before initiation)</td>
+<td>Outcome and death hazards at day <span class="math inline">\(t\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\alpha_0\)</span>, <span class="math inline">\(\alpha_L\)</span>, <span class="math inline">\(\alpha_{\text{age}}\)</span>, <span class="math inline">\(\alpha_V\)</span></td>
+<td><code>a0</code>, <code>aL</code>, <code>aA</code>, <code>aU</code></td>
+<td>Coefficients of the initiation rate</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\delta_0\)</span>, <span class="math inline">\(\delta_L\)</span>, <span class="math inline">\(\delta_{\text{age}}\)</span>, <span class="math inline">\(\delta_V\)</span></td>
+<td><code>d0</code>, <code>dL</code>, <code>dA</code>, <code>dU</code></td>
+<td>Coefficients of the outcome hazard</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\nu_0\)</span>, <span class="math inline">\(\nu_L\)</span>, <span class="math inline">\(\nu_{\text{age}}\)</span>, <span class="math inline">\(\nu_V\)</span></td>
+<td><code>m0</code>, <code>mL</code>, <code>mA</code>, <code>mU</code></td>
+<td>Coefficients of the death hazard</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\psi_Y\)</span>, <span class="math inline">\(\psi_M\)</span></td>
+<td><code>psi_d</code>, <code>psi_m</code></td>
+<td>Log hazard ratios of the outcome and death after initiation</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(V_i\)</span></td>
+<td><code>U</code></td>
+<td>Unmeasured confounder (standard normal; not in the analysis data)</td>
 </tr>
 </tbody>
 </table>

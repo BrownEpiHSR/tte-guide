@@ -423,6 +423,7 @@ b_i = N \frac{E_{i}}{\sum_{j=1}^{N} E_{j}},
 <li>the contrasts.</li>
 </ol>
 <p>The cloning and the panels do not change: they are deterministic functions of the data and the strategy definitions, so they are built once and reused. Skipping any of steps 1 to 4 inside the replicates would treat an estimated quantity as known and make the intervals too narrow.</p>
+<p>If a model fails to fit inside a replicate, that replicate is dropped for the affected strategy and outcome, and therefore from contrasts that use them, and the failure is logged. <code>f_rep_counts()</code> reports how many replicates each estimate rests on; check it before reporting intervals (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>).</p>
 </section>
 <section id="intervals-and-number-of-replicates" class="level2" data-number="8.5">
 <h2 data-number="8.5" class="anchored" data-anchor-id="intervals-and-number-of-replicates"><span class="header-section-number">8.5</span> Intervals and number of replicates</h2>
