@@ -109,8 +109,9 @@ ul.task-list li input[type="checkbox"] {
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="../">Trial by Emulation</a> 
-        <div class="sidebar-tools-main">
+        <div class="sidebar-tools-main tools-wide">
     <a href="https://github.com/BrownEpiHSR/tte-guide" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <a href="../Trial-by-Emulation.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
   <div class="quarto-reader-toggle-btn">
   <i class="bi"></i>
@@ -211,7 +212,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/10-worked-example.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Worked example: the full pipeline on simulated data</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">The pipeline, step by step</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -297,8 +298,14 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#other-functions-in-ccw_functions.r-not-exercised-in-the-worked-example" id="toc-other-functions-in-ccw_functions.r-not-exercised-in-the-worked-example" class="nav-link active" data-scroll-target="#other-functions-in-ccw_functions.r-not-exercised-in-the-worked-example"><span class="header-section-number">B.1</span> Other functions in <code>ccw_functions.R</code> (not exercised in the worked example)</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/b-functions.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -338,8 +345,32 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 </div>
 </div>
+<section id="other-functions-in-ccw_functions.r-not-exercised-in-the-worked-example" class="level2" data-number="B.1">
+<h2 data-number="B.1" class="anchored" data-anchor-id="other-functions-in-ccw_functions.r-not-exercised-in-the-worked-example"><span class="header-section-number">B.1</span> Other functions in <code>ccw_functions.R</code> (not exercised in the worked example)</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Section</th>
+<th>Functions</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>9</td>
+<td><code>f_ec_fit</code>, <code>f_ec_apply</code></td>
+<td>Empirical calibration against negative-control outcomes (Schuemie et al.&nbsp;2014 null model, written out so each step is auditable). Assumes the outcome’s systematic error is exchangeable with the negative controls’, which cannot be tested.</td>
+</tr>
+</tbody>
+</table>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -838,7 +869,7 @@ ul.task-list li input[type="checkbox"] {
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/b-functions.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/b-functions.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
 <p>Built with <a href="https://quarto.org/">Quarto</a>.</p>
 </div>

@@ -1,12 +1,8 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
-
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="generator" content="quarto-1.11.9">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-
-
 <title>11&nbsp; Diagnostics – Trial by Emulation</title>
 <style>
 /* Default styles provided by pandoc.
@@ -26,8 +22,42 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
-
 
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../site_libs/quarto-nav/headroom.min.js"></script>
@@ -48,8 +78,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-19a935bc03e72c8f42764f9001ed8a5f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script id="quarto-search-options" type="application/json">{
+<link href="../site_libs/bootstrap/bootstrap-19a935bc03e72c8f42764f9001ed8a5f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
   "collapse-after": 3,
@@ -75,18 +104,12 @@ ul.task-list li input[type="checkbox"] {
     "search-submit-button-title": "Submit",
     "search-label": "Search"
   }
-}</script>
-
-
-<link rel="stylesheet" href="../styles.css">
+}</script><link rel="stylesheet" href="../styles.css">
 </head>
-
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top">
-  <nav class="quarto-secondary-nav" aria-label="Toolbar">
-    <div class="container-fluid d-flex">
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav" aria-label="Toolbar"><div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
@@ -97,20 +120,20 @@ ul.task-list li input[type="checkbox"] {
         <i class="bi bi-search"></i>
       </button>
     </div>
-  </nav>
-  <div id="quarto-announcement" data-announcement-id="162192ecc602b6a325f4b00827b92def" class="alert alert-primary hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
+  </nav><div id="quarto-announcement" data-announcement-id="162192ecc602b6a325f4b00827b92def" class="alert alert-primary hidden">
+<i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
 <p><strong>Work in progress.</strong> Chapters and code are being rebuilt; expect changes.</p>
-</div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
-</header>
-<!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+</div>
+<i class="bi bi-x-lg quarto-announcement-action"></i>
+</div>
+</header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
-    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site"><div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="../">Trial by Emulation</a> 
-        <div class="sidebar-tools-main">
+        <div class="sidebar-tools-main tools-wide">
     <a href="https://github.com/BrownEpiHSR/tte-guide" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <a href="../Trial-by-Emulation.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
   <div class="quarto-reader-toggle-btn">
   <i class="bi"></i>
@@ -126,7 +149,7 @@ ul.task-list li input[type="checkbox"] {
         </div>
     <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
-        <li class="sidebar-item">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../index.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Welcome</span></a>
@@ -137,8 +160,8 @@ ul.task-list li input[type="checkbox"] {
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-1-label">Concepts</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/01-why-ccw.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Target trials and why clone-censor-weight</span></span></a>
@@ -157,14 +180,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-2-label">Statistical background</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/04-panels.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Person-time panels and unequal intervals</span></span></a>
@@ -195,14 +218,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-3-label">Worked example</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/09-sim-data.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Simulated data with a known answer</span></span></a>
@@ -211,7 +234,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/10-worked-example.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Worked example: the full pipeline on simulated data</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">The pipeline, step by step</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -227,14 +250,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-4-label">Extensions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/13-computation.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Computation at scale</span></span></a>
@@ -259,7 +282,7 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/references.html" class="sidebar-item-text sidebar-link">
@@ -271,8 +294,8 @@ ul.task-list li input[type="checkbox"] {
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-5-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/a-notation.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
@@ -291,20 +314,23 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
     </ul>
-    </div>
-</nav>
-<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li><a href="#weights-and-model-flags" id="toc-weights-and-model-flags" class="nav-link active" data-scroll-target="#weights-and-model-flags"><span class="header-section-number">11.1</span> Weights and model flags</a></li>
+  <li><a href="#balance-diagnostics-do-the-weights-do-their-job" id="toc-balance-diagnostics-do-the-weights-do-their-job" class="nav-link" data-scroll-target="#balance-diagnostics-do-the-weights-do-their-job"><span class="header-section-number">11.2</span> Balance diagnostics (do the weights do their job?)</a></li>
+  <li><a href="#ties-and-panel-invariants" id="toc-ties-and-panel-invariants" class="nav-link" data-scroll-target="#ties-and-panel-invariants"><span class="header-section-number">11.3</span> Ties and panel invariants</a></li>
+  <li><a href="#bootstrap-replicates" id="toc-bootstrap-replicates" class="nav-link" data-scroll-target="#bootstrap-replicates"><span class="header-section-number">11.4</span> Bootstrap replicates</a></li>
+  </ul><div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/11-diagnostics.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1">
-
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/09-sim-data.html">Worked example</a></li><li class="breadcrumb-item"><a href="../chapters/11-diagnostics.html"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Diagnostics</span></a></li></ol></nav>
-<div class="quarto-title">
+<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/09-sim-data.html">Worked example</a></li><li class="breadcrumb-item"><a href="../chapters/11-diagnostics.html"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Diagnostics</span></a></li></ol></nav><div class="quarto-title">
 <h1 class="title"><span id="sec-diagnostics" class="quarto-section-identifier"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Diagnostics</span></span></h1>
 </div>
 
@@ -319,9 +345,7 @@ ul.task-list li input[type="checkbox"] {
   
 
 
-</header>
-
-
+</header><p>This chapter checks the run of <a href="10-worked-example.html" class="quarto-xref"><span>Chapter 10</span></a>: the weights and model fits, covariate balance, the panel and tie bookkeeping, and the bootstrap replicates. The objects (<code>e</code>, panels, <code>est</code>) are those of <a href="10-worked-example.html" class="quarto-xref"><span>Chapter 10</span></a>, read from the cache.</p>
 <div class="callout callout-style-simple callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -332,20 +356,287 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>This chapter is a placeholder. Planned content:</p>
+<p>Planned content not yet written:</p>
 <ul>
-<li>Balance against the correct target population (not the baseline cohort, not the other arm)</li>
-<li>Weight distribution, effective sample size, truncation</li>
-<li>Positivity at the decision interval; ties; model convergence and aliasing</li>
-<li>Currently in <a href="10-worked-example.html" class="quarto-xref"><span>Chapter 10</span></a></li>
+<li>Positivity at the decision interval; truncation</li>
 </ul>
 </div>
 </div>
+<section id="weights-and-model-flags" class="level2" data-number="11.1"><h2 data-number="11.1" class="anchored" data-anchor-id="weights-and-model-flags">
+<span class="header-section-number">11.1</span> Weights and model flags</h2>
+<p>Always inspect the weights and the model flags before trusting a result: a skewed weight distribution, low effective sample size, a non-converged fit, or aliased terms are warnings.</p>
+<div class="cell">
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>all <span class="op">=</span> <span class="va">e</span><span class="op">$</span><span class="va">weights</span><span class="op">$</span><span class="va">all</span>, ipcw <span class="op">=</span> <span class="va">e</span><span class="op">$</span><span class="va">weights</span><span class="op">$</span><span class="va">ipcw</span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>             caption <span class="op">=</span> <span class="st">'Weight distribution (ess = effective sample size)'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Weight distribution (ess = effective sample size)</caption>
+<colgroup>
+<col style="width: 9%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 5%">
+<col style="width: 5%">
+<col style="width: 5%">
+<col style="width: 9%">
+<col style="width: 5%">
+<col style="width: 7%">
+<col style="width: 9%">
+<col style="width: 11%">
+<col style="width: 15%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">mean</th>
+<th style="text-align: right;">sd</th>
+<th style="text-align: right;">min</th>
+<th style="text-align: right;">p01</th>
+<th style="text-align: right;">p25</th>
+<th style="text-align: right;">median</th>
+<th style="text-align: right;">p75</th>
+<th style="text-align: right;">p99</th>
+<th style="text-align: right;">max</th>
+<th style="text-align: right;">ess</th>
+<th style="text-align: right;">n_nonfinite</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">257373</td>
+<td style="text-align: right;">1.606</td>
+<td style="text-align: right;">1.876</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">9.411</td>
+<td style="text-align: right;">11.962</td>
+<td style="text-align: right;">108847.5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">257373</td>
+<td style="text-align: right;">1.606</td>
+<td style="text-align: right;">1.876</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">9.411</td>
+<td style="text-align: right;">11.962</td>
+<td style="text-align: right;">108847.5</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">e</span><span class="op">$</span><span class="va">flags</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
+<pre><code>   outcome_conv outcome_rank_ok death_conv death_rank_ok aliased
+         &lt;lgcl&gt;          &lt;lgcl&gt;     &lt;lgcl&gt;        &lt;lgcl&gt;  &lt;char&gt;
+1:         TRUE            TRUE       TRUE          TRUE        </code></pre>
+</div>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">e</span><span class="op">$</span><span class="va">censoring</span><span class="op">$</span><span class="va">info</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
+<pre><code>$window_start
+[1] 241
+
+$deadline
+[1] 360
+
+$n_model
+[1] 10125
+
+$n_initiated
+[1] 1412
+
+$n_censored
+[1] 8713</code></pre>
+</div>
+</div>
+</section><section id="balance-diagnostics-do-the-weights-do-their-job" class="level2" data-number="11.2"><h2 data-number="11.2" class="anchored" data-anchor-id="balance-diagnostics-do-the-weights-do-their-job">
+<span class="header-section-number">11.2</span> Balance diagnostics (do the weights do their job?)</h2>
+<p>The target of the censoring weights is <em>not</em> the baseline cohort and <em>not</em> the other arm. For the deadline strategy at the decision point, the weighted window initiators should resemble <strong>all</strong> clones in the decision set (initiators plus clones censored at the deadline). Standardized mean differences (SMDs) here use the SD of the target (unweighted), so weighted and unweighted values are comparable; values &gt; 0.1 are conventionally flagged.</p>
+<div class="cell">
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pn</span>   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">panel_dir</span>, <span class="st">'panel_deadline_t_outcome.rds'</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="va">is_baseline</span> <span class="op">==</span> <span class="cn">FALSE</span><span class="op">]</span></span>
+<span><span class="va">keep</span> <span class="op">=</span> <span class="fu">f_decision_rows</span><span class="op">(</span><span class="va">pn</span>, g <span class="op">=</span> <span class="fl">360</span>, require_untreated <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">dec</span>  <span class="op">=</span> <span class="va">pn</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/logical.html">as.logical</a></span><span class="op">(</span><span class="va">keep</span><span class="op">)</span><span class="op">]</span>                                  <span class="co"># the decision set (censoring model risk set)</span></span>
+<span><span class="va">init</span> <span class="op">=</span> <span class="va">dec</span><span class="op">[</span><span class="va">t_trt</span> <span class="op">&lt;=</span> <span class="fl">360</span><span class="op">]</span>                               <span class="co"># window initiators</span></span>
+<span><span class="co"># the weight is applied from day g+1: take it from the first interval after the deadline</span></span>
+<span><span class="va">w361</span> <span class="op">=</span> <span class="va">e</span><span class="op">$</span><span class="va">weights</span><span class="op">$</span><span class="va">panel</span><span class="op">[</span><span class="va">t_int_srt</span> <span class="op">==</span> <span class="fl">361</span>, <span class="fu">.</span><span class="op">(</span><span class="va">id</span>, w <span class="op">=</span> <span class="va">w_start</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">init</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html">merge</a></span><span class="op">(</span><span class="va">init</span>, <span class="va">w361</span>, by <span class="op">=</span> <span class="st">'id'</span><span class="op">)</span>                  <span class="co"># initiators still at risk at day 361</span></span>
+<span><span class="va">bal</span>  <span class="op">=</span> <span class="fu">f_balance_target</span><span class="op">(</span>pseudo <span class="op">=</span> <span class="va">init</span>, w <span class="op">=</span> <span class="va">init</span><span class="op">$</span><span class="va">w</span>, target <span class="op">=</span> <span class="va">dec</span>, vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'L1'</span>, <span class="st">'age'</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">bal</span>, digits <span class="op">=</span> <span class="fl">3</span>, caption <span class="op">=</span> <span class="st">'Deadline arm: weighted initiators vs decision set'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Deadline arm: weighted initiators vs decision set</caption>
+<thead><tr class="header">
+<th style="text-align: left;">var</th>
+<th style="text-align: right;">mean_target</th>
+<th style="text-align: right;">mean_pseudo_w</th>
+<th style="text-align: right;">mean_pseudo_unw</th>
+<th style="text-align: right;">smd_unw</th>
+<th style="text-align: right;">smd_w</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">L1</td>
+<td style="text-align: right;">0.376</td>
+<td style="text-align: right;">0.372</td>
+<td style="text-align: right;">0.290</td>
+<td style="text-align: right;">0.176</td>
+<td style="text-align: right;">0.007</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">age</td>
+<td style="text-align: right;">-0.110</td>
+<td style="text-align: right;">-0.118</td>
+<td style="text-align: right;">-0.247</td>
+<td style="text-align: right;">0.145</td>
+<td style="text-align: right;">0.008</td>
+</tr>
+</tbody>
+</table>
+</div>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">f_balance_summary</span><span class="op">(</span><span class="va">bal</span>, <span class="st">'deadline, decision point'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
+<pre><code>                 comparison n_vars n_gt_thr_unw n_gt_thr_w max_smd_unw
+                     &lt;char&gt;  &lt;int&gt;        &lt;int&gt;      &lt;int&gt;       &lt;num&gt;
+1: deadline, decision point      2            2          0   0.1761935
+     max_smd_w
+         &lt;num&gt;
+1: 0.007843479</code></pre>
+</div>
+</div>
+<p>For the <code>never</code> arm the check is interval-wise: at each interval, weighted uncensored clones should resemble weighted clones at risk at the start of that interval (<code>f_balance_never()</code>; it needs the panel joined to <code>w_ipw</code>, <code>w_start</code>, and the same covariates, which <code>keep_weights = TRUE</code> provides).</p>
+<div class="cell">
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pf_nv</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">panel_dir</span>, <span class="st">'panel_never_t_outcome.rds'</span><span class="op">)</span></span>
+<span><span class="va">e_nv</span>  <span class="op">=</span> <span class="fu">f_cache</span><span class="op">(</span><span class="st">'fit_never_t_outcome'</span>,</span>
+<span>                <span class="fu">f_estimate</span><span class="op">(</span><span class="va">pf_nv</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>strategy <span class="op">=</span> <span class="st">'never'</span>, type <span class="op">=</span> <span class="st">'never'</span>, grace <span class="op">=</span> <span class="cn">NA</span>, outcome <span class="op">=</span> <span class="st">'t_outcome'</span><span class="op">)</span>,</span>
+<span>                           om_vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'L1'</span>, <span class="st">'age'</span><span class="op">)</span>, ipw_vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'L1'</span>, <span class="st">'age'</span><span class="op">)</span>, std_pop <span class="op">=</span> <span class="va">std_pop</span>,</span>
+<span>                           ipcw <span class="op">=</span> <span class="cn">TRUE</span>, keep_weights <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pn_nv</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">readRDS</a></span><span class="op">(</span><span class="va">pf_nv</span><span class="op">)</span><span class="op">[</span><span class="va">is_baseline</span> <span class="op">==</span> <span class="cn">FALSE</span><span class="op">]</span></span>
+<span><span class="va">pn_nv</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html">merge</a></span><span class="op">(</span><span class="va">pn_nv</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span><span class="va">id</span>, <span class="va">t_int_srt</span>, <span class="va">L1</span>, <span class="va">age</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>              <span class="va">e_nv</span><span class="op">$</span><span class="va">weights</span><span class="op">$</span><span class="va">panel</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span><span class="va">id</span>, <span class="va">t_int_srt</span>, <span class="va">int_art</span>, <span class="va">w_ipw</span>, <span class="va">w_start</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>              by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'id'</span>, <span class="st">'t_int_srt'</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="fu">f_balance_never</span><span class="op">(</span><span class="va">pn_nv</span>, vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'L1'</span>, <span class="st">'age'</span><span class="op">)</span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>             caption <span class="op">=</span> <span class="st">'Never arm: pooled and worst-interval weighted SMD'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Never arm: pooled and worst-interval weighted SMD</caption>
+<thead><tr class="header">
+<th style="text-align: left;">var</th>
+<th style="text-align: right;">smd_unw</th>
+<th style="text-align: right;">smd_w</th>
+<th style="text-align: right;">max_interval_smd_w</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">L1</td>
+<td style="text-align: right;">0.006</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.005</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">age</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.016</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section><section id="ties-and-panel-invariants" class="level2" data-number="11.3"><h2 data-number="11.3" class="anchored" data-anchor-id="ties-and-panel-invariants">
+<span class="header-section-number">11.3</span> Ties and panel invariants</h2>
+<p>Same-day ties in the clone of <a href="10-worked-example.html" class="quarto-xref"><span>Chapter 10</span></a> (deadline strategy, outcome), and the invariants of every panel.</p>
+<div class="cell">
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html">attr</a></span><span class="op">(</span><span class="va">cl</span>, <span class="st">'tie_diag'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
+<pre><code>   n_clones time0 tie_event_art tie_event_death tie_death_art tie_event_end
+      &lt;int&gt; &lt;int&gt;         &lt;int&gt;           &lt;int&gt;         &lt;int&gt;         &lt;int&gt;
+1:    20000     0             0               2             7             1</code></pre>
+</div>
+</div>
+<div class="cell">
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">chk</span>, caption <span class="op">=</span> <span class="st">'Panel invariants (all must pass; `f_panel_checks` stops otherwise)'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Panel invariants (all must pass; <code>f_panel_checks</code> stops otherwise)</caption>
+<colgroup>
+<col style="width: 13%">
+<col style="width: 14%">
+<col style="width: 13%">
+<col style="width: 21%">
+<col style="width: 10%">
+<col style="width: 27%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">strategy</th>
+<th style="text-align: left;">outcome</th>
+<th style="text-align: right;">n_clones</th>
+<th style="text-align: right;">n_clones_time0</th>
+<th style="text-align: right;">n_rows</th>
+<th style="text-align: right;">baseline_row_flags</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">never</td>
+<td style="text-align: left;">t_outcome</td>
+<td style="text-align: right;">20000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">274726</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">never</td>
+<td style="text-align: left;">t_death</td>
+<td style="text-align: right;">20000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">296505</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">deadline</td>
+<td style="text-align: left;">t_outcome</td>
+<td style="text-align: right;">20000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">257373</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">deadline</td>
+<td style="text-align: left;">t_death</td>
+<td style="text-align: right;">20000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">271791</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section><section id="bootstrap-replicates" class="level2" data-number="11.4"><h2 data-number="11.4" class="anchored" data-anchor-id="bootstrap-replicates">
+<span class="header-section-number">11.4</span> Bootstrap replicates</h2>
+<div class="cell">
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">f_rep_counts</span><span class="op">(</span><span class="va">est</span><span class="op">)</span>   <span class="co"># every strategy x outcome should have B replicates</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
+<pre><code>    run_id strategy   outcome n_rep
+    &lt;char&gt;   &lt;char&gt;    &lt;char&gt; &lt;int&gt;
+1: primary    never t_outcome   100
+2: primary    never   t_death   100
+3: primary deadline t_outcome   100
+4: primary deadline   t_death   100</code></pre>
+</div>
+</div>
+<p>If <code>f_rep_counts()</code> shows fewer than <code>B</code> replicates for some cell, replicates failed (they are skipped and logged, not silently dropped); look at the log before summarizing.</p>
 
 
-
-</main> <!-- /main -->
-<script id="quarto-html-after-body" type="application/javascript">
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
     const anchorJS = new window.AnchorJS();
@@ -817,14 +1108,11 @@ ul.task-list li input[type="checkbox"] {
       }
     }
   });
-  </script>
-  <script type="application/javascript">
+  </script><script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
-  </script>
-<nav class="page-navigation" aria-label="Page">
-  <div class="nav-page nav-page-previous">
-      <a href="../chapters/10-worked-example.html" class="pagination-link" aria-label="Worked example: the full pipeline on simulated data">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Worked example: the full pipeline on simulated data</span></span>
+  </script><nav class="page-navigation" aria-label="Page"><div class="nav-page nav-page-previous">
+      <a href="../chapters/10-worked-example.html" class="pagination-link" aria-label="The pipeline, step by step">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">The pipeline, step by step</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
@@ -834,21 +1122,18 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </nav>
 </div> <!-- /content -->
-<footer class="footer">
-  <div class="nav-footer">
+<footer class="footer"><div class="nav-footer">
     <div class="nav-footer-left">
 <p>Trial by Emulation, by Kevin W. McConeghy. Text and figures <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; code <a href="https://github.com/BrownEpiHSR/tte-guide/blob/main/LICENSE">MIT</a>.</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/11-diagnostics.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/11-diagnostics.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
 <p>Built with <a href="https://quarto.org/">Quarto</a>.</p>
 </div>
   </div>
 </footer>
-
-
 
 
 </body></html>

@@ -1,12 +1,8 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
-
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="generator" content="quarto-1.11.9">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-
-
 <title>3&nbsp; What is being estimated – Trial by Emulation</title>
 <style>
 /* Default styles provided by pandoc.
@@ -26,8 +22,26 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
-
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../site_libs/quarto-nav/headroom.min.js"></script>
@@ -48,8 +62,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-19a935bc03e72c8f42764f9001ed8a5f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script id="quarto-search-options" type="application/json">{
+<link href="../site_libs/bootstrap/bootstrap-19a935bc03e72c8f42764f9001ed8a5f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
   "collapse-after": 3,
@@ -75,18 +88,37 @@ ul.task-list li input[type="checkbox"] {
     "search-submit-button-title": "Submit",
     "search-label": "Search"
   }
-}</script>
-
-
-<link rel="stylesheet" href="../styles.css">
+}</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="../styles.css">
 </head>
-
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top">
-  <nav class="quarto-secondary-nav" aria-label="Toolbar">
-    <div class="container-fluid d-flex">
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav" aria-label="Toolbar"><div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
@@ -97,20 +129,20 @@ ul.task-list li input[type="checkbox"] {
         <i class="bi bi-search"></i>
       </button>
     </div>
-  </nav>
-  <div id="quarto-announcement" data-announcement-id="162192ecc602b6a325f4b00827b92def" class="alert alert-primary hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
+  </nav><div id="quarto-announcement" data-announcement-id="162192ecc602b6a325f4b00827b92def" class="alert alert-primary hidden">
+<i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
 <p><strong>Work in progress.</strong> Chapters and code are being rebuilt; expect changes.</p>
-</div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
-</header>
-<!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+</div>
+<i class="bi bi-x-lg quarto-announcement-action"></i>
+</div>
+</header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
-    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site"><div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="../">Trial by Emulation</a> 
-        <div class="sidebar-tools-main">
+        <div class="sidebar-tools-main tools-wide">
     <a href="https://github.com/BrownEpiHSR/tte-guide" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <a href="../Trial-by-Emulation.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
   <div class="quarto-reader-toggle-btn">
   <i class="bi"></i>
@@ -126,7 +158,7 @@ ul.task-list li input[type="checkbox"] {
         </div>
     <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
-        <li class="sidebar-item">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../index.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Welcome</span></a>
@@ -137,8 +169,8 @@ ul.task-list li input[type="checkbox"] {
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-1-label">Concepts</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/01-why-ccw.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Target trials and why clone-censor-weight</span></span></a>
@@ -157,14 +189,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-2-label">Statistical background</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/04-panels.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Person-time panels and unequal intervals</span></span></a>
@@ -195,14 +227,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-3-label">Worked example</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/09-sim-data.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Simulated data with a known answer</span></span></a>
@@ -211,7 +243,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/10-worked-example.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Worked example: the full pipeline on simulated data</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">The pipeline, step by step</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -227,14 +259,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-4-label">Extensions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/13-computation.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Computation at scale</span></span></a>
@@ -259,7 +291,7 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/references.html" class="sidebar-item-text sidebar-link">
@@ -271,8 +303,8 @@ ul.task-list li input[type="checkbox"] {
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-5-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/a-notation.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
@@ -291,20 +323,26 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
     </ul>
-    </div>
-</nav>
-<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li><a href="#grace-periods-natural-and-stochastic-strategies" id="toc-grace-periods-natural-and-stochastic-strategies" class="nav-link active" data-scroll-target="#grace-periods-natural-and-stochastic-strategies"><span class="header-section-number">3.1</span> Grace periods: natural and stochastic strategies</a></li>
+  <li><a href="#which-strategy-does-ccw-estimate" id="toc-which-strategy-does-ccw-estimate" class="nav-link" data-scroll-target="#which-strategy-does-ccw-estimate"><span class="header-section-number">3.2</span> Which strategy does CCW estimate?</a></li>
+  <li><a href="#what-the-natural-strategy-asks-of-the-data" id="toc-what-the-natural-strategy-asks-of-the-data" class="nav-link" data-scroll-target="#what-the-natural-strategy-asks-of-the-data"><span class="header-section-number">3.3</span> What the natural strategy asks of the data</a></li>
+  <li><a href="#how-far-apart-are-the-strategies" id="toc-how-far-apart-are-the-strategies" class="nav-link" data-scroll-target="#how-far-apart-are-the-strategies"><span class="header-section-number">3.4</span> How far apart are the strategies?</a></li>
+  <li><a href="#competing-risks-whose-risk" id="toc-competing-risks-whose-risk" class="nav-link" data-scroll-target="#competing-risks-whose-risk"><span class="header-section-number">3.5</span> Competing risks: whose risk?</a></li>
+  <li><a href="#the-contrasts" id="toc-the-contrasts" class="nav-link" data-scroll-target="#the-contrasts"><span class="header-section-number">3.6</span> The contrasts</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">3.7</span> Summary</a></li>
+  </ul><div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/03-estimands.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1">
-
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-why-ccw.html">Concepts</a></li><li class="breadcrumb-item"><a href="../chapters/03-estimands.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">What is being estimated</span></a></li></ol></nav>
-<div class="quarto-title">
+<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-why-ccw.html">Concepts</a></li><li class="breadcrumb-item"><a href="../chapters/03-estimands.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">What is being estimated</span></a></li></ol></nav><div class="quarto-title">
 <h1 class="title"><span id="sec-estimands" class="quarto-section-identifier"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">What is being estimated</span></span></h1>
 </div>
 
@@ -319,33 +357,122 @@ ul.task-list li input[type="checkbox"] {
   
 
 
-</header>
-
-
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Draft
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This chapter is a placeholder. Planned content:</p>
+</header><p>A strategy such as “initiate treatment by day 360” seems complete. It is not. It says <em>whether</em> everyone initiates by the deadline, but not <em>how</em> people who would not have initiated on their own come to be treated, or when. Different answers define different causal quantities, and they can differ by more than the statistical uncertainty of a typical study. This chapter uses the framework of <span class="citation" data-cites="wanis2024grace">Wanis et al. (<a href="references.html#ref-wanis2024grace" role="doc-biblioref">2024</a>)</span> to name the candidates, shows which one the standard CCW implementation estimates and what that requires of the data, and then turns to the second choice that defines the estimand: how death is handled.</p>
+<section id="grace-periods-natural-and-stochastic-strategies" class="level2" data-number="3.1"><h2 data-number="3.1" class="anchored" data-anchor-id="grace-periods-natural-and-stochastic-strategies">
+<span class="header-section-number">3.1</span> Grace periods: natural and stochastic strategies</h2>
+<p>A <strong>grace period</strong> relaxes a strict treatment rule by allowing a period during which treatment is not yet required. “Initiate by day <span class="math inline">\(g\)</span>” is a single grace period that starts at time zero, the form used in most observational emulations since <span class="citation" data-cites="cain2010">Cain et al. (<a href="references.html#ref-cain2010" role="doc-biblioref">2010</a>)</span>. The appendix of <span class="citation" data-cites="cain2010">Cain et al. (<a href="references.html#ref-cain2010" role="doc-biblioref">2010</a>)</span> already noted that “initiate within <span class="math inline">\(m\)</span> months” covers many versions of treatment, which differ in when, within the period, people start.</p>
+<p><span class="citation" data-cites="wanis2024grace">Wanis et al. (<a href="references.html#ref-wanis2024grace" role="doc-biblioref">2024</a>)</span> formalized the distinction for sustained treatments, where grace periods allow breaks in adherence, and their definitions carry over directly to initiation. They distinguish two kinds of strategy.</p>
 <ul>
-<li>“Initiate by day g” does not say <em>when</em> late initiators are treated</li>
-<li>Three versions: <code>deadline_end</code> (T* = min[T_v, g]), <code>deadline_window</code>, <code>deadline_any</code></li>
-<li>Which one the standard CCW implementation targets, and how far apart they are (simulation)</li>
-<li>Competing risks: cumulative incidence vs death-censored (net) risk as different estimands</li>
+<li>Under a <strong>natural grace-period strategy</strong>, people take treatment as they naturally would during the grace period, and anyone who reaches its end untreated must take treatment then. The rule uses each person’s <em>natural</em> treatment values.</li>
+<li>Under a <strong>stochastic grace-period strategy</strong>, the investigator specifies the probability of treatment at each time during the grace period, possibly depending on measured history, and treatment is forced at the end as before. The rule depends on measured history and a randomizer, never on natural treatment values.</li>
 </ul>
+<p>For initiation, let <span class="math inline">\(T_i^{A}\)</span> denote the natural (latent) initiation time, the day person <span class="math inline">\(i\)</span> would initiate without intervention, and <span class="math inline">\(T_i^{*}\)</span> the initiation time under the strategy.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th>Strategy</th>
+<th>Initiation time under the strategy</th>
+<th>Code label (simulation)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Natural grace period, deadline <span class="math inline">\(g\)</span>
+</td>
+<td>
+<span class="math inline">\(T_i^{*} = \min(T_i^{A}, g)\)</span>: natural timing; anyone still untreated initiates <em>at</em> <span class="math inline">\(g\)</span>
+</td>
+<td><code>deadline_end</code></td>
+</tr>
+<tr class="even">
+<td>Natural, then stochastic in the final window</td>
+<td>
+<span class="math inline">\(T_i^{A}\)</span> if <span class="math inline">\(T_i^{A} &lt; s\)</span>; otherwise a time in <span class="math inline">\([s, g]\)</span> drawn from the natural initiation hazard restricted to that window</td>
+<td><code>deadline_window</code></td>
+</tr>
+<tr class="odd">
+<td>Stochastic over the whole grace period</td>
+<td>A time drawn from the natural initiation-time distribution conditional on initiation by <span class="math inline">\(g\)</span>
+</td>
+<td><code>deadline_any</code></td>
+</tr>
+</tbody>
+</table>
+<p>Here <span class="math inline">\(s\)</span> is the first day of the final interval before the deadline (day 241 in the running example, where that interval is <code>final_window</code> = 120 days wide). Many other stochastic strategies are possible: for example, a constant daily probability of initiation chosen by the investigator, or probabilities that differ by measured risk. The two stochastic versions in the table are the ones used in this book’s simulations because they are natural comparisons for “initiate by day <span class="math inline">\(g\)</span>”: initiation concentrated late in the grace period, or spread across all of it.</p>
+<p>Because treatment that starts earlier has longer to act, a protective treatment whose effect does not depend on when it starts shows its smallest effect under the natural strategy and its largest under <code>deadline_any</code>.</p>
+</section><section id="which-strategy-does-ccw-estimate" class="level2" data-number="3.2"><h2 data-number="3.2" class="anchored" data-anchor-id="which-strategy-does-ccw-estimate">
+<span class="header-section-number">3.2</span> Which strategy does CCW estimate?</h2>
+<p>The standard CCW implementation (<a href="02-cloning-censoring.html" class="quarto-xref"><span>Chapter 2</span></a>) estimates the <strong>natural grace-period strategy</strong>, <code>deadline_end</code>. The reason is in the mechanics.</p>
+<ul>
+<li>Before day <span class="math inline">\(g\)</span>, no clone in the deadline arm is censored. People who have not yet initiated contribute their natural, untreated follow-up, and their outcomes and deaths count.</li>
+<li>At day <span class="math inline">\(g\)</span>, clones still untreated are censored. From day <span class="math inline">\(g + 1\)</span> the weights let people who initiated recently stand in for them.</li>
+</ul>
+<p>A person who did not initiate is therefore represented as untreated through day <span class="math inline">\(g\)</span> and, from day <span class="math inline">\(g + 1\)</span>, as if treated: the trajectory of someone who initiates <em>at</em> the deadline. Results should be described as the effect of “initiation by day <span class="math inline">\(g\)</span>, with natural timing before the deadline and initiation at the deadline for anyone not yet treated”, not as the effect of initiation spread over the grace period.</p>
+<p>Three practical consequences follow.</p>
+<ol type="1">
+<li>During the first <span class="math inline">\(g\)</span> days the two arms differ only through natural initiators. If uptake is low, the two cumulative incidence curves nearly coincide until day <span class="math inline">\(g\)</span>, by construction.</li>
+<li>People treated at the deadline contribute at most <span class="math inline">\(H - g\)</span> days of treated follow-up (720 of 1,080 days in the running example).</li>
+<li>Risk ratios at the horizon are diluted by risk accumulated in the shared early period. The risk difference and the full curves are easier to interpret.</li>
+</ol></section><section id="what-the-natural-strategy-asks-of-the-data" class="level2" data-number="3.3"><h2 data-number="3.3" class="anchored" data-anchor-id="what-the-natural-strategy-asks-of-the-data">
+<span class="header-section-number">3.3</span> What the natural strategy asks of the data</h2>
+<p><span class="citation" data-cites="wanis2024grace">Wanis et al. (<a href="references.html#ref-wanis2024grace" role="doc-biblioref">2024</a>)</span> show that the two kinds of strategy differ in what they require for identification, beyond the usual consistency assumption.</p>
+<p><strong>Positivity.</strong> Within the grace period, positivity holds automatically for a natural strategy, because the strategy asks people to do what they would have done. At the end of the grace period it does not: the strategy forces treatment, so the data must contain people who, with the same history, actually initiated at that time. In observational data nobody is forced, and the number of people who happen to initiate on exactly day <span class="math inline">\(g\)</span> is small. The CCW implementation in this book handles this by borrowing <strong>recent initiators</strong>, those who initiated during the final interval, days <span class="math inline">\(s\)</span> to <span class="math inline">\(g\)</span>, to represent what initiation at the deadline would have done for people still untreated (<a href="04-panels.html" class="quarto-xref"><span>Chapter 4</span></a>, <a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>). This is a working approximation, not an exact intervention on day <span class="math inline">\(g\)</span>. It is adequate when the effect of treatment does not depend strongly on exactly when, within the final interval, it started, and when the covariates measured at the start of the final interval capture how recent initiators differ from those who reach the deadline untreated. A wider final interval gives more recent initiators but leans harder on that approximation.</p>
+<p><strong>Exchangeability.</strong> Because the natural rule depends on natural treatment values, its identification can require stronger no-unmeasured-confounding conditions than a stochastic strategy when treatment affects survival: <span class="citation" data-cites="wanis2024grace">Wanis et al. (<a href="references.html#ref-wanis2024grace" role="doc-biblioref">2024</a>)</span> show that an unmeasured common cause of treatment decisions at different times can invalidate a natural strategy without invalidating a comparable stochastic one. They also show that when the investigator’s probabilities equal the observed treatment probabilities, the natural and stochastic strategies share the same identifying formula. The same estimate can then still be read as the risk under a stochastic strategy that reproduces observed uptake, even if the conditions for the natural strategy fail <span class="citation" data-cites="wanis2024grace">(<a href="references.html#ref-wanis2024grace" role="doc-biblioref">Wanis et al. 2024</a>)</span>.</p>
+<p><strong>Interpretation and transportability.</strong> A natural strategy keeps the uptake pattern of the study population. Its contrast therefore mixes the effect of treatment with the way people in this population came to be treated during the grace period. <span class="citation" data-cites="wanis2024grace">Wanis et al. (<a href="references.html#ref-wanis2024grace" role="doc-biblioref">2024</a>)</span> note that risks under natural strategies are less transportable to other populations than risks under stochastic strategies, and they recommend reporting risks under natural strategies alongside stochastic strategies with several levels of uptake.</p>
+</section><section id="how-far-apart-are-the-strategies" class="level2" data-number="3.4"><h2 data-number="3.4" class="anchored" data-anchor-id="how-far-apart-are-the-strategies">
+<span class="header-section-number">3.4</span> How far apart are the strategies?</h2>
+<p>The simulation in <a href="09-sim-data.html" class="quarto-xref"><span>Chapter 9</span></a> computes all three truths by intervening on initiation time in a large simulated population. In the protective scenario (outcome hazard ratio 0.7 after initiation), the true risk differences at day 1,080 are about <span class="math inline">\(-0.024\)</span> (natural, <code>deadline_end</code>), <span class="math inline">\(-0.026\)</span> (<code>deadline_window</code>), and <span class="math inline">\(-0.030\)</span> (<code>deadline_any</code>).</p>
+<p>Over 500 simulated datasets of 20,000 people, the mean CCW estimate was within Monte Carlo error of the natural-strategy truth. Its average distance from the other two truths was about 6 and 19 standard errors of that mean (allowing for simulation error in the truths). The pipeline recovers the strategy it implements, and that strategy is not interchangeable with the stochastic ones.</p>
+<p>Two cautions about this simulation. It favours the final-interval approximation: treatment acts at full strength immediately after initiation, so recent initiators are good stand-ins for initiation at day <span class="math inline">\(g\)</span>. And it has no unmeasured confounding of initiation. Harder scenarios are part of the simulation study (<a href="09-sim-data.html" class="quarto-xref"><span>Chapter 9</span></a>).</p>
+<p>If the question of interest is a stochastic strategy, the standard CCW implementation does not answer it. <span class="citation" data-cites="wanis2024grace">Wanis et al. (<a href="references.html#ref-wanis2024grace" role="doc-biblioref">2024</a>)</span> estimate risks under stochastic grace-period strategies with the g-formula, inverse-probability weighting, and multiply robust estimators. Extending the pipeline in this direction is discussed in Part IV.</p>
+</section><section id="competing-risks-whose-risk" class="level2" data-number="3.5"><h2 data-number="3.5" class="anchored" data-anchor-id="competing-risks-whose-risk">
+<span class="header-section-number">3.5</span> Competing risks: whose risk?</h2>
+<p>The second choice that defines the estimand is how death is treated. In applied work of the author, as in most studies of older or sicker populations, many people die before they could have had the outcome. This high-attrition scenario is common for many pharmacoepidemiology applications and so is a major focus of this work. Death is a <strong>competing event</strong>: after death, the outcome cannot occur.</p>
+<p>Two quantities are commonly reported, and they answer different questions <span class="citation" data-cites="young2020">(<a href="references.html#ref-young2020" role="doc-biblioref">Young et al. 2020</a>)</span>.</p>
+<ul>
+<li>
+<strong>Cumulative incidence (CIF)</strong>, <span class="math inline">\(F_Y^{a}(t)\)</span>: the probability of having the outcome by day <span class="math inline">\(t\)</span> under strategy <span class="math inline">\(a\)</span>, in the world where people can die. This is what a patient or a health system experiences. If a treatment reduces mortality, more people survive to be at risk of the outcome, and the CIF of the outcome can rise even if the treatment has no effect on the outcome itself. The CIF contrast is a <em>total</em> effect that includes this pathway.</li>
+<li>
+<strong>Net (death-censored) risk</strong>, <span class="math inline">\(F_Y^{a,\text{net}}(t)\)</span>: the probability of the outcome by day <span class="math inline">\(t\)</span> if death could be prevented. It is computed from the outcome rates alone, treating death like censoring. It describes a hypothetical world without death and requires additional, untestable assumptions to be interpreted causally <span class="citation" data-cites="young2020">(<a href="references.html#ref-young2020" role="doc-biblioref">Young et al. 2020</a>)</span>.</li>
+</ul>
+<p>In this book the <strong>CIF with death as a competing event is the primary estimand</strong>. Net risk is computed from the same outcome model and reported as a sensitivity quantity, labelled as a different estimand. The effect of the strategies on all-cause death is reported alongside, because it is needed to interpret any difference in the outcome CIF.</p>
+</section><section id="the-contrasts" class="level2" data-number="3.6"><h2 data-number="3.6" class="anchored" data-anchor-id="the-contrasts">
+<span class="header-section-number">3.6</span> The contrasts</h2>
+<p>For each strategy the pipeline produces a standardized risk curve, the average over the baseline population of each person’s predicted cumulative incidence (<a href="07-cif.html" class="quarto-xref"><span>Chapter 7</span></a>). The contrasts at the horizon <span class="math inline">\(H\)</span> are</p>
+<p><span class="math display">\[
+\text{RD} = F_Y^{\text{deadline}}(H) - F_Y^{\text{never}}(H), \qquad
+\text{RR} = \frac{F_Y^{\text{deadline}}(H)}{F_Y^{\text{never}}(H)},
+\]</span></p>
+<p>with the number needed to treat, <span class="math inline">\(1/|\text{RD}|\)</span>, reported only when the interval for RD excludes zero. These contrast the risk had everyone followed each strategy, as defined above. They are often called per-protocol effects, by analogy with trials. The analogy is imperfect: in a trial the per-protocol effect also involves assignment, which can itself affect the outcome, whereas an observational emulation has no assignment and targets the effect of the treatment strategies themselves <span class="citation" data-cites="dahabreh2026assign">(<a href="references.html#ref-dahabreh2026assign" role="doc-biblioref">Dahabreh et al. 2026</a>)</span>.</p>
+</section><section id="summary" class="level2" data-number="3.7"><h2 data-number="3.7" class="anchored" data-anchor-id="summary">
+<span class="header-section-number">3.7</span> Summary</h2>
+<ul>
+<li>“Initiate by day <span class="math inline">\(g\)</span>” is a grace-period strategy and needs a rule for how people still untreated come to be treated. Following <span class="citation" data-cites="wanis2024grace">Wanis et al. (<a href="references.html#ref-wanis2024grace" role="doc-biblioref">2024</a>)</span>, a <em>natural</em> strategy keeps natural timing and forces treatment at <span class="math inline">\(g\)</span>; a <em>stochastic</em> strategy lets the investigator specify the timing.</li>
+<li>Standard CCW estimates the natural strategy (<code>deadline_end</code>). Describe results accordingly.</li>
+<li>The natural strategy needs positivity at the deadline, which observational data rarely give exactly; borrowing recent initiators from a final interval is a working approximation with its own assumptions.</li>
+<li>Natural and stochastic strategies can differ by several standard errors, and natural-strategy risks carry the study population’s uptake pattern. The choice is substantive, not technical.</li>
+<li>The primary quantity is the outcome CIF with death competing. Net risk is a different estimand, and the effect on death is reported alongside.</li>
+</ul>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-cain2010" class="csl-entry" role="listitem">
+Cain, Lauren E., James M. Robins, Emilie Lanoy, Roger Logan, Dominique Costagliola, and Miguel A. Hernán. 2010. <span>“When to start treatment? A systematic approach to the comparison of dynamic regimes using observational data.”</span> <em>The International Journal of Biostatistics</em> 6 (2): Article 18. <a href="https://doi.org/10.2202/1557-4679.1212">https://doi.org/10.2202/1557-4679.1212</a>.
+</div>
+<div id="ref-dahabreh2026assign" class="csl-entry" role="listitem">
+Dahabreh, Issa J., Lawson Ung, Miguel A. Hernán, and Yu-Han Chiu. 2026. <span>“The Role of Assignment in Defining and Identifying Causal Effects in Randomized Trials.”</span> <em>Epidemiology</em> 37 (6): 885–92. <a href="https://doi.org/10.1097/EDE.0000000000002034">https://doi.org/10.1097/EDE.0000000000002034</a>.
+</div>
+<div id="ref-wanis2024grace" class="csl-entry" role="listitem">
+Wanis, Kerollos Nashat, Aaron L. Sarvet, Lan Wen, et al. 2024. <span>“Grace Periods in Comparative Effectiveness Studies of Sustained Treatments.”</span> <em>Journal of the Royal Statistical Society Series A: Statistics in Society</em> 187 (3): 796–810. <a href="https://doi.org/10.1093/jrsssa/qnae002">https://doi.org/10.1093/jrsssa/qnae002</a>.
+</div>
+<div id="ref-young2020" class="csl-entry" role="listitem">
+Young, Jessica G., Mats J. Stensrud, Eric J. Tchetgen Tchetgen, and Miguel A. Hernán. 2020. <span>“A Causal Framework for Classical Statistical Estimands in Failure-Time Settings with Competing Events.”</span> <em>Statistics in Medicine</em> 39 (8): 1199–236. <a href="https://doi.org/10.1002/sim.8471">https://doi.org/10.1002/sim.8471</a>.
 </div>
 </div>
-
-
-
-</main> <!-- /main -->
-<script id="quarto-html-after-body" type="application/javascript">
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
     const anchorJS = new window.AnchorJS();
@@ -817,12 +944,9 @@ ul.task-list li input[type="checkbox"] {
       }
     }
   });
-  </script>
-  <script type="application/javascript">
+  </script><script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
-  </script>
-<nav class="page-navigation" aria-label="Page">
-  <div class="nav-page nav-page-previous">
+  </script><nav class="page-navigation" aria-label="Page"><div class="nav-page nav-page-previous">
       <a href="../chapters/02-cloning-censoring.html" class="pagination-link" aria-label="Strategies, cloning and artificial censoring">
         <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Strategies, cloning and artificial censoring</span></span>
       </a>          
@@ -834,21 +958,18 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </nav>
 </div> <!-- /content -->
-<footer class="footer">
-  <div class="nav-footer">
+<footer class="footer"><div class="nav-footer">
     <div class="nav-footer-left">
 <p>Trial by Emulation, by Kevin W. McConeghy. Text and figures <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; code <a href="https://github.com/BrownEpiHSR/tte-guide/blob/main/LICENSE">MIT</a>.</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/03-estimands.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/03-estimands.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
 <p>Built with <a href="https://quarto.org/">Quarto</a>.</p>
 </div>
   </div>
 </footer>
-
-
 
 
 </body></html>

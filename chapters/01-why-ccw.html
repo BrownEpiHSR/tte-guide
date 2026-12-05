@@ -26,7 +26,26 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
@@ -77,6 +96,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../styles.css">
 </head>
@@ -109,8 +157,9 @@ ul.task-list li input[type="checkbox"] {
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="../">Trial by Emulation</a> 
-        <div class="sidebar-tools-main">
+        <div class="sidebar-tools-main tools-wide">
     <a href="https://github.com/BrownEpiHSR/tte-guide" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <a href="../Trial-by-Emulation.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
   <div class="quarto-reader-toggle-btn">
   <i class="bi"></i>
@@ -211,7 +260,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/10-worked-example.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Worked example: the full pipeline on simulated data</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">The pipeline, step by step</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -297,8 +346,18 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#the-target-trial" id="toc-the-target-trial" class="nav-link active" data-scroll-target="#the-target-trial"><span class="header-section-number">1.1</span> The target trial</a></li>
+  <li><a href="#three-alignments-at-time-zero" id="toc-three-alignments-at-time-zero" class="nav-link" data-scroll-target="#three-alignments-at-time-zero"><span class="header-section-number">1.2</span> Three alignments at time zero</a></li>
+  <li><a href="#why-naive-comparisons-fail-for-initiate-by-day-g" id="toc-why-naive-comparisons-fail-for-initiate-by-day-g" class="nav-link" data-scroll-target="#why-naive-comparisons-fail-for-initiate-by-day-g"><span class="header-section-number">1.3</span> Why naive comparisons fail for “initiate by day <span class="math inline">\(g\)</span>”</a></li>
+  <li><a href="#the-clone-censor-weight-idea" id="toc-the-clone-censor-weight-idea" class="nav-link" data-scroll-target="#the-clone-censor-weight-idea"><span class="header-section-number">1.4</span> The clone-censor-weight idea</a></li>
+  <li><a href="#where-ccw-sits-among-the-alternatives" id="toc-where-ccw-sits-among-the-alternatives" class="nav-link" data-scroll-target="#where-ccw-sits-among-the-alternatives"><span class="header-section-number">1.5</span> Where CCW sits among the alternatives</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/01-why-ccw.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -322,27 +381,145 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Draft
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This chapter is a placeholder. Planned content:</p>
+<p>Many questions in pharmacoepidemiology are about <em>when</em> to start a treatment, not only <em>whether</em> to start it. Should a newly admitted patient start a preventive drug within the first year, or not at all? Should a second-line therapy begin within 90 days of progression? Randomized trials of such questions are rare, so we try to answer them with routinely collected data. The questions sound simple, but they are among the easiest to get wrong in observational data. This chapter explains why, and why the clone-censor-weight (CCW) approach is one principled way to get them right.</p>
+<section id="the-target-trial" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="the-target-trial"><span class="header-section-number">1.1</span> The target trial</h2>
+<p>The target trial framework asks us to write down the protocol of the randomized trial we would run if we could, and then to emulate each element of that protocol with observational data <span class="citation" data-cites="hernan2016aje hernan2016jce">(<a href="references.html#ref-hernan2016aje" role="doc-biblioref">Hernán and Robins 2016</a>; <a href="references.html#ref-hernan2016jce" role="doc-biblioref">Hernán et al. 2016</a>)</span>. <span class="citation" data-cites="hernan2025aim">Hernán et al. (<a href="references.html#ref-hernan2025aim" role="doc-biblioref">2025</a>)</span> discuss when the framework helps and what it cannot do, and <span class="citation" data-cites="dahabreh2024jama">Dahabreh and Bibbins-Domingo (<a href="references.html#ref-dahabreh2024jama" role="doc-biblioref">2024</a>)</span> place it within the broader requirements for causal inference about interventions from observational studies. The protocol has a small number of components, and every analytic choice in this book traces back to one of them.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Protocol component</th>
+<th>Target trial</th>
+<th>Running example in this book</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Eligibility</td>
+<td>Who could be enrolled</td>
+<td>People entering the cohort at an index date (for example, an admission), untreated at that date and free of the outcome</td>
+</tr>
+<tr class="even">
+<td>Treatment strategies</td>
+<td>What each arm is asked to do</td>
+<td>(1) <em>deadline</em>: initiate treatment by day <span class="math inline">\(g = 360\)</span>; (2) <em>never</em>: do not initiate during follow-up</td>
+</tr>
+<tr class="odd">
+<td>Assignment</td>
+<td>Random, at time zero</td>
+<td>Emulated: every eligible person is consistent with both strategies at time zero (see below)</td>
+</tr>
+<tr class="even">
+<td>Time zero</td>
+<td>Randomization; eligibility is met and strategies start</td>
+<td>The index date, identical for both strategies</td>
+</tr>
+<tr class="odd">
+<td>Follow-up</td>
+<td>From time zero to the first of outcome, death, loss, or end of study</td>
+<td>To the first of outcome, death, end of data, or day <span class="math inline">\(H = 1080\)</span></td>
+</tr>
+<tr class="even">
+<td>Outcome</td>
+<td>Measured the same way in both arms</td>
+<td>First occurrence of the outcome; death is a competing event</td>
+</tr>
+<tr class="odd">
+<td>Causal contrast</td>
+<td>Intention-to-treat or per-protocol effect</td>
+<td>The effect of following each strategy (the observational analogue of a per-protocol effect; see <a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>)</td>
+</tr>
+<tr class="even">
+<td>Analysis plan</td>
+<td>Pre-specified</td>
+<td>Clone, censor, weight; standardized cumulative incidence; paired Bayesian bootstrap</td>
+</tr>
+</tbody>
+</table>
+<p>Writing the table forces three decisions that are often left implicit: what time zero is, what each strategy asks of a person over time, and which quantity is being compared. The rest of Part I is about the consequences of those decisions. Reporting should follow the TARGET guideline for observational studies that emulate a target trial <span class="citation" data-cites="cashin2025target">(<a href="references.html#ref-cashin2025target" role="doc-biblioref">Cashin et al. 2025</a>)</span>.</p>
+</section>
+<section id="three-alignments-at-time-zero" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="three-alignments-at-time-zero"><span class="header-section-number">1.2</span> Three alignments at time zero</h2>
+<p>In a randomized trial three things happen at the same moment: a person meets the eligibility criteria, is assigned to a strategy, and starts follow-up. Most self-inflicted biases in observational analyses come from letting these three moments drift apart <span class="citation" data-cites="hernan2016jce">(<a href="references.html#ref-hernan2016jce" role="doc-biblioref">Hernán et al. 2016</a>)</span>.</p>
 <ul>
-<li>The target trial framework: eligibility, time zero, strategies, follow-up, outcome, causal contrast</li>
-<li>Why naive comparisons of treated vs untreated fail: immortal time, selection at time zero</li>
-<li>Strategies with grace periods and why they need cloning</li>
-<li>Where CCW sits among alternatives (sequential trials, g-methods)</li>
+<li>If follow-up starts <strong>before</strong> treatment is assigned, some of the follow-up of the treated group is time during which they had to stay alive and event-free to be classified as treated. This is <strong>immortal time</strong> <span class="citation" data-cites="suissa2008">(<a href="references.html#ref-suissa2008" role="doc-biblioref">Suissa 2008</a>)</span>.</li>
+<li>If follow-up starts <strong>after</strong> treatment is assigned (for example, at the end of a grace period), events that occurred before that point are excluded, and the population at the start of follow-up is no longer the population that was eligible at time zero.</li>
+<li>If eligibility depends on what happens after time zero (for example, “people who survived the first year”), the comparison is among survivors, a selected group.</li>
 </ul>
-</div>
-</div>
+</section>
+<section id="why-naive-comparisons-fail-for-initiate-by-day-g" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="why-naive-comparisons-fail-for-initiate-by-day-g"><span class="header-section-number">1.3</span> Why naive comparisons fail for “initiate by day <span class="math inline">\(g\)</span>”</h2>
+<p>Consider the running example. Some people initiate treatment on day 10, some on day 300, some on day 500, and many never initiate. We want to compare the strategy “initiate by day 360” with “never initiate”. Three common analyses each break one of the alignments above.</p>
+<p><strong>1. Classify people by whether they initiated by day 360, starting follow-up at the index date.</strong> People in the “treated” group had to survive, event-free, until they initiated. Their time before initiation is immortal: by construction it cannot contain the outcome or death that would have kept them out of the group. Events in that period are attributed to the “untreated” group instead. The bias favours treatment, often strongly <span class="citation" data-cites="suissa2008">(<a href="references.html#ref-suissa2008" role="doc-biblioref">Suissa 2008</a>)</span>.</p>
+<p><strong>2. Start follow-up at day 360 (a landmark), classifying by treatment received by then.</strong> This removes immortal time but changes the question. Outcomes in the first 360 days are discarded, people who died before day 360 are excluded, and the comparison is among those who survived to the landmark, conditional on their treatment history to that point. That is a valid answer to a different, narrower question.</p>
+<p><strong>3. Treat initiation as a time-varying exposure in a survival model.</strong> This compares treated and untreated person-time and yields a hazard ratio for <em>current</em> treatment. It does not compare the two strategies, and the hazard ratio is not the risk difference a decision-maker needs at a fixed horizon.</p>
+<p>The underlying difficulty is that, during the grace period, an untreated person’s data are <strong>compatible with both strategies</strong>. Someone untreated on day 200 might yet initiate by day 360 (and follow the deadline strategy) or might never initiate (and follow the never strategy). We cannot assign that person to one arm at time zero without looking into their future, and looking into the future is what creates the biases above.</p>
+</section>
+<section id="the-clone-censor-weight-idea" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="the-clone-censor-weight-idea"><span class="header-section-number">1.4</span> The clone-censor-weight idea</h2>
+<p>The approach was set out by <span class="citation" data-cites="cain2010">Cain et al. (<a href="references.html#ref-cain2010" role="doc-biblioref">2010</a>)</span>, who asked when to start antiretroviral therapy in people with HIV and compared regimes of the form “initiate treatment within <span class="math inline">\(m\)</span> months of the CD4 count first falling below a threshold”. Their approach was to replicate each person once for every regime their data are consistent with, censoring each replicate when the data stop matching its regime, and inverse probability weighting; its technical appendix gives the identifying assumptions and the weights for such grace-period regimes. The same idea, later called clone-censor-weight, has since been applied to many questions about treatment timing <span class="citation" data-cites="hernan2018bmj maringe2020">(<a href="references.html#ref-hernan2018bmj" role="doc-biblioref">Hernán 2018</a>; <a href="references.html#ref-maringe2020" role="doc-biblioref">Maringe et al. 2020</a>)</span>. It resolves the ambiguity in three steps.</p>
+<ol type="1">
+<li><strong>Clone.</strong> At time zero every eligible person is copied once per strategy. Each clone is assigned to one strategy, so both arms start with the same people, at the same time zero, with the same baseline covariates, as they would after randomization.</li>
+<li><strong>Censor.</strong> Each clone is followed until its observed history becomes incompatible with its assigned strategy, and is then <em>artificially censored</em>. A clone in the never arm is censored when the person initiates; a clone in the deadline arm is censored at day <span class="math inline">\(g\)</span> if the person has not initiated by then. Up to that point the person’s data are consistent with the assigned strategy, so their events count.</li>
+<li><strong>Weight.</strong> Artificial censoring is not random: whether a person initiates depends on their prognosis. Inverse-probability-of-censoring weights reweight the clones that remain to represent those that were censored, under the assumption that censoring is explained by measured covariates.</li>
+</ol>
+<p>Cloning removes immortal time, because no one has to survive to anything to be included. Censoring keeps each arm’s follow-up consistent with its strategy. Weighting removes the selection that censoring creates. The price is that each person contributes to both arms, so the arms are not independent samples; inference must respect that dependence (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>). Accessible introductions with worked examples include <span class="citation" data-cites="gaber2024">Gaber et al. (<a href="references.html#ref-gaber2024" role="doc-biblioref">2024</a>)</span> and <span class="citation" data-cites="websterclark2025">Webster-Clark et al. (<a href="references.html#ref-websterclark2025" role="doc-biblioref">2025</a>)</span>.</p>
+</section>
+<section id="where-ccw-sits-among-the-alternatives" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="where-ccw-sits-among-the-alternatives"><span class="header-section-number">1.5</span> Where CCW sits among the alternatives</h2>
+<p>CCW is not the only way to emulate a trial of treatment strategies with grace periods.</p>
+<ul>
+<li><strong>Random assignment of compatible people.</strong> Instead of cloning, each person compatible with both strategies can be assigned to one at random. This avoids within-person dependence but uses only half of the information <span class="citation" data-cites="hernan2018bmj">(<a href="references.html#ref-hernan2018bmj" role="doc-biblioref">Hernán 2018</a>)</span>.</li>
+<li><strong>Sequential trials.</strong> A new trial is started at each time a person is eligible (for example, each month), comparing initiation in that month with no initiation, and the trials are pooled <span class="citation" data-cites="danaei2013">(<a href="references.html#ref-danaei2013" role="doc-biblioref">Danaei et al. 2013</a>)</span>. This answers questions about initiation <em>now</em> versus <em>not now</em>, which differ from strategies with a deadline.</li>
+<li><strong>The parametric g-formula</strong> models the joint distribution of covariates, treatment, and outcome over time and simulates outcomes under each strategy. It can handle strategies CCW cannot, including ones that specify <em>when</em> within the grace period treatment starts (<a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>), at the cost of modelling much more of the data.</li>
+</ul>
+<p>This book uses CCW because it keeps the whole cohort from time zero, needs models for treatment initiation and the outcome but not for how time-varying covariates evolve, and because each of its steps can be checked with diagnostics (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). <a href="02-cloning-censoring.html" class="quarto-xref"><span>Chapter 2</span></a> makes the cloning and censoring rules precise, and <a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a> shows that “initiate by day <span class="math inline">\(g\)</span>” is less precise than it sounds.</p>
 
 
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-cain2010" class="csl-entry" role="listitem">
+Cain, Lauren E., James M. Robins, Emilie Lanoy, Roger Logan, Dominique Costagliola, and Miguel A. Hernán. 2010. <span>“When to start treatment? A systematic approach to the comparison of dynamic regimes using observational data.”</span> <em>The International Journal of Biostatistics</em> 6 (2): Article 18. <a href="https://doi.org/10.2202/1557-4679.1212">https://doi.org/10.2202/1557-4679.1212</a>.
+</div>
+<div id="ref-cashin2025target" class="csl-entry" role="listitem">
+Cashin, Aidan G., Harrison J. Hansford, Miguel A. Hernán, et al. 2025. <span>“Transparent Reporting of Observational Studies Emulating a Target Trial: The <span>TARGET</span> Statement.”</span> <em>JAMA</em> 334 (12): 1084–93. <a href="https://doi.org/10.1001/jama.2025.13350">https://doi.org/10.1001/jama.2025.13350</a>.
+</div>
+<div id="ref-dahabreh2024jama" class="csl-entry" role="listitem">
+Dahabreh, Issa J., and Kirsten Bibbins-Domingo. 2024. <span>“Causal Inference about the Effects of Interventions from Observational Studies in Medical Journals.”</span> <em>JAMA</em> 331 (21): 1845–53. <a href="https://doi.org/10.1001/jama.2024.7741">https://doi.org/10.1001/jama.2024.7741</a>.
+</div>
+<div id="ref-danaei2013" class="csl-entry" role="listitem">
+Danaei, Goodarz, Luis A. García Rodríguez, Oscar Fernández Cantero, Roger Logan, and Miguel A. Hernán. 2013. <span>“Observational Data for Comparative Effectiveness Research: An Emulation of Randomised Trials of Statins and Primary Prevention of Coronary Heart Disease.”</span> <em>Statistical Methods in Medical Research</em> 22 (1): 70–96. <a href="https://doi.org/10.1177/0962280211403603">https://doi.org/10.1177/0962280211403603</a>.
+</div>
+<div id="ref-gaber2024" class="csl-entry" role="listitem">
+Gaber, Charles E., Armen A. Ghazarian, Paula D. Strassle, et al. 2024. <span>“De-Mystifying the Clone-Censor-Weight Method for Causal Research Using Observational Data: A Primer for Cancer Researchers.”</span> <em>Cancer Medicine</em> 13 (23): e70461. <a href="https://doi.org/10.1002/cam4.70461">https://doi.org/10.1002/cam4.70461</a>.
+</div>
+<div id="ref-hernan2018bmj" class="csl-entry" role="listitem">
+Hernán, Miguel A. 2018. <span>“How to Estimate the Effect of Treatment Duration on Survival Outcomes Using Observational Data.”</span> <em>BMJ</em> 360: k182. <a href="https://doi.org/10.1136/bmj.k182">https://doi.org/10.1136/bmj.k182</a>.
+</div>
+<div id="ref-hernan2025aim" class="csl-entry" role="listitem">
+Hernán, Miguel A., Issa J. Dahabreh, Barbra A. Dickerman, and Sonja A. Swanson. 2025. <span>“The Target Trial Framework for Causal Inference from Observational Data: Why and When Is It Helpful?”</span> <em>Annals of Internal Medicine</em> 178 (3): 402–7. <a href="https://doi.org/10.7326/ANNALS-24-01871">https://doi.org/10.7326/ANNALS-24-01871</a>.
+</div>
+<div id="ref-hernan2016aje" class="csl-entry" role="listitem">
+Hernán, Miguel A., and James M. Robins. 2016. <span>“Using Big Data to Emulate a Target Trial When a Randomized Trial Is Not Available.”</span> <em>American Journal of Epidemiology</em> 183 (8): 758–64. <a href="https://doi.org/10.1093/aje/kwv254">https://doi.org/10.1093/aje/kwv254</a>.
+</div>
+<div id="ref-hernan2016jce" class="csl-entry" role="listitem">
+Hernán, Miguel A., Brian C. Sauer, Sonia Hernández-Díaz, Robert Platt, and Ian Shrier. 2016. <span>“Specifying a Target Trial Prevents Immortal Time Bias and Other Self-Inflicted Injuries in Observational Analyses.”</span> <em>Journal of Clinical Epidemiology</em> 79: 70–75. <a href="https://doi.org/10.1016/j.jclinepi.2016.04.014">https://doi.org/10.1016/j.jclinepi.2016.04.014</a>.
+</div>
+<div id="ref-maringe2020" class="csl-entry" role="listitem">
+Maringe, Camille, Sara Benitez Majano, Aimilia Exarchakou, et al. 2020. <span>“Reflection on Modern Methods: Trial Emulation in the Presence of Immortal-Time Bias. Assessing the Benefit of Major Surgery for Elderly Lung Cancer Patients Using Observational Data.”</span> <em>International Journal of Epidemiology</em> 49 (5): 1719–29. <a href="https://doi.org/10.1093/ije/dyaa057">https://doi.org/10.1093/ije/dyaa057</a>.
+</div>
+<div id="ref-suissa2008" class="csl-entry" role="listitem">
+Suissa, S. 2008. <span>“Immortal Time Bias in Pharmacoepidemiology.”</span> <em>American Journal of Epidemiology</em> 167 (4): 492–99. <a href="https://doi.org/10.1093/aje/kwm324">https://doi.org/10.1093/aje/kwm324</a>.
+</div>
+<div id="ref-websterclark2025" class="csl-entry" role="listitem">
+Webster-Clark, Michael, Yi Li, Sophie Dell’Aniello, and Robert W. Platt. 2025. <span>“Demystifying Clone-Censor-Weighting to Study Treatment Initiation Windows: An Example Using Publicly Available Synthetic Medicare Claims Data.”</span> <em>Pharmacoepidemiology and Drug Safety</em> 34 (10): e70223. <a href="https://doi.org/10.1002/pds.70223">https://doi.org/10.1002/pds.70223</a>.
+</div>
+</div>
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -841,7 +1018,7 @@ ul.task-list li input[type="checkbox"] {
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/01-why-ccw.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/01-why-ccw.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
 <p>Built with <a href="https://quarto.org/">Quarto</a>.</p>
 </div>

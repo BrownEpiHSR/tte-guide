@@ -77,6 +77,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../styles.css">
 </head>
@@ -109,8 +138,9 @@ ul.task-list li input[type="checkbox"] {
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="../">Trial by Emulation</a> 
-        <div class="sidebar-tools-main">
+        <div class="sidebar-tools-main tools-wide">
     <a href="https://github.com/BrownEpiHSR/tte-guide" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <a href="../Trial-by-Emulation.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
   <div class="quarto-reader-toggle-btn">
   <i class="bi"></i>
@@ -211,7 +241,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/10-worked-example.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Worked example: the full pipeline on simulated data</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">The pipeline, step by step</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -297,8 +327,18 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#indices" id="toc-indices" class="nav-link active" data-scroll-target="#indices"><span class="header-section-number">A.1</span> Indices</a></li>
+  <li><a href="#design-quantities" id="toc-design-quantities" class="nav-link" data-scroll-target="#design-quantities"><span class="header-section-number">A.2</span> Design quantities</a></li>
+  <li><a href="#event-times-and-follow-up" id="toc-event-times-and-follow-up" class="nav-link" data-scroll-target="#event-times-and-follow-up"><span class="header-section-number">A.3</span> Event times and follow-up</a></li>
+  <li><a href="#models-and-weights" id="toc-models-and-weights" class="nav-link" data-scroll-target="#models-and-weights"><span class="header-section-number">A.4</span> Models and weights</a></li>
+  <li><a href="#risks" id="toc-risks" class="nav-link" data-scroll-target="#risks"><span class="header-section-number">A.5</span> Risks</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/a-notation.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -322,24 +362,273 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Draft
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This chapter is a placeholder. Planned content:</p>
-<ul>
-<li>Table of symbols used throughout the book</li>
-</ul>
-</div>
-</div>
+<p>Symbols are defined where they first appear; this table collects them. Times are whole days from time zero (day 0). <span class="math inline">\(\infty\)</span> (<code>Inf</code> in code) means “did not happen”.</p>
+<section id="indices" class="level2" data-number="A.1">
+<h2 data-number="A.1" class="anchored" data-anchor-id="indices"><span class="header-section-number">A.1</span> Indices</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(i\)</span></td>
+<td>Person, <span class="math inline">\(i = 1, \ldots, N\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(a\)</span></td>
+<td>Strategy: <code>never</code> or <code>deadline</code></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(k\)</span>, <span class="math inline">\(j\)</span></td>
+<td>Interval of a strategy’s grid</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(c\)</span></td>
+<td>Cause: <span class="math inline">\(Y\)</span> (the outcome) or <span class="math inline">\(M\)</span> (death before the outcome)</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(b\)</span></td>
+<td>Bootstrap replicate</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="design-quantities" class="level2" data-number="A.2">
+<h2 data-number="A.2" class="anchored" data-anchor-id="design-quantities"><span class="header-section-number">A.2</span> Design quantities</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(H\)</span></td>
+<td><code>i_study$horizon</code></td>
+<td>Analysis horizon (day 1080 in the running example)</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(g\)</span></td>
+<td><code>grace</code></td>
+<td>Deadline of the deadline strategy (day 360)</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(s\)</span></td>
+<td><code>grace - final_window + 1</code></td>
+<td>First day of the final interval before the deadline (day 241)</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(l_k\)</span>, <span class="math inline">\(u_k\)</span></td>
+<td><code>t_int_srt</code>, <code>t_int_end</code></td>
+<td>First and last day of interval <span class="math inline">\(k\)</span> (inclusive)</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(w_k\)</span></td>
+<td><code>t_int_end - t_int_srt + 1</code></td>
+<td>Full width of interval <span class="math inline">\(k\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(m_k\)</span></td>
+<td><code>t_mid</code></td>
+<td>Midpoint of interval <span class="math inline">\(k\)</span></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="event-times-and-follow-up" class="level2" data-number="A.3">
+<h2 data-number="A.3" class="anchored" data-anchor-id="event-times-and-follow-up"><span class="header-section-number">A.3</span> Event times and follow-up</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(t_i^{A}\)</span></td>
+<td><code>t_trt</code></td>
+<td>Observed day of treatment initiation</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(t_i^{Y}\)</span></td>
+<td><code>t_outcome</code></td>
+<td>Day of the outcome, if before death</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(t_i^{M}\)</span></td>
+<td><code>t_death</code></td>
+<td>Day of death</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(t_i^{E}\)</span></td>
+<td><code>t_end</code></td>
+<td>Last day of available data</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(t_i^{C,a}\)</span></td>
+<td>(<code>cens_art</code> day)</td>
+<td>Day the clone in strategy <span class="math inline">\(a\)</span> is artificially censored</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(X_i^{a}\)</span></td>
+<td><code>time</code></td>
+<td>End of follow-up of the clone of person <span class="math inline">\(i\)</span> in strategy <span class="math inline">\(a\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(e_{ik}^{a}\)</span></td>
+<td><code>ptime</code></td>
+<td>Observed exposure (days) of that clone in interval <span class="math inline">\(k\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(T_i^{A}\)</span></td>
+<td>(simulation: <code>T_v</code>)</td>
+<td>Natural (latent) initiation time, the day person <span class="math inline">\(i\)</span> would initiate without intervention</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(T_i^{*}\)</span></td>
+<td></td>
+<td>Initiation time under a strategy</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="models-and-weights" class="level2" data-number="A.4">
+<h2 data-number="A.4" class="anchored" data-anchor-id="models-and-weights"><span class="header-section-number">A.4</span> Models and weights</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(Z_i\)</span></td>
+<td>Baseline covariates in the outcome models</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(L_i(\cdot)\)</span></td>
+<td>Covariates available to the censoring models at a given time (baseline and time-updated)</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(d_{cik}^{a}\)</span></td>
+<td>Indicator that the record ends with cause <span class="math inline">\(c\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\lambda_{cik}^{a}\)</span></td>
+<td>Rate of cause <span class="math inline">\(c\)</span> in interval <span class="math inline">\(k\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\alpha_c^{a}\)</span>, <span class="math inline">\(f_c^{a}(\cdot)\)</span>, <span class="math inline">\(\beta_c^{a}\)</span></td>
+<td>Intercept, time spline and covariate coefficients of the rate model</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(U_i(s - 1)\)</span></td>
+<td>Indicator of no initiation before day <span class="math inline">\(s\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(R_i(g)\)</span></td>
+<td>Indicator of availability for the deadline decision (alive, outcome-free, observed at <span class="math inline">\(g\)</span>)</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(C_i(g)\)</span></td>
+<td>Indicator of no initiation by <span class="math inline">\(g\)</span> in the decision set (censored at the deadline)</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(q_i\)</span></td>
+<td>Probability of deadline censoring, <span class="math inline">\(P\{C_i(g) = 1 \mid \cdot\}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\gamma_0\)</span>, <span class="math inline">\(\gamma\)</span></td>
+<td>Coefficients of the deadline decision model</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(q_{ik,\text{den}}^{a}\)</span>, <span class="math inline">\(q_{ik,\text{num}}^{a}\)</span></td>
+<td>Never-arm deviation probabilities, denominator and numerator models</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(W_i^{a}(k)\)</span>, <span class="math inline">\(\widetilde W_i^{a}(k)\)</span></td>
+<td>Artificial-censoring weight, before and after truncation</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(b_i\)</span></td>
+<td>Person-level bootstrap weight (<span class="math inline">\(b_i = 1\)</span> for the point estimate)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="risks" class="level2" data-number="A.5">
+<h2 data-number="A.5" class="anchored" data-anchor-id="risks"><span class="header-section-number">A.5</span> Risks</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\Lambda_{ik}^{a}\)</span></td>
+<td>Total event rate, <span class="math inline">\(\hat\lambda_{Yik}^{a} + \hat\lambda_{Mik}^{a}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\sigma_{ik}^{a}\)</span></td>
+<td>Probability of remaining event-free through interval <span class="math inline">\(k\)</span>, given event-free at its start</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(p_{Yik}^{a}\)</span>, <span class="math inline">\(p_{Mik}^{a}\)</span></td>
+<td>Conditional probability of the outcome / death in interval <span class="math inline">\(k\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(S_i^{a}(k)\)</span></td>
+<td>Event-free survival through interval <span class="math inline">\(k\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(F_{Y,i}^{a}(k)\)</span>, <span class="math inline">\(F_{M,i}^{a}(k)\)</span></td>
+<td>Cumulative incidence of the outcome / death through interval <span class="math inline">\(k\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(F_{Y,i}^{a,\text{net}}(k)\)</span></td>
+<td>Net (death-censored) risk of the outcome</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\hat F_{Y}^{a}(k)\)</span></td>
+<td>Standardized cumulative incidence (average over the baseline cohort)</td>
+</tr>
+<tr class="even">
+<td>RD, RR</td>
+<td>Risk difference and risk ratio at the horizon, deadline vs never</td>
+</tr>
+</tbody>
+</table>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -838,7 +1127,7 @@ ul.task-list li input[type="checkbox"] {
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/a-notation.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/a-notation.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
 <p>Built with <a href="https://quarto.org/">Quarto</a>.</p>
 </div>

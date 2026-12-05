@@ -3,7 +3,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="quarto-1.11.9">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-<title>10&nbsp; Worked example: the full pipeline on simulated data – Trial by Emulation</title>
+<title>10&nbsp; The pipeline, step by step – Trial by Emulation</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -113,7 +113,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/09-sim-data.html">Worked example</a></li><li class="breadcrumb-item"><a href="../chapters/10-worked-example.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Worked example: the full pipeline on simulated data</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/09-sim-data.html">Worked example</a></li><li class="breadcrumb-item"><a href="../chapters/10-worked-example.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">The pipeline, step by step</span></a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -131,8 +131,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site"><div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="../">Trial by Emulation</a> 
-        <div class="sidebar-tools-main">
+        <div class="sidebar-tools-main tools-wide">
     <a href="https://github.com/BrownEpiHSR/tte-guide" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <a href="../Trial-by-Emulation.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
   <div class="quarto-reader-toggle-btn">
   <i class="bi"></i>
@@ -233,7 +234,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/10-worked-example.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Worked example: the full pipeline on simulated data</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">The pipeline, step by step</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -324,21 +325,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
 <li><a href="#purpose-and-scope" id="toc-purpose-and-scope" class="nav-link active" data-scroll-target="#purpose-and-scope"><span class="header-section-number">10.1</span> Purpose and scope</a></li>
   <li><a href="#setup-and-settings" id="toc-setup-and-settings" class="nav-link" data-scroll-target="#setup-and-settings"><span class="header-section-number">10.2</span> Setup and settings</a></li>
-  <li><a href="#the-data-generating-process-and-the-truth" id="toc-the-data-generating-process-and-the-truth" class="nav-link" data-scroll-target="#the-data-generating-process-and-the-truth"><span class="header-section-number">10.3</span> The data-generating process and the truth</a></li>
-  <li><a href="#clone" id="toc-clone" class="nav-link" data-scroll-target="#clone"><span class="header-section-number">10.4</span> Clone</a></li>
-  <li><a href="#panel-discrete-time-person-clone-interval-records" id="toc-panel-discrete-time-person-clone-interval-records" class="nav-link" data-scroll-target="#panel-discrete-time-person-clone-interval-records"><span class="header-section-number">10.5</span> Panel (discrete-time person-clone-interval records)</a></li>
-  <li><a href="#weights-and-effect-estimation-for-one-panel" id="toc-weights-and-effect-estimation-for-one-panel" class="nav-link" data-scroll-target="#weights-and-effect-estimation-for-one-panel"><span class="header-section-number">10.6</span> Weights and effect estimation for one panel</a></li>
-  <li><a href="#balance-diagnostics-do-the-weights-do-their-job" id="toc-balance-diagnostics-do-the-weights-do-their-job" class="nav-link" data-scroll-target="#balance-diagnostics-do-the-weights-do-their-job"><span class="header-section-number">10.7</span> Balance diagnostics (do the weights do their job?)</a></li>
-  <li><a href="#uncertainty-the-bayesian-bootstrap" id="toc-uncertainty-the-bayesian-bootstrap" class="nav-link" data-scroll-target="#uncertainty-the-bayesian-bootstrap"><span class="header-section-number">10.8</span> Uncertainty: the Bayesian bootstrap</a></li>
-  <li><a href="#contrasts" id="toc-contrasts" class="nav-link" data-scroll-target="#contrasts"><span class="header-section-number">10.9</span> Contrasts</a></li>
-  <li><a href="#does-the-pipeline-recover-the-truth" id="toc-does-the-pipeline-recover-the-truth" class="nav-link" data-scroll-target="#does-the-pipeline-recover-the-truth"><span class="header-section-number">10.10</span> Does the pipeline recover the truth?</a></li>
-  <li><a href="#other-functions-in-ccw_functions.r-not-exercised-here" id="toc-other-functions-in-ccw_functions.r-not-exercised-here" class="nav-link" data-scroll-target="#other-functions-in-ccw_functions.r-not-exercised-here"><span class="header-section-number">10.11</span> Other functions in <code>ccw_functions.R</code> (not exercised here)</a></li>
-  <li><a href="#session-information" id="toc-session-information" class="nav-link" data-scroll-target="#session-information"><span class="header-section-number">10.12</span> Session information</a></li>
+  <li><a href="#clone" id="toc-clone" class="nav-link" data-scroll-target="#clone"><span class="header-section-number">10.3</span> Clone</a></li>
+  <li><a href="#panel-discrete-time-person-clone-interval-records" id="toc-panel-discrete-time-person-clone-interval-records" class="nav-link" data-scroll-target="#panel-discrete-time-person-clone-interval-records"><span class="header-section-number">10.4</span> Panel (discrete-time person-clone-interval records)</a></li>
+  <li><a href="#weights-and-effect-estimation-for-one-panel" id="toc-weights-and-effect-estimation-for-one-panel" class="nav-link" data-scroll-target="#weights-and-effect-estimation-for-one-panel"><span class="header-section-number">10.5</span> Weights and effect estimation for one panel</a></li>
+  <li><a href="#uncertainty-the-bayesian-bootstrap" id="toc-uncertainty-the-bayesian-bootstrap" class="nav-link" data-scroll-target="#uncertainty-the-bayesian-bootstrap"><span class="header-section-number">10.6</span> Uncertainty: the Bayesian bootstrap</a></li>
+  <li><a href="#contrasts" id="toc-contrasts" class="nav-link" data-scroll-target="#contrasts"><span class="header-section-number">10.7</span> Contrasts</a></li>
+  <li><a href="#does-the-pipeline-recover-the-truth" id="toc-does-the-pipeline-recover-the-truth" class="nav-link" data-scroll-target="#does-the-pipeline-recover-the-truth"><span class="header-section-number">10.8</span> Does the pipeline recover the truth?</a></li>
   </ul><div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/10-worked-example.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/09-sim-data.html">Worked example</a></li><li class="breadcrumb-item"><a href="../chapters/10-worked-example.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Worked example: the full pipeline on simulated data</span></a></li></ol></nav><div class="quarto-title">
-<h1 class="title"><span id="sec-worked-example" class="quarto-section-identifier"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Worked example: the full pipeline on simulated data</span></span></h1>
+<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/09-sim-data.html">Worked example</a></li><li class="breadcrumb-item"><a href="../chapters/10-worked-example.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">The pipeline, step by step</span></a></li></ol></nav><div class="quarto-title">
+<h1 class="title"><span id="sec-pipeline" class="quarto-section-identifier"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">The pipeline, step by step</span></span></h1>
 </div>
 
 
@@ -352,16 +349,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   
 
 
-</header><div class="callout callout-style-simple callout-note">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p>This chapter is the complete walk-through in one place. It will be split across the Part III chapters (simulated data, pipeline, diagnostics, reporting) once a shared cached setup is in place, because each chapter of a Quarto book renders in a fresh R session.</p>
-</div>
-</div>
-</div>
+</header><p>This chapter runs the pipeline on the simulated data of <a href="09-sim-data.html" class="quarto-xref"><span>Chapter 9</span></a>. The diagnostics for this run are in <a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a> and the reported measures in <a href="12-reporting.html" class="quarto-xref"><span>Chapter 12</span></a>.</p>
 <section id="purpose-and-scope" class="level2" data-number="10.1"><h2 data-number="10.1" class="anchored" data-anchor-id="purpose-and-scope">
 <span class="header-section-number">10.1</span> Purpose and scope</h2>
 <p>This document runs an analysis pipeline on <strong>simulated</strong> data, where the true effect of two treatment strategies is known by construction. It shows, in order, what each function does and why, and ends by checking that the pipeline recovers the answer. No patient-level data are used or required.</p>
@@ -377,8 +365,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Requirements.</strong> R &gt;= 4.1 and the packages <code>data.table</code>, <code>dplyr</code>, <code>tibble</code>, <code>fastglm</code>, <code>splines</code> (base), <code>parallel</code> (base), <code>knitr</code>. All CRAN.</p>
 </section><section id="setup-and-settings" class="level2" data-number="10.2"><h2 data-number="10.2" class="anchored" data-anchor-id="setup-and-settings">
 <span class="header-section-number">10.2</span> Setup and settings</h2>
+<p>All settings are in <code>chapters/_example-settings.R</code>, which every chapter of the worked example sources. Results are cached in <code>_example_cache/</code> under a key computed from the settings and the code, so the bootstrap runs once.</p>
 <div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Path to the function library. Bootstrap workers re-source this file, so it must be an absolute path.</span></span>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Settings for the worked example (chapters 9-12). Every chapter of the example sources this file.</span></span>
+<span><span class="co"># Results are cached under _example_cache/&lt;key&gt;/, where the key is a hash of this file, _example-dgp.R,</span></span>
+<span><span class="co"># _example-build.R and R/ccw_functions.R: changing any of them starts a new cache, so stale results are never</span></span>
+<span><span class="co"># reused. Chapters are frozen (freeze: auto) and re-execute only when their own .qmd changes; after editing</span></span>
+<span><span class="co"># any of those four files, re-render chapters 9-12 explicitly (e.g. `quarto render chapters/09-sim-data.qmd`).</span></span>
+<span></span>
+<span><span class="co"># Path to the function library. Bootstrap workers re-source this file, so it must be an absolute path.</span></span>
 <span><span class="va">fun_file</span> <span class="op">=</span> <span class="fu">here</span><span class="fu">::</span><span class="fu"><a href="https://here.r-lib.org/reference/here.html">here</a></span><span class="op">(</span><span class="st">'R'</span>, <span class="st">'ccw_functions.R'</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># --- Simulation size -------------------------------------------------------------------------------------</span></span>
@@ -403,20 +398,31 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/source.html">source</a></span><span class="op">(</span><span class="va">fun_file</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">work_dir</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">'ccw_tutorial'</span><span class="op">)</span>   <span class="co"># change to keep panels / checkpoints between sessions</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/files2.html">dir.create</a></span><span class="op">(</span><span class="va">work_dir</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-<p>The strategy table is the single definition of what each strategy means. <code>final_window</code> is the width of the one wide interval that ends at the deadline; the 30-day intervals before it end at <code>grace - final_window</code>.</p>
-<div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">strategies</span> <span class="op">=</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html">tribble</a></span><span class="op">(</span></span>
+<span><span class="co"># --- Strategies and outcomes -------------------------------------------------------------------------------</span></span>
+<span><span class="va">strategies</span> <span class="op">=</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">strategy</span>,  <span class="op">~</span><span class="va">type</span>,      <span class="op">~</span><span class="va">grace</span>, <span class="op">~</span><span class="va">final_window</span>,</span>
 <span>  <span class="st">'never'</span>,    <span class="st">'never'</span>,    <span class="cn">NA</span>,     <span class="cn">NA</span>,</span>
 <span>  <span class="st">'deadline'</span>, <span class="st">'deadline'</span>, <span class="fl">360</span>,    <span class="fl">120</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">outcomes</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'t_outcome'</span>, <span class="st">'t_death'</span><span class="op">)</span>   <span class="co"># primary outcome and all-cause death (the death panel has one rate model)</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">strategies</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span></span>
+<span><span class="co"># --- Data-generating process (scenario parameters; described in the simulated-data chapter) ----------------</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/source.html">source</a></span><span class="op">(</span><span class="fu">here</span><span class="fu">::</span><span class="fu"><a href="https://here.r-lib.org/reference/here.html">here</a></span><span class="op">(</span><span class="st">'chapters'</span>, <span class="st">'_example-dgp.R'</span><span class="op">)</span><span class="op">)</span>   <span class="co"># defines base_par, scen and p = scen[[scenario]]</span></span>
+<span></span>
+<span><span class="co"># --- Seeds -------------------------------------------------------------------------------------------------</span></span>
+<span><span class="va">seed_truth</span> <span class="op">=</span> <span class="fl">11L</span>     <span class="co"># f_sim_truth()</span></span>
+<span><span class="va">seed_data</span>  <span class="op">=</span> <span class="fl">1000L</span>   <span class="co"># f_sim_gen()</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># --- Cache -------------------------------------------------------------------------------------------------</span></span>
+<span><span class="va">cache_key</span> <span class="op">=</span> <span class="fu">f_cache_key</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu">here</span><span class="fu">::</span><span class="fu"><a href="https://here.r-lib.org/reference/here.html">here</a></span><span class="op">(</span><span class="st">'chapters'</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'_example-settings.R'</span>, <span class="st">'_example-dgp.R'</span>, <span class="st">'_example-build.R'</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                          <span class="va">fun_file</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">cache_dir</span> <span class="op">=</span> <span class="fu">here</span><span class="fu">::</span><span class="fu"><a href="https://here.r-lib.org/reference/here.html">here</a></span><span class="op">(</span><span class="st">'_example_cache'</span>, <span class="va">cache_key</span><span class="op">)</span>   <span class="co"># data, truth, panels, fits, bootstrap checkpoints</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The strategy table is the single definition of what each strategy means. <code>final_window</code> is the width of the one wide interval that ends at the deadline; the 30-day intervals before it end at <code>grace - final_window</code>.</p>
+<div class="cell">
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">strategies</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details><div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <thead><tr class="header">
@@ -442,107 +448,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 </div>
 </div>
-</section><section id="the-data-generating-process-and-the-truth" class="level2" data-number="10.3"><h2 data-number="10.3" class="anchored" data-anchor-id="the-data-generating-process-and-the-truth">
-<span class="header-section-number">10.3</span> The data-generating process and the truth</h2>
-<p>The simulation mirrors the real problem. Treatment initiation, the outcome, and death all depend on a measured frailty-like covariate <code>L1</code> and on <code>age</code>; treatment initiation is a latent time observed only if the person is alive; death is a competing event; and treatment can change the outcome and death hazards after initiation (<code>psi_d</code>, <code>psi_m</code>, log hazard ratios).</p>
-<div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">base_par</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>a0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="fl">1.4e-3</span><span class="op">)</span>, aL <span class="op">=</span> <span class="op">-</span><span class="fl">0.4</span>, aA <span class="op">=</span> <span class="op">-</span><span class="fl">0.2</span>, aU <span class="op">=</span> <span class="fl">0</span>,      <span class="co"># treatment initiation rate</span></span>
-<span>                d0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="fl">1.7e-4</span><span class="op">)</span>, dL <span class="op">=</span>  <span class="fl">0.5</span>, dA <span class="op">=</span>  <span class="fl">0.6</span>, dU <span class="op">=</span> <span class="fl">0</span>,      <span class="co"># outcome hazard</span></span>
-<span>                m0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="fl">5.5e-4</span><span class="op">)</span>, mL <span class="op">=</span>  <span class="fl">0.6</span>, mA <span class="op">=</span>  <span class="fl">0.5</span>, mU <span class="op">=</span> <span class="fl">0</span>,      <span class="co"># death hazard</span></span>
-<span>                psi_d <span class="op">=</span> <span class="fl">0</span>, psi_m <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>                                <span class="co"># effect of treatment (log HR)</span></span>
-<span><span class="va">scen</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
-<span>  <span class="co"># S1: no effect, all confounding measured -&gt; estimated RD should be ~0 and match the truth</span></span>
-<span>  S1_null            <span class="op">=</span> <span class="va">base_par</span>,</span>
-<span>  <span class="co"># S2: HR 0.7 for the outcome after treatment initiation, all confounding measured -&gt; should recover the (negative) true RD</span></span>
-<span>  S2_protective      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/modifyList.html">modifyList</a></span><span class="op">(</span><span class="va">base_par</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>psi_d <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="co"># S3: no effect but an UNMEASURED confounder U -&gt; shows the direction and size of bias</span></span>
-<span>  S3_null_U_confound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/modifyList.html">modifyList</a></span><span class="op">(</span><span class="va">base_par</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>aU <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span>, dU <span class="op">=</span> <span class="fl">0.4</span>, mU <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">p</span> <span class="op">=</span> <span class="va">scen</span><span class="op">[[</span><span class="va">scenario</span><span class="op">]</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-<p><strong>Truth.</strong> <code>f_sim_truth()</code> simulates 400,000 people from the same population under each strategy by <em>intervening</em> on the treatment initiation time, <code>T_v</code>. For the deadline strategy the pipeline targets a version that is conventionally how many CCW designs are described, <code>deadline_end</code>: anyone not yet treated initiates <em>at</em> day 360 (T* = min[T_v, grace]).</p>
-<p>Two other versions are reported for comparison (<code>deadline_window</code>, <code>deadline_any</code>) because “initiate by day 360” does not specify <em>when</em> late initiators start treatment, and the estimand depends on that timing. Deadline window, refers to natural time if <code>T_v &lt;= grace - final_window</code>, else natural hazard truncated to the final window. Deadline any, <code>T_v</code> drawn from its natural distribution conditional on <code>T_v</code> &lt;= grace.</p>
-<div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">11</span><span class="op">)</span></span>
-<span><span class="va">tr</span> <span class="op">=</span> <span class="fu">f_sim_truth</span><span class="op">(</span><span class="va">p</span>, H <span class="op">=</span> <span class="va">i_study</span><span class="op">$</span><span class="va">horizon</span>, grace <span class="op">=</span> <span class="fl">360</span>, final_window <span class="op">=</span> <span class="fl">120</span><span class="op">)</span></span>
-<span><span class="va">tv</span> <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">s</span>, <span class="va">o</span><span class="op">)</span> <span class="va">tr</span><span class="op">$</span><span class="va">truth</span><span class="op">[</span><span class="va">tr</span><span class="op">$</span><span class="va">strategy</span> <span class="op">==</span> <span class="va">s</span> <span class="op">&amp;</span> <span class="va">tr</span><span class="op">$</span><span class="va">outcome</span> <span class="op">==</span> <span class="va">o</span><span class="op">]</span></span>
-<span><span class="va">truth_rd</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>end    <span class="op">=</span> <span class="fu">tv</span><span class="op">(</span><span class="st">'deadline_end'</span>, <span class="st">'outcome'</span><span class="op">)</span>    <span class="op">-</span> <span class="fu">tv</span><span class="op">(</span><span class="st">'never'</span>, <span class="st">'outcome'</span><span class="op">)</span>,</span>
-<span>             window <span class="op">=</span> <span class="fu">tv</span><span class="op">(</span><span class="st">'deadline_window'</span>, <span class="st">'outcome'</span><span class="op">)</span> <span class="op">-</span> <span class="fu">tv</span><span class="op">(</span><span class="st">'never'</span>, <span class="st">'outcome'</span><span class="op">)</span>,</span>
-<span>             any    <span class="op">=</span> <span class="fu">tv</span><span class="op">(</span><span class="st">'deadline_any'</span>, <span class="st">'outcome'</span><span class="op">)</span>    <span class="op">-</span> <span class="fu">tv</span><span class="op">(</span><span class="st">'never'</span>, <span class="st">'outcome'</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">tr</span>, digits <span class="op">=</span> <span class="fl">4</span>, caption <span class="op">=</span> <span class="st">'True day-1080 risks by strategy (outcome = outcome CIF; death = all-cause)'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output-display">
-<table class="caption-top table table-sm table-striped small">
-<caption>True day-1080 risks by strategy (outcome = outcome CIF; death = all-cause)</caption>
-<thead><tr class="header">
-<th style="text-align: left;">strategy</th>
-<th style="text-align: left;">outcome</th>
-<th style="text-align: right;">truth</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">never</td>
-<td style="text-align: left;">outcome</td>
-<td style="text-align: right;">0.1444</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">never</td>
-<td style="text-align: left;">death</td>
-<td style="text-align: right;">0.5390</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">deadline_end</td>
-<td style="text-align: left;">outcome</td>
-<td style="text-align: right;">0.1204</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">deadline_end</td>
-<td style="text-align: left;">death</td>
-<td style="text-align: right;">0.5390</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">deadline_window</td>
-<td style="text-align: left;">outcome</td>
-<td style="text-align: right;">0.1186</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">deadline_window</td>
-<td style="text-align: left;">death</td>
-<td style="text-align: right;">0.5390</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">deadline_any</td>
-<td style="text-align: left;">outcome</td>
-<td style="text-align: right;">0.1143</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">deadline_any</td>
-<td style="text-align: left;">death</td>
-<td style="text-align: right;">0.5390</td>
-</tr>
-</tbody>
-</table>
-</div>
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">truth_rd</span>, <span class="fl">4</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output cell-output-stdout">
-<pre><code>    end  window     any 
--0.0240 -0.0258 -0.0301 </code></pre>
-</div>
-</div>
-<p><strong>Observational data.</strong> <code>f_sim_gen()</code> returns one row per person in the schema the pipeline expects. Event times are in days from time zero; <code>Inf</code> means “did not happen” (NA is not allowed and stops <code>f_clone</code>). The outcome is observed only if it occurs before death, and treatment initiation only if the person is alive at the time.</p>
-<div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">1000</span><span class="op">)</span></span>
-<span><span class="va">d</span> <span class="op">=</span> <span class="fu">f_sim_gen</span><span class="op">(</span><span class="va">p</span>, <span class="va">N</span><span class="op">)</span></span>
-<span><span class="va">d</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span>n <span class="op">=</span> <span class="va">.N</span>, pct_treated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html">is.finite</a></span><span class="op">(</span><span class="va">t_trt</span><span class="op">)</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>      pct_outcome <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html">is.finite</a></span><span class="op">(</span><span class="va">t_outcome</span><span class="op">)</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>      pct_died <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">t_death</span> <span class="op">&lt;=</span> <span class="fl">1080</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output cell-output-stdout">
-<pre><code>       n pct_treated pct_outcome pct_died
-   &lt;int&gt;       &lt;num&gt;       &lt;num&gt;    &lt;num&gt;
-1: 20000        61.2        19.7     54.1</code></pre>
-</div>
-</div>
-</section><section id="clone" class="level2" data-number="10.4"><h2 data-number="10.4" class="anchored" data-anchor-id="clone">
-<span class="header-section-number">10.4</span> Clone</h2>
+</section><section id="clone" class="level2" data-number="10.3"><h2 data-number="10.3" class="anchored" data-anchor-id="clone">
+<span class="header-section-number">10.3</span> Clone</h2>
 <p><code>f_clone()</code> makes one row per person per strategy and defines follow-up time and the mutually exclusive end-of-follow-up flags <code>event</code>, <code>cens_death</code>, <code>cens_art</code>, <code>cens_end</code> (they sum to 1).</p>
 <ul>
 <li>
@@ -552,26 +459,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
 <p>Same-day ties are resolved <code>outcome &gt; death &gt; artificial censoring &gt; administrative end</code> (<code>tie_rule = 'event_first'</code>). The number of ties is stored in <code>attr(., 'tie_diag')</code> so the rule can be audited.</p>
 <div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">cl</span> <span class="op">=</span> <span class="fu">f_clone</span><span class="op">(</span><span class="va">d</span>, outcome <span class="op">=</span> <span class="st">'t_outcome'</span>, type <span class="op">=</span> <span class="st">'deadline'</span>, grace <span class="op">=</span> <span class="fl">360</span><span class="op">)</span></span>
-<span><span class="va">cl</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span>n_clones <span class="op">=</span> <span class="va">.N</span>, event <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">event</span><span class="op">)</span>, died <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">cens_death</span><span class="op">)</span>,</span>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">cl</span> <span class="op">=</span> <span class="fu">f_clone</span><span class="op">(</span><span class="va">d</span>, outcome <span class="op">=</span> <span class="st">'t_outcome'</span>, type <span class="op">=</span> <span class="st">'deadline'</span>, grace <span class="op">=</span> <span class="fl">360</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">cl</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span>n_clones <span class="op">=</span> <span class="va">.N</span>, event <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">event</span><span class="op">)</span>, died <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">cens_death</span><span class="op">)</span>,</span>
 <span>       censored_at_deadline <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">cens_art</span><span class="op">)</span>, admin_end <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">cens_end</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details><div class="cell-output cell-output-stdout">
 <pre><code>   n_clones event  died censored_at_deadline admin_end
       &lt;int&gt; &lt;int&gt; &lt;int&gt;                &lt;int&gt;     &lt;int&gt;
 1:    20000  1756  6423                 8713      3108</code></pre>
 </div>
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html">attr</a></span><span class="op">(</span><span class="va">cl</span>, <span class="st">'tie_diag'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output cell-output-stdout">
-<pre><code>   n_clones time0 tie_event_art tie_event_death tie_death_art tie_event_end
-      &lt;int&gt; &lt;int&gt;         &lt;int&gt;           &lt;int&gt;         &lt;int&gt;         &lt;int&gt;
-1:    20000     0             0               2             7             1</code></pre>
 </div>
-</div>
-</section><section id="panel-discrete-time-person-clone-interval-records" class="level2" data-number="10.5"><h2 data-number="10.5" class="anchored" data-anchor-id="panel-discrete-time-person-clone-interval-records">
-<span class="header-section-number">10.5</span> Panel (discrete-time person-clone-interval records)</h2>
+</section><section id="panel-discrete-time-person-clone-interval-records" class="level2" data-number="10.4"><h2 data-number="10.4" class="anchored" data-anchor-id="panel-discrete-time-person-clone-interval-records">
+<span class="header-section-number">10.4</span> Panel (discrete-time person-clone-interval records)</h2>
 <p><code>f_grid()</code> defines the intervals. For the deadline strategy: 30-day intervals up to <code>grace - final_window</code>, one wide interval ending at the deadline, then 30-day intervals to the horizon. The wide interval is the <strong>decision interval</strong>: it is the only place where the censoring model is fitted.</p>
 <div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="fu">f_grid</span><span class="op">(</span><span class="st">'deadline'</span>, grace <span class="op">=</span> <span class="fl">360</span>, final_window <span class="op">=</span> <span class="fl">120</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">8</span><span class="op">:</span><span class="fl">11</span><span class="op">)</span><span class="op">]</span>,</span>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="fu">f_grid</span><span class="op">(</span><span class="st">'deadline'</span>, grace <span class="op">=</span> <span class="fl">360</span>, final_window <span class="op">=</span> <span class="fl">120</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">8</span><span class="op">:</span><span class="fl">11</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>             caption <span class="op">=</span> <span class="st">'Selected rows of the deadline grid (row 1 is the (0,0) bookkeeping row)'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details><div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -623,77 +527,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p><code>f_panel()</code> expands each clone over the intervals it was at risk at the start of. Interval conventions: intervals are inclusive day ranges; exposure <code>ptime = min(end, time) - (start - 1)</code>. The (0,0) row exists only so baseline covariates can be tabulated; it never enters a model. <code>f_panel_checks()</code> stops if follow-up is lost or double-counted or if interval flags do not reconcile with the clone-level flags.</p>
 <div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pnl</span> <span class="op">=</span> <span class="fu">f_panel</span><span class="op">(</span><span class="va">cl</span>, <span class="fu">f_grid</span><span class="op">(</span><span class="st">'deadline'</span>, <span class="fl">360</span>, <span class="fl">120</span><span class="op">)</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'L1'</span>, <span class="st">'age'</span><span class="op">)</span><span class="op">)</span></span>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pnl</span> <span class="op">=</span> <span class="fu">f_panel</span><span class="op">(</span><span class="va">cl</span>, <span class="fu">f_grid</span><span class="op">(</span><span class="st">'deadline'</span>, <span class="fl">360</span>, <span class="fl">120</span><span class="op">)</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'L1'</span>, <span class="st">'age'</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">f_panel_checks</span><span class="op">(</span><span class="va">pnl</span>, <span class="va">cl</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output cell-output-stdout">
-<pre><code>   n_clones n_clones_time0 n_rows baseline_row_flags
-      &lt;int&gt;          &lt;int&gt;  &lt;int&gt;              &lt;int&gt;
-1:    20000              0 257373                  0</code></pre>
-</div>
+</details>
 </div>
 <p>Build and save the panels for every strategy x outcome used below. Each panel is one <code>.rds</code> file, which is what the estimator reads (so replicate workers never pass large objects around).</p>
 <div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">panel_dir</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">work_dir</span>, <span class="st">'panels'</span><span class="op">)</span></span>
-<span><span class="va">chk</span> <span class="op">=</span> <span class="fu">f_prepare_panels</span><span class="op">(</span><span class="va">d</span>, <span class="va">strategies</span>, <span class="va">outcomes</span>, <span class="va">panel_dir</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'L1'</span>, <span class="st">'age'</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">chk</span>, caption <span class="op">=</span> <span class="st">'Panel invariants (all must pass; `f_panel_checks` stops otherwise)'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output-display">
-<table class="caption-top table table-sm table-striped small">
-<caption>Panel invariants (all must pass; <code>f_panel_checks</code> stops otherwise)</caption>
-<colgroup>
-<col style="width: 13%">
-<col style="width: 14%">
-<col style="width: 13%">
-<col style="width: 21%">
-<col style="width: 10%">
-<col style="width: 27%">
-</colgroup>
-<thead><tr class="header">
-<th style="text-align: left;">strategy</th>
-<th style="text-align: left;">outcome</th>
-<th style="text-align: right;">n_clones</th>
-<th style="text-align: right;">n_clones_time0</th>
-<th style="text-align: right;">n_rows</th>
-<th style="text-align: right;">baseline_row_flags</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">never</td>
-<td style="text-align: left;">t_outcome</td>
-<td style="text-align: right;">20000</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">274726</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">never</td>
-<td style="text-align: left;">t_death</td>
-<td style="text-align: right;">20000</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">296505</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">deadline</td>
-<td style="text-align: left;">t_outcome</td>
-<td style="text-align: right;">20000</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">257373</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">deadline</td>
-<td style="text-align: left;">t_death</td>
-<td style="text-align: right;">20000</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">271791</td>
-<td style="text-align: right;">0</td>
-</tr>
-</tbody>
-</table>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">panel_dir</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">cache_dir</span>, <span class="st">'panels'</span><span class="op">)</span></span>
+<span><span class="va">chk</span> <span class="op">=</span> <span class="fu">f_cache</span><span class="op">(</span><span class="st">'panel_checks'</span>, <span class="fu">f_prepare_panels</span><span class="op">(</span><span class="va">d</span>, <span class="va">strategies</span>, <span class="va">outcomes</span>, <span class="va">panel_dir</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'L1'</span>, <span class="st">'age'</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
-</div>
-</section><section id="weights-and-effect-estimation-for-one-panel" class="level2" data-number="10.6"><h2 data-number="10.6" class="anchored" data-anchor-id="weights-and-effect-estimation-for-one-panel">
-<span class="header-section-number">10.6</span> Weights and effect estimation for one panel</h2>
+</section><section id="weights-and-effect-estimation-for-one-panel" class="level2" data-number="10.5"><h2 data-number="10.5" class="anchored" data-anchor-id="weights-and-effect-estimation-for-one-panel">
+<span class="header-section-number">10.5</span> Weights and effect estimation for one panel</h2>
 <p><code>f_estimate()</code> does, for a single strategy-outcome panel:</p>
 <ol type="1">
 <li>
@@ -713,248 +558,66 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ol>
 <p>Covariates for the censoring model (<code>ipw_vars</code>) and outcome model (<code>om_vars</code>) are separate arguments. Outcome-model covariates must be baseline-only, because standardization uses each person’s baseline value (<code>check = TRUE</code> enforces this).</p>
 <div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># note the authors favor a non-standard R package `fastglm` to speed computation</span></span>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># note the authors favor a non-standard R package `fastglm` to speed computation</span></span>
 <span><span class="co"># the f_estimate() can be easily modified to other models, or glm()</span></span>
 <span><span class="va">std_pop</span> <span class="op">=</span> <span class="va">d</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span><span class="va">id</span>, <span class="va">L1</span>, <span class="va">age</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">spec_dl</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>strategy <span class="op">=</span> <span class="st">'deadline'</span>, type <span class="op">=</span> <span class="st">'deadline'</span>, grace <span class="op">=</span> <span class="fl">360</span>, outcome <span class="op">=</span> <span class="st">'t_outcome'</span><span class="op">)</span></span>
-<span><span class="va">e</span> <span class="op">=</span> <span class="fu">f_estimate</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">panel_dir</span>, <span class="st">'panel_deadline_t_outcome.rds'</span><span class="op">)</span>, <span class="va">spec_dl</span>,</span>
-<span>               om_vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'L1'</span>, <span class="st">'age'</span><span class="op">)</span>, ipw_vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'L1'</span>, <span class="st">'age'</span><span class="op">)</span>, std_pop <span class="op">=</span> <span class="va">std_pop</span>,</span>
-<span>               ipcw <span class="op">=</span> <span class="cn">TRUE</span>, keep_weights <span class="op">=</span> <span class="cn">TRUE</span>, check <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">e</span><span class="op">$</span><span class="va">risk</span><span class="op">[</span><span class="va">t_int_end</span> <span class="op">==</span> <span class="fl">1080</span>, <span class="fu">.</span><span class="op">(</span><span class="va">risk_cif</span>, <span class="va">risk_net</span>, <span class="va">risk_death</span>, <span class="va">survival</span><span class="op">)</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="va">e</span> <span class="op">=</span> <span class="fu">f_cache</span><span class="op">(</span><span class="st">'fit_deadline_t_outcome'</span>,</span>
+<span>            <span class="fu">f_estimate</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">panel_dir</span>, <span class="st">'panel_deadline_t_outcome.rds'</span><span class="op">)</span>, <span class="va">spec_dl</span>,</span>
+<span>                       om_vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'L1'</span>, <span class="st">'age'</span><span class="op">)</span>, ipw_vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'L1'</span>, <span class="st">'age'</span><span class="op">)</span>, std_pop <span class="op">=</span> <span class="va">std_pop</span>,</span>
+<span>                       ipcw <span class="op">=</span> <span class="cn">TRUE</span>, keep_weights <span class="op">=</span> <span class="cn">TRUE</span>, check <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">e</span><span class="op">$</span><span class="va">risk</span><span class="op">[</span><span class="va">t_int_end</span> <span class="op">==</span> <span class="fl">1080</span>, <span class="fu">.</span><span class="op">(</span><span class="va">risk_cif</span>, <span class="va">risk_net</span>, <span class="va">risk_death</span>, <span class="va">survival</span><span class="op">)</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details><div class="cell-output cell-output-stdout">
 <pre><code>    risk_cif risk_net risk_death  survival
        &lt;num&gt;    &lt;num&gt;      &lt;num&gt;     &lt;num&gt;
 1: 0.1283046 0.196416  0.4775838 0.3941116</code></pre>
 </div>
 </div>
-<p>Always inspect the weights and the model flags before trusting a result: a skewed weight distribution, low effective sample size, a non-converged fit, or aliased terms are warnings.</p>
-<div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>all <span class="op">=</span> <span class="va">e</span><span class="op">$</span><span class="va">weights</span><span class="op">$</span><span class="va">all</span>, ipcw <span class="op">=</span> <span class="va">e</span><span class="op">$</span><span class="va">weights</span><span class="op">$</span><span class="va">ipcw</span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>             caption <span class="op">=</span> <span class="st">'Weight distribution (ess = effective sample size)'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output-display">
-<table class="caption-top table table-sm table-striped small">
-<caption>Weight distribution (ess = effective sample size)</caption>
-<colgroup>
-<col style="width: 9%">
-<col style="width: 7%">
-<col style="width: 7%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 9%">
-<col style="width: 5%">
-<col style="width: 7%">
-<col style="width: 9%">
-<col style="width: 11%">
-<col style="width: 15%">
-</colgroup>
-<thead><tr class="header">
-<th style="text-align: right;">n</th>
-<th style="text-align: right;">mean</th>
-<th style="text-align: right;">sd</th>
-<th style="text-align: right;">min</th>
-<th style="text-align: right;">p01</th>
-<th style="text-align: right;">p25</th>
-<th style="text-align: right;">median</th>
-<th style="text-align: right;">p75</th>
-<th style="text-align: right;">p99</th>
-<th style="text-align: right;">max</th>
-<th style="text-align: right;">ess</th>
-<th style="text-align: right;">n_nonfinite</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: right;">257373</td>
-<td style="text-align: right;">1.606</td>
-<td style="text-align: right;">1.876</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">9.411</td>
-<td style="text-align: right;">11.962</td>
-<td style="text-align: right;">108847.5</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">257373</td>
-<td style="text-align: right;">1.606</td>
-<td style="text-align: right;">1.876</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">9.411</td>
-<td style="text-align: right;">11.962</td>
-<td style="text-align: right;">108847.5</td>
-<td style="text-align: right;">0</td>
-</tr>
-</tbody>
-</table>
-</div>
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">e</span><span class="op">$</span><span class="va">flags</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output cell-output-stdout">
-<pre><code>   outcome_conv outcome_rank_ok death_conv death_rank_ok aliased
-         &lt;lgcl&gt;          &lt;lgcl&gt;     &lt;lgcl&gt;        &lt;lgcl&gt;  &lt;char&gt;
-1:         TRUE            TRUE       TRUE          TRUE        </code></pre>
-</div>
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">e</span><span class="op">$</span><span class="va">censoring</span><span class="op">$</span><span class="va">info</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output cell-output-stdout">
-<pre><code>$window_start
-[1] 241
-
-$deadline
-[1] 360
-
-$n_model
-[1] 10125
-
-$n_initiated
-[1] 1412
-
-$n_censored
-[1] 8713</code></pre>
-</div>
-</div>
-</section><section id="balance-diagnostics-do-the-weights-do-their-job" class="level2" data-number="10.7"><h2 data-number="10.7" class="anchored" data-anchor-id="balance-diagnostics-do-the-weights-do-their-job">
-<span class="header-section-number">10.7</span> Balance diagnostics (do the weights do their job?)</h2>
-<p>The target of the censoring weights is <em>not</em> the baseline cohort and <em>not</em> the other arm. For the deadline strategy at the decision point, the weighted window initiators should resemble <strong>all</strong> clones in the decision set (initiators plus clones censored at the deadline). Standardized mean differences (SMDs) here use the SD of the target (unweighted), so weighted and unweighted values are comparable; values &gt; 0.1 are conventionally flagged.</p>
-<div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pn</span>   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">panel_dir</span>, <span class="st">'panel_deadline_t_outcome.rds'</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="va">is_baseline</span> <span class="op">==</span> <span class="cn">FALSE</span><span class="op">]</span></span>
-<span><span class="va">keep</span> <span class="op">=</span> <span class="fu">f_decision_rows</span><span class="op">(</span><span class="va">pn</span>, g <span class="op">=</span> <span class="fl">360</span>, require_untreated <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">dec</span>  <span class="op">=</span> <span class="va">pn</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/logical.html">as.logical</a></span><span class="op">(</span><span class="va">keep</span><span class="op">)</span><span class="op">]</span>                                  <span class="co"># the decision set (censoring model risk set)</span></span>
-<span><span class="va">init</span> <span class="op">=</span> <span class="va">dec</span><span class="op">[</span><span class="va">t_trt</span> <span class="op">&lt;=</span> <span class="fl">360</span><span class="op">]</span>                               <span class="co"># window initiators</span></span>
-<span><span class="co"># the weight is applied from day g+1: take it from the first interval after the deadline</span></span>
-<span><span class="va">w361</span> <span class="op">=</span> <span class="va">e</span><span class="op">$</span><span class="va">weights</span><span class="op">$</span><span class="va">panel</span><span class="op">[</span><span class="va">t_int_srt</span> <span class="op">==</span> <span class="fl">361</span>, <span class="fu">.</span><span class="op">(</span><span class="va">id</span>, w <span class="op">=</span> <span class="va">w_start</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="va">init</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html">merge</a></span><span class="op">(</span><span class="va">init</span>, <span class="va">w361</span>, by <span class="op">=</span> <span class="st">'id'</span><span class="op">)</span>                  <span class="co"># initiators still at risk at day 361</span></span>
-<span><span class="va">bal</span>  <span class="op">=</span> <span class="fu">f_balance_target</span><span class="op">(</span>pseudo <span class="op">=</span> <span class="va">init</span>, w <span class="op">=</span> <span class="va">init</span><span class="op">$</span><span class="va">w</span>, target <span class="op">=</span> <span class="va">dec</span>, vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'L1'</span>, <span class="st">'age'</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">bal</span>, digits <span class="op">=</span> <span class="fl">3</span>, caption <span class="op">=</span> <span class="st">'Deadline arm: weighted initiators vs decision set'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output-display">
-<table class="caption-top table table-sm table-striped small">
-<caption>Deadline arm: weighted initiators vs decision set</caption>
-<thead><tr class="header">
-<th style="text-align: left;">var</th>
-<th style="text-align: right;">mean_target</th>
-<th style="text-align: right;">mean_pseudo_w</th>
-<th style="text-align: right;">mean_pseudo_unw</th>
-<th style="text-align: right;">smd_unw</th>
-<th style="text-align: right;">smd_w</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">L1</td>
-<td style="text-align: right;">0.376</td>
-<td style="text-align: right;">0.372</td>
-<td style="text-align: right;">0.290</td>
-<td style="text-align: right;">0.176</td>
-<td style="text-align: right;">0.007</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">age</td>
-<td style="text-align: right;">-0.110</td>
-<td style="text-align: right;">-0.118</td>
-<td style="text-align: right;">-0.247</td>
-<td style="text-align: right;">0.145</td>
-<td style="text-align: right;">0.008</td>
-</tr>
-</tbody>
-</table>
-</div>
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">f_balance_summary</span><span class="op">(</span><span class="va">bal</span>, <span class="st">'deadline, decision point'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output cell-output-stdout">
-<pre><code>                 comparison n_vars n_gt_thr_unw n_gt_thr_w max_smd_unw
-                     &lt;char&gt;  &lt;int&gt;        &lt;int&gt;      &lt;int&gt;       &lt;num&gt;
-1: deadline, decision point      2            2          0   0.1761935
-     max_smd_w
-         &lt;num&gt;
-1: 0.007843479</code></pre>
-</div>
-</div>
-<p>For the <code>never</code> arm the check is interval-wise: at each interval, weighted uncensored clones should resemble weighted clones at risk at the start of that interval (<code>f_balance_never()</code>; it needs the panel joined to <code>w_ipw</code>, <code>w_start</code>, and the same covariates, which <code>keep_weights = TRUE</code> provides).</p>
-<div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pf_nv</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">panel_dir</span>, <span class="st">'panel_never_t_outcome.rds'</span><span class="op">)</span></span>
-<span><span class="va">e_nv</span>  <span class="op">=</span> <span class="fu">f_estimate</span><span class="op">(</span><span class="va">pf_nv</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>strategy <span class="op">=</span> <span class="st">'never'</span>, type <span class="op">=</span> <span class="st">'never'</span>, grace <span class="op">=</span> <span class="cn">NA</span>, outcome <span class="op">=</span> <span class="st">'t_outcome'</span><span class="op">)</span>,</span>
-<span>                   om_vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'L1'</span>, <span class="st">'age'</span><span class="op">)</span>, ipw_vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'L1'</span>, <span class="st">'age'</span><span class="op">)</span>, std_pop <span class="op">=</span> <span class="va">std_pop</span>,</span>
-<span>                   ipcw <span class="op">=</span> <span class="cn">TRUE</span>, keep_weights <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">pn_nv</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">readRDS</a></span><span class="op">(</span><span class="va">pf_nv</span><span class="op">)</span><span class="op">[</span><span class="va">is_baseline</span> <span class="op">==</span> <span class="cn">FALSE</span><span class="op">]</span></span>
-<span><span class="va">pn_nv</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html">merge</a></span><span class="op">(</span><span class="va">pn_nv</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span><span class="va">id</span>, <span class="va">t_int_srt</span>, <span class="va">L1</span>, <span class="va">age</span><span class="op">)</span><span class="op">]</span>,</span>
-<span>              <span class="va">e_nv</span><span class="op">$</span><span class="va">weights</span><span class="op">$</span><span class="va">panel</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span><span class="va">id</span>, <span class="va">t_int_srt</span>, <span class="va">int_art</span>, <span class="va">w_ipw</span>, <span class="va">w_start</span><span class="op">)</span><span class="op">]</span>,</span>
-<span>              by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'id'</span>, <span class="st">'t_int_srt'</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="fu">f_balance_never</span><span class="op">(</span><span class="va">pn_nv</span>, vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'L1'</span>, <span class="st">'age'</span><span class="op">)</span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>             caption <span class="op">=</span> <span class="st">'Never arm: pooled and worst-interval weighted SMD'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output-display">
-<table class="caption-top table table-sm table-striped small">
-<caption>Never arm: pooled and worst-interval weighted SMD</caption>
-<thead><tr class="header">
-<th style="text-align: left;">var</th>
-<th style="text-align: right;">smd_unw</th>
-<th style="text-align: right;">smd_w</th>
-<th style="text-align: right;">max_interval_smd_w</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">L1</td>
-<td style="text-align: right;">0.006</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.005</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">age</td>
-<td style="text-align: right;">0.008</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0.016</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-</section><section id="uncertainty-the-bayesian-bootstrap" class="level2" data-number="10.8"><h2 data-number="10.8" class="anchored" data-anchor-id="uncertainty-the-bayesian-bootstrap">
-<span class="header-section-number">10.8</span> Uncertainty: the Bayesian bootstrap</h2>
+</section><section id="uncertainty-the-bayesian-bootstrap" class="level2" data-number="10.6"><h2 data-number="10.6" class="anchored" data-anchor-id="uncertainty-the-bayesian-bootstrap">
+<span class="header-section-number">10.6</span> Uncertainty: the Bayesian bootstrap</h2>
 <p><code>f_bb_tab()</code> draws person-level weights <code>w ~ Exp(1)</code> rescaled to sum to N, using <code>set.seed(seed + b)</code> for replicate <code>b</code>. The same weight applies to a person in every clone, strategy, outcome and run in that replicate, which preserves the dependence between a person’s clones and <strong>pairs</strong> the replicates across strategies. Weights are generated on the fly, so a replicate is reproducible regardless of which worker runs it. Every replicate re-estimates the censoring weights, the truncation cap, the outcome models and the standardized CIF, so uncertainty in the weights propagates into the intervals.</p>
 <p><code>f_run_all()</code> runs every configured run x strategy x outcome for one replicate; <code>f_run_rep()</code> wraps it with a checkpoint file per run x replicate, so interrupted jobs resume. <code>f_run_bootstrap()</code> runs replicates in parallel on a PSOCK cluster.</p>
 <div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">runs</span> <span class="op">=</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html">tibble</a></span><span class="op">(</span></span>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">runs</span> <span class="op">=</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html">tibble</a></span><span class="op">(</span></span>
 <span>  run_id <span class="op">=</span> <span class="st">'primary'</span>, strategies <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'never'</span>, <span class="st">'deadline'</span><span class="op">)</span><span class="op">)</span>, outcomes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span><span class="va">outcomes</span><span class="op">)</span>,</span>
 <span>  ipcw <span class="op">=</span> <span class="cn">TRUE</span>, lag_wt <span class="op">=</span> <span class="cn">FALSE</span>, trunc <span class="op">=</span> <span class="fl">0.999</span>, adj <span class="op">=</span> <span class="cn">TRUE</span>, n_boot <span class="op">=</span> <span class="va">B</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ctx</span> <span class="op">=</span> <span class="fu">f_make_ctx</span><span class="op">(</span>std_pop <span class="op">=</span> <span class="va">std_pop</span>, runs <span class="op">=</span> <span class="va">runs</span>, strategies <span class="op">=</span> <span class="va">strategies</span>, panel_dir <span class="op">=</span> <span class="va">panel_dir</span>,</span>
 <span>                 om_vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'L1'</span>, <span class="st">'age'</span><span class="op">)</span>, ipw_vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'L1'</span>, <span class="st">'age'</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># point estimate (b = NULL: all bootstrap weights = 1)</span></span>
-<span><span class="va">pe</span> <span class="op">=</span> <span class="fu">f_run_all</span><span class="op">(</span><span class="cn">NULL</span>, <span class="va">ctx</span>, keep_diag <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">$</span><span class="va">risk</span></span>
-<span><span class="va">pe</span><span class="op">[</span>, <span class="va">rep</span> <span class="op">:=</span> <span class="st">'pe'</span><span class="op">]</span></span>
+<span><span class="va">ckpt_dir</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">cache_dir</span>, <span class="st">'ckpt'</span><span class="op">)</span>   <span class="co"># one checkpoint file per run x replicate</span></span>
+<span><span class="va">est</span> <span class="op">=</span> <span class="fu">f_cache</span><span class="op">(</span><span class="st">'est'</span>, <span class="op">{</span></span>
+<span>  <span class="co"># point estimate (b = NULL: all bootstrap weights = 1)</span></span>
+<span>  <span class="va">pe</span> <span class="op">=</span> <span class="fu">f_run_all</span><span class="op">(</span><span class="cn">NULL</span>, <span class="va">ctx</span>, keep_diag <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">$</span><span class="va">risk</span></span>
+<span>  <span class="va">pe</span><span class="op">[</span>, <span class="va">rep</span> <span class="op">:=</span> <span class="st">'pe'</span><span class="op">]</span></span>
 <span></span>
-<span><span class="co"># replicates, checkpointed under work_dir/ckpt</span></span>
-<span><span class="va">ckpt_dir</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">work_dir</span>, <span class="st">'ckpt'</span><span class="op">)</span></span>
-<span><span class="va">t0</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.time.html">Sys.time</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu">f_run_bootstrap</span><span class="op">(</span><span class="va">ctx</span>, <span class="va">B</span>, <span class="va">ckpt_dir</span>, <span class="va">fun_file</span>, workers <span class="op">=</span> <span class="va">n_workers</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/message.html">message</a></span><span class="op">(</span><span class="st">'bootstrap: '</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/difftime.html">difftime</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Sys.time.html">Sys.time</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">t0</span>, units <span class="op">=</span> <span class="st">'mins'</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>, <span class="st">' min'</span><span class="op">)</span></span>
+<span>  <span class="co"># replicates, checkpointed under ckpt_dir</span></span>
+<span>  <span class="va">t0</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.time.html">Sys.time</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="fu">f_run_bootstrap</span><span class="op">(</span><span class="va">ctx</span>, <span class="va">B</span>, <span class="va">ckpt_dir</span>, <span class="va">fun_file</span>, workers <span class="op">=</span> <span class="va">n_workers</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/message.html">message</a></span><span class="op">(</span><span class="st">'bootstrap: '</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/difftime.html">difftime</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Sys.time.html">Sys.time</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">t0</span>, units <span class="op">=</span> <span class="st">'mins'</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>, <span class="st">' min'</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">est</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span><span class="va">pe</span><span class="op">[</span>, <span class="va">run_id</span> <span class="op">:=</span> <span class="st">'primary'</span><span class="op">]</span>, <span class="fu">f_read_ckpt</span><span class="op">(</span><span class="va">ckpt_dir</span>, <span class="st">'primary'</span><span class="op">)</span>, fill <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu">f_rep_counts</span><span class="op">(</span><span class="va">est</span><span class="op">)</span>   <span class="co"># every strategy x outcome should have B replicates</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output cell-output-stdout">
-<pre><code>    run_id strategy   outcome n_rep
-    &lt;char&gt;   &lt;char&gt;    &lt;char&gt; &lt;int&gt;
-1: primary    never t_outcome   100
-2: primary    never   t_death   100
-3: primary deadline t_outcome   100
-4: primary deadline   t_death   100</code></pre>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span><span class="va">pe</span><span class="op">[</span>, <span class="va">run_id</span> <span class="op">:=</span> <span class="st">'primary'</span><span class="op">]</span>, <span class="fu">f_read_ckpt</span><span class="op">(</span><span class="va">ckpt_dir</span>, <span class="st">'primary'</span><span class="op">)</span>, fill <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
-</div>
-<p>If <code>f_rep_counts()</code> shows fewer than <code>B</code> replicates for some cell, replicates failed (they are skipped and logged, not silently dropped); look at the log before summarizing.</p>
-</section><section id="contrasts" class="level2" data-number="10.9"><h2 data-number="10.9" class="anchored" data-anchor-id="contrasts">
-<span class="header-section-number">10.9</span> Contrasts</h2>
+</section><section id="contrasts" class="level2" data-number="10.7"><h2 data-number="10.7" class="anchored" data-anchor-id="contrasts">
+<span class="header-section-number">10.7</span> Contrasts</h2>
 <p><code>f_effect_draws()</code> forms RD, RR, and the relative risk reduction (RRR = 1 - RR) <strong>within</strong> each replicate (paired), and <code>f_effect_summary()</code> reports the point estimate with 2.5th/97.5th percentile limits across replicates. Number needed to treat (NNT) or harm (NNH) is reported only when the RD interval excludes 0. Note that the percentile interval with a small <code>B</code> is crude; use B &gt;= 1,000 for reporting.</p>
 <div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">contrasts</span> <span class="op">=</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html">tribble</a></span><span class="op">(</span></span>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">contrasts</span> <span class="op">=</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">contrast_id</span>, <span class="op">~</span><span class="va">ref_run</span>,   <span class="op">~</span><span class="va">ref_strategy</span>, <span class="op">~</span><span class="va">trt_run</span>,   <span class="op">~</span><span class="va">trt_strategy</span>,</span>
 <span>  <span class="st">'primary'</span>,    <span class="st">'primary'</span>,  <span class="st">'never'</span>,       <span class="st">'primary'</span>,  <span class="st">'deadline'</span><span class="op">)</span></span>
-<span><span class="va">draws</span> <span class="op">=</span> <span class="fu">f_effect_draws</span><span class="op">(</span><span class="va">est</span>, <span class="va">contrasts</span>, measures <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'risk_cif'</span>, <span class="st">'risk_net'</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">res</span>   <span class="op">=</span> <span class="fu">f_effect_summary</span><span class="op">(</span><span class="va">draws</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">res</span><span class="op">[</span><span class="va">outcome</span> <span class="op">==</span> <span class="st">'t_outcome'</span> <span class="op">&amp;</span> <span class="va">t_int_end</span> <span class="op">==</span> <span class="fl">1080</span> <span class="op">&amp;</span> <span class="va">measure</span> <span class="op">==</span> <span class="st">'cif'</span>,</span>
+<span><span class="va">res</span> <span class="op">=</span> <span class="fu">f_cache</span><span class="op">(</span><span class="st">'res'</span>, <span class="op">{</span></span>
+<span>  <span class="va">draws</span> <span class="op">=</span> <span class="fu">f_effect_draws</span><span class="op">(</span><span class="va">est</span>, <span class="va">contrasts</span>, measures <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'risk_cif'</span>, <span class="st">'risk_net'</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">f_effect_summary</span><span class="op">(</span><span class="va">draws</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">res</span><span class="op">[</span><span class="va">outcome</span> <span class="op">==</span> <span class="st">'t_outcome'</span> <span class="op">&amp;</span> <span class="va">t_int_end</span> <span class="op">==</span> <span class="fl">1080</span> <span class="op">&amp;</span> <span class="va">measure</span> <span class="op">==</span> <span class="st">'cif'</span>,</span>
 <span>    <span class="fu">.</span><span class="op">(</span>ref <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">ref</span>, <span class="fl">4</span><span class="op">)</span>, trt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">trt</span>, <span class="fl">4</span><span class="op">)</span>,</span>
 <span>      rd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">rd</span>, <span class="fl">4</span><span class="op">)</span>, rd_lo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">rd_lo</span>, <span class="fl">4</span><span class="op">)</span>, rd_hi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">rd_hi</span>, <span class="fl">4</span><span class="op">)</span>,</span>
 <span>      rr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">rr</span>, <span class="fl">3</span><span class="op">)</span>, rr_lo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">rr_lo</span>, <span class="fl">3</span><span class="op">)</span>, rr_hi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">rr_hi</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -964,11 +627,10 @@ $n_censored
 1: 0.1455 0.1283 -0.0172 -0.026 -0.0099 0.882 0.825 0.931</code></pre>
 </div>
 </div>
-<p><code>measure == 'cif'</code> is the competing-risk CIF (death is a competing event; the primary estimand). <code>measure == 'net'</code> is the risk if death were removed (a different, stronger estimand that is not identified without further assumptions; report as a sensitivity analysis only).</p>
-</section><section id="does-the-pipeline-recover-the-truth" class="level2" data-number="10.10"><h2 data-number="10.10" class="anchored" data-anchor-id="does-the-pipeline-recover-the-truth">
-<span class="header-section-number">10.10</span> Does the pipeline recover the truth?</h2>
+</section><section id="does-the-pipeline-recover-the-truth" class="level2" data-number="10.8"><h2 data-number="10.8" class="anchored" data-anchor-id="does-the-pipeline-recover-the-truth">
+<span class="header-section-number">10.8</span> Does the pipeline recover the truth?</h2>
 <div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">r1</span> <span class="op">=</span> <span class="va">res</span><span class="op">[</span><span class="va">outcome</span> <span class="op">==</span> <span class="st">'t_outcome'</span> <span class="op">&amp;</span> <span class="va">t_int_end</span> <span class="op">==</span> <span class="fl">1080</span> <span class="op">&amp;</span> <span class="va">measure</span> <span class="op">==</span> <span class="st">'cif'</span><span class="op">]</span></span>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">r1</span> <span class="op">=</span> <span class="va">res</span><span class="op">[</span><span class="va">outcome</span> <span class="op">==</span> <span class="st">'t_outcome'</span> <span class="op">&amp;</span> <span class="va">t_int_end</span> <span class="op">==</span> <span class="fl">1080</span> <span class="op">&amp;</span> <span class="va">measure</span> <span class="op">==</span> <span class="st">'cif'</span><span class="op">]</span></span>
 <span><span class="va">cmp</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
 <span>  scenario <span class="op">=</span> <span class="va">scenario</span>,</span>
 <span>  est_rd <span class="op">=</span> <span class="va">r1</span><span class="op">$</span><span class="va">rd</span>, ci_lo <span class="op">=</span> <span class="va">r1</span><span class="op">$</span><span class="va">rd_lo</span>, ci_hi <span class="op">=</span> <span class="va">r1</span><span class="op">$</span><span class="va">rd_hi</span>,</span>
@@ -1016,69 +678,8 @@ $n_censored
 <li>
 <code>truth_rd_window</code> and <code>truth_rd_any</code> differ from <code>truth_rd_end</code> because late initiators start treatment earlier under them. This gap is the sensitivity of the estimand to the unidentified timing of late initiation, not estimator bias.</li>
 <li>S3: with an unmeasured confounder the estimate is biased even though the code is correct. Compare with the all-cause death result (<code>outcome == 't_death'</code>) to see how much of a death “signal” reaches the outcome; this is the input to a quantitative bias analysis.</li>
-</ul></section><section id="other-functions-in-ccw_functions.r-not-exercised-here" class="level2" data-number="10.11"><h2 data-number="10.11" class="anchored" data-anchor-id="other-functions-in-ccw_functions.r-not-exercised-here">
-<span class="header-section-number">10.11</span> Other functions in <code>ccw_functions.R</code> (not exercised here)</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead><tr class="header">
-<th>Section</th>
-<th>Functions</th>
-<th>Use</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td>9</td>
-<td>
-<code>f_ec_fit</code>, <code>f_ec_apply</code>
-</td>
-<td>Empirical calibration against negative-control outcomes (Schuemie et al.&nbsp;2014 null model, written out so each step is auditable). Assumes the outcome’s systematic error is exchangeable with the negative controls’, which cannot be tested.</td>
-</tr></tbody>
-</table></section><section id="session-information" class="level2" data-number="10.12"><h2 data-number="10.12" class="anchored" data-anchor-id="session-information">
-<span class="header-section-number">10.12</span> Session information</h2>
-<div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output cell-output-stdout">
-<pre><code>R version 4.6.1 (2026-06-24 ucrt)
-Platform: aarch64-w64-mingw32
-Running under: Windows 11 (build 26300)
-
-Matrix products: default
-  LAPACK version 3.12.1
-
-locale:
-[1] LC_COLLATE=English_United States.utf8 
-[2] LC_CTYPE=English_United States.utf8   
-[3] LC_MONETARY=English_United States.utf8
-[4] LC_NUMERIC=C                          
-[5] LC_TIME=English_United States.utf8    
-
-time zone: America/New_York
-tzcode source: internal
-
-attached base packages:
-[1] stats     graphics  grDevices datasets  utils     methods   base     
-
-other attached packages:
-[1] dplyr_1.2.1         data.table_1.18.6.1
-
-loaded via a namespace (and not attached):
- [1] vctrs_0.7.3         cli_3.6.6           knitr_1.52         
- [4] rlang_1.3.0         xfun_0.63           renv_1.2.3         
- [7] generics_0.1.4      jsonlite_2.0.0      glue_1.8.1         
-[10] bigmemory_4.6.6     rprojroot_2.1.1     htmltools_0.5.9    
-[13] fastglm_0.1.4       rmarkdown_2.32      grid_4.6.1         
-[16] evaluate_1.0.5      tibble_3.3.1        fastmap_1.2.0      
-[19] yaml_2.3.12         lifecycle_1.0.5     bigmemory.sri_0.1.8
-[22] compiler_4.6.1      Rcpp_1.1.2          pkgconfig_2.0.3    
-[25] here_1.0.2          lattice_0.22-9      digest_0.6.39      
-[28] R6_2.6.1            tidyselect_1.2.1    parallel_4.6.1     
-[31] splines_4.6.1       pillar_1.11.1       magrittr_2.0.5     
-[34] Matrix_1.7-5        uuid_1.2-2          tools_4.6.1        </code></pre>
-</div>
-</div>
+</ul>
+<p>Before trusting these numbers, check the weights, models and replicates (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>).</p>
 
 
 </section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">

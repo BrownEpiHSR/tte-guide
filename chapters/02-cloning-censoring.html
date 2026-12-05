@@ -1,12 +1,8 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
-
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="generator" content="quarto-1.11.9">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-
-
 <title>2&nbsp; Strategies, cloning and artificial censoring – Trial by Emulation</title>
 <style>
 /* Default styles provided by pandoc.
@@ -26,8 +22,61 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
-
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../site_libs/quarto-nav/headroom.min.js"></script>
@@ -48,8 +97,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-19a935bc03e72c8f42764f9001ed8a5f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script id="quarto-search-options" type="application/json">{
+<link href="../site_libs/bootstrap/bootstrap-19a935bc03e72c8f42764f9001ed8a5f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
   "collapse-after": 3,
@@ -75,18 +123,37 @@ ul.task-list li input[type="checkbox"] {
     "search-submit-button-title": "Submit",
     "search-label": "Search"
   }
-}</script>
-
-
-<link rel="stylesheet" href="../styles.css">
+}</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="../styles.css">
 </head>
-
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top">
-  <nav class="quarto-secondary-nav" aria-label="Toolbar">
-    <div class="container-fluid d-flex">
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav" aria-label="Toolbar"><div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
@@ -97,20 +164,20 @@ ul.task-list li input[type="checkbox"] {
         <i class="bi bi-search"></i>
       </button>
     </div>
-  </nav>
-  <div id="quarto-announcement" data-announcement-id="162192ecc602b6a325f4b00827b92def" class="alert alert-primary hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
+  </nav><div id="quarto-announcement" data-announcement-id="162192ecc602b6a325f4b00827b92def" class="alert alert-primary hidden">
+<i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
 <p><strong>Work in progress.</strong> Chapters and code are being rebuilt; expect changes.</p>
-</div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
-</header>
-<!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+</div>
+<i class="bi bi-x-lg quarto-announcement-action"></i>
+</div>
+</header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
-    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site"><div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="../">Trial by Emulation</a> 
-        <div class="sidebar-tools-main">
+        <div class="sidebar-tools-main tools-wide">
     <a href="https://github.com/BrownEpiHSR/tte-guide" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <a href="../Trial-by-Emulation.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
   <div class="quarto-reader-toggle-btn">
   <i class="bi"></i>
@@ -126,7 +193,7 @@ ul.task-list li input[type="checkbox"] {
         </div>
     <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
-        <li class="sidebar-item">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../index.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Welcome</span></a>
@@ -137,8 +204,8 @@ ul.task-list li input[type="checkbox"] {
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-1-label">Concepts</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/01-why-ccw.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Target trials and why clone-censor-weight</span></span></a>
@@ -157,14 +224,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-2-label">Statistical background</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/04-panels.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Person-time panels and unequal intervals</span></span></a>
@@ -195,14 +262,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-3-label">Worked example</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/09-sim-data.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Simulated data with a known answer</span></span></a>
@@ -211,7 +278,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/10-worked-example.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Worked example: the full pipeline on simulated data</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">The pipeline, step by step</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -227,14 +294,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-4-label">Extensions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/13-computation.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Computation at scale</span></span></a>
@@ -259,7 +326,7 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/references.html" class="sidebar-item-text sidebar-link">
@@ -271,8 +338,8 @@ ul.task-list li input[type="checkbox"] {
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-5-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/a-notation.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
@@ -291,20 +358,28 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
     </ul>
-    </div>
-</nav>
-<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li><a href="#notation" id="toc-notation" class="nav-link active" data-scroll-target="#notation"><span class="header-section-number">2.1</span> Notation</a></li>
+  <li><a href="#the-strategy-table" id="toc-the-strategy-table" class="nav-link" data-scroll-target="#the-strategy-table"><span class="header-section-number">2.2</span> The strategy table</a></li>
+  <li><a href="#cloning" id="toc-cloning" class="nav-link" data-scroll-target="#cloning"><span class="header-section-number">2.3</span> Cloning</a></li>
+  <li><a href="#artificial-censoring-rules" id="toc-artificial-censoring-rules" class="nav-link" data-scroll-target="#artificial-censoring-rules"><span class="header-section-number">2.4</span> Artificial censoring rules</a></li>
+  <li><a href="#six-people-two-clones-each" id="toc-six-people-two-clones-each" class="nav-link" data-scroll-target="#six-people-two-clones-each"><span class="header-section-number">2.5</span> Six people, two clones each</a></li>
+  <li><a href="#why-artificial-censoring-needs-weights" id="toc-why-artificial-censoring-needs-weights" class="nav-link" data-scroll-target="#why-artificial-censoring-needs-weights"><span class="header-section-number">2.6</span> Why artificial censoring needs weights</a></li>
+  <li><a href="#same-day-ties" id="toc-same-day-ties" class="nav-link" data-scroll-target="#same-day-ties"><span class="header-section-number">2.7</span> Same-day ties</a></li>
+  <li><a href="#zero-follow-up-must-be-excluded-at-eligibility" id="toc-zero-follow-up-must-be-excluded-at-eligibility" class="nav-link" data-scroll-target="#zero-follow-up-must-be-excluded-at-eligibility"><span class="header-section-number">2.8</span> Zero follow-up must be excluded at eligibility</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">2.9</span> Summary</a></li>
+  </ul><div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/02-cloning-censoring.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1">
-
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-why-ccw.html">Concepts</a></li><li class="breadcrumb-item"><a href="../chapters/02-cloning-censoring.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Strategies, cloning and artificial censoring</span></a></li></ol></nav>
-<div class="quarto-title">
+<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/01-why-ccw.html">Concepts</a></li><li class="breadcrumb-item"><a href="../chapters/02-cloning-censoring.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Strategies, cloning and artificial censoring</span></a></li></ol></nav><div class="quarto-title">
 <h1 class="title"><span id="sec-cloning" class="quarto-section-identifier"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Strategies, cloning and artificial censoring</span></span></h1>
 </div>
 
@@ -319,33 +394,343 @@ ul.task-list li input[type="checkbox"] {
   
 
 
-</header>
-
-
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+</header><p><a href="01-why-ccw.html" class="quarto-xref"><span>Chapter 1</span></a> introduced cloning and artificial censoring informally. This chapter states the rules precisely, because every later step (panels, weights, the cumulative incidence) depends on them, and small differences in the rules change the estimand.</p>
+<section id="notation" class="level2" data-number="2.1"><h2 data-number="2.1" class="anchored" data-anchor-id="notation">
+<span class="header-section-number">2.1</span> Notation</h2>
+<p>Event times are measured in whole days from time zero, day 0. For person <span class="math inline">\(i\)</span>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th>Symbol</th>
+<th>Column</th>
+<th>Meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(t_i^{A}\)</span></td>
+<td><code>t_trt</code></td>
+<td>Day of treatment initiation; <span class="math inline">\(\infty\)</span> (<code>Inf</code>) if not observed to initiate</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(t_i^{Y}\)</span></td>
+<td><code>t_outcome</code></td>
+<td>Day of the outcome, if it occurred before death; otherwise <span class="math inline">\(\infty\)</span>
+</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(t_i^{M}\)</span></td>
+<td><code>t_death</code></td>
+<td>Day of death; otherwise <span class="math inline">\(\infty\)</span>
+</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(t_i^{E}\)</span></td>
+<td><code>t_end</code></td>
+<td>Last day of available data (administrative end)</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(H\)</span></td>
+<td><code>i_study$horizon</code></td>
+<td>Analysis horizon (day 1080 in the running example)</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(g\)</span></td>
+<td><code>grace</code></td>
+<td>Deadline of the deadline strategy (day 360)</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(a\)</span></td>
+<td><code>strategy</code></td>
+<td>Assigned strategy, <code>never</code> or <code>deadline</code>
+</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(X_i^{a}\)</span></td>
+<td><code>time</code></td>
+<td>Last day of follow-up of the clone of person <span class="math inline">\(i\)</span> in strategy <span class="math inline">\(a\)</span>
+</td>
+</tr>
+</tbody>
+</table>
+<p><code>Inf</code> means “did not happen”. A missing value (<code>NA</code>) is never a valid event time: it means the data are incomplete, and the code stops rather than guess.</p>
+</section><section id="the-strategy-table" class="level2" data-number="2.2"><h2 data-number="2.2" class="anchored" data-anchor-id="the-strategy-table">
+<span class="header-section-number">2.2</span> The strategy table</h2>
+<p>Each strategy is defined in one place, a table with one row per strategy. Every function that needs to know what a strategy means reads this table; nothing about a strategy is hard-coded elsewhere.</p>
+<div class="cell">
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">strategies</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html">tribble</a></span><span class="op">(</span></span>
+<span>  <span class="op">~</span><span class="va">strategy</span>  , <span class="op">~</span><span class="va">type</span>      , <span class="op">~</span><span class="va">grace</span> , <span class="op">~</span><span class="va">final_window</span> ,</span>
+<span>  <span class="st">'never'</span>    , <span class="st">'never'</span>    , <span class="cn">NA</span>     , <span class="cn">NA</span>            ,</span>
+<span>  <span class="st">'deadline'</span> , <span class="st">'deadline'</span> , <span class="fl">360</span>    , <span class="fl">120</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">strategies</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead><tr class="header">
+<th style="text-align: left;">strategy</th>
+<th style="text-align: left;">type</th>
+<th style="text-align: right;">grace</th>
+<th style="text-align: right;">final_window</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">never</td>
+<td style="text-align: left;">never</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">deadline</td>
+<td style="text-align: left;">deadline</td>
+<td style="text-align: right;">360</td>
+<td style="text-align: right;">120</td>
+</tr>
+</tbody>
+</table>
 </div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Draft
 </div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This chapter is a placeholder. Planned content:</p>
+<p><code>type</code> selects the censoring rule. <code>grace</code> is the deadline <span class="math inline">\(g\)</span>. <code>final_window</code> is used later to build the person-time panel (<a href="04-panels.html" class="quarto-xref"><span>Chapter 4</span></a>): it is the width of the last interval before the deadline, in which recent initiators are compared with people who reach the deadline untreated (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>). It does not change who is censored or when.</p>
+</section><section id="cloning" class="level2" data-number="2.3"><h2 data-number="2.3" class="anchored" data-anchor-id="cloning">
+<span class="header-section-number">2.3</span> Cloning</h2>
+<p>At time zero each eligible person is copied once per strategy. Each clone keeps the person’s identifier and baseline covariates and is assigned one strategy. Both arms therefore contain exactly the same people at time zero, with the same covariate distribution: the balance that randomization would give, obtained by construction.</p>
+<p>Clones of the same person are not independent. Before anyone deviates from a strategy, a person’s two clones share the same follow-up and the same events. This dependence is not a problem for point estimation, but it must be respected when estimating uncertainty (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>).</p>
+</section><section id="artificial-censoring-rules" class="level2" data-number="2.4"><h2 data-number="2.4" class="anchored" data-anchor-id="artificial-censoring-rules">
+<span class="header-section-number">2.4</span> Artificial censoring rules</h2>
+<p>A clone is followed until its observed history becomes incompatible with its strategy. The day this happens is the artificial censoring day, <span class="math inline">\(t_i^{C,a}\)</span>.</p>
 <ul>
-<li>The strategy table as the single definition of each strategy</li>
-<li>Cloning: one copy per strategy at time zero</li>
-<li>Artificial censoring rules for <code>never</code> and <code>deadline</code> strategies</li>
-<li>End-of-follow-up flags, same-day tie rules, and why zero follow-up must be excluded at eligibility</li>
+<li>
+<strong>never</strong>: the clone deviates when the person initiates, so <span class="math inline">\(t_i^{C,\text{never}} = t_i^{A}\)</span>.</li>
+<li>
+<strong>deadline</strong>: a person who initiates on or before day <span class="math inline">\(g\)</span> never deviates. A person who has not initiated by day <span class="math inline">\(g\)</span> deviates at <span class="math inline">\(g\)</span>, so <span class="math inline">\(t_i^{C,\text{deadline}} = g\)</span> if <span class="math inline">\(t_i^{A} &gt; g\)</span>, and <span class="math inline">\(\infty\)</span> otherwise.</li>
 </ul>
+<p>Follow-up of the clone ends at the first of the outcome, death, artificial censoring, the end of data, or the horizon:</p>
+<p><span class="math display">\[
+X_i^{a} = \min\{t_i^{Y},\ t_i^{M},\ t_i^{C,a},\ t_i^{E},\ H\}.
+\]</span></p>
+<p>Each clone ends in exactly one way, recorded in four mutually exclusive flags: <code>event</code> (the outcome), <code>cens_death</code> (death before the outcome, a competing event), <code>cens_art</code> (artificial censoring), and <code>cens_end</code> (end of data or the horizon). They sum to one for every clone, which the code checks.</p>
+<p>Two features of the deadline rule are worth stating explicitly.</p>
+<ol type="1">
+<li>
+<strong>Nobody in the deadline arm is censored before day <span class="math inline">\(g\)</span>.</strong> A person who has not yet initiated on day 200 is still consistent with “initiate by day 360”. Their follow-up, and any outcome or death before day <span class="math inline">\(g\)</span>, counts in the deadline arm, exactly as it counts in the never arm.</li>
+<li>
+<strong>The deadline arm censors at one moment.</strong> All artificial censoring happens on day <span class="math inline">\(g\)</span>, among people still untreated, alive and outcome-free. This single decision is what the deadline weights model (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>).</li>
+</ol></section><section id="six-people-two-clones-each" class="level2" data-number="2.5"><h2 data-number="2.5" class="anchored" data-anchor-id="six-people-two-clones-each">
+<span class="header-section-number">2.5</span> Six people, two clones each</h2>
+<p>The table below follows six hypothetical people through both strategies, using the library function <code>f_clone()</code>. They are chosen to cover every case.</p>
+<div class="cell">
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">toy</span> <span class="op">&lt;-</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html">data.table</a></span><span class="op">(</span></span>
+<span>  id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'A'</span>, <span class="st">'B'</span>, <span class="st">'C'</span>, <span class="st">'D'</span>, <span class="st">'E'</span>, <span class="st">'F'</span><span class="op">)</span>,</span>
+<span>  t_trt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">45</span>, <span class="fl">300</span>, <span class="cn">Inf</span>, <span class="cn">Inf</span>, <span class="fl">400</span>, <span class="cn">Inf</span><span class="op">)</span>,</span>
+<span>  t_outcome <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="cn">Inf</span>, <span class="fl">500</span>, <span class="fl">150</span>, <span class="cn">Inf</span>, <span class="cn">Inf</span>, <span class="cn">Inf</span><span class="op">)</span>,</span>
+<span>  t_death <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="cn">Inf</span>, <span class="cn">Inf</span>, <span class="cn">Inf</span>, <span class="fl">200</span>, <span class="fl">800</span>, <span class="cn">Inf</span><span class="op">)</span>,</span>
+<span>  t_end <span class="op">=</span> <span class="fl">1500</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">clones</span> <span class="op">&lt;-</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/rbindlist.html">rbindlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>  never <span class="op">=</span> <span class="fu">f_clone</span><span class="op">(</span><span class="va">toy</span>, outcome <span class="op">=</span> <span class="st">'t_outcome'</span>, type <span class="op">=</span> <span class="st">'never'</span><span class="op">)</span>,</span>
+<span>  deadline <span class="op">=</span> <span class="fu">f_clone</span><span class="op">(</span><span class="va">toy</span>, outcome <span class="op">=</span> <span class="st">'t_outcome'</span>, type <span class="op">=</span> <span class="st">'deadline'</span>, grace <span class="op">=</span> <span class="fl">360</span><span class="op">)</span></span>
+<span><span class="op">)</span>, idcol <span class="op">=</span> <span class="st">'strategy'</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">clones</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">strategy</span><span class="op">)</span>, <span class="fu">.</span><span class="op">(</span></span>
+<span>  <span class="va">id</span>, <span class="va">strategy</span>, <span class="va">t_trt</span>, <span class="va">time</span>, <span class="va">event</span>, <span class="va">cens_death</span>, <span class="va">cens_art</span>, <span class="va">cens_end</span></span>
+<span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead><tr class="header">
+<th style="text-align: left;">id</th>
+<th style="text-align: left;">strategy</th>
+<th style="text-align: right;">t_trt</th>
+<th style="text-align: right;">time</th>
+<th style="text-align: right;">event</th>
+<th style="text-align: right;">cens_death</th>
+<th style="text-align: right;">cens_art</th>
+<th style="text-align: right;">cens_end</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">deadline</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">1080</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">never</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">deadline</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">never</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">deadline</td>
+<td style="text-align: right;">Inf</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">never</td>
+<td style="text-align: right;">Inf</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D</td>
+<td style="text-align: left;">deadline</td>
+<td style="text-align: right;">Inf</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D</td>
+<td style="text-align: left;">never</td>
+<td style="text-align: right;">Inf</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">E</td>
+<td style="text-align: left;">deadline</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">360</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">E</td>
+<td style="text-align: left;">never</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">F</td>
+<td style="text-align: left;">deadline</td>
+<td style="text-align: right;">Inf</td>
+<td style="text-align: right;">360</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">F</td>
+<td style="text-align: left;">never</td>
+<td style="text-align: right;">Inf</td>
+<td style="text-align: right;">1080</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
+<ul>
+<li>
+<strong>A</strong> initiates on day 45. The never clone is censored on day 45. The deadline clone has followed its strategy and is followed to the horizon.</li>
+<li>
+<strong>B</strong> initiates on day 300 and has the outcome on day 500. The never clone is censored on day 300, before the outcome. The deadline clone counts the outcome.</li>
+<li>
+<strong>C</strong> never initiates and has the outcome on day 150. The outcome occurs while C is consistent with both strategies, so it counts in <strong>both</strong> arms.</li>
+<li>
+<strong>D</strong> never initiates and dies on day 200. The death counts in both arms, for the same reason.</li>
+<li>
+<strong>E</strong> initiates on day 400, after the deadline. The never clone is censored on day 400. The deadline clone is censored on day 360: by then E had failed to follow “initiate by day 360”.</li>
+<li>
+<strong>F</strong> never initiates. The never clone is followed to the horizon. The deadline clone is censored on day
+<ol start="360" type="1">
+<li></li>
+</ol>
+</li>
+</ul>
+<p>People C and D show why cloning avoids immortal time: events during the grace period are not assigned to whichever arm the person later turns out to follow; they count wherever the person was still consistent with the strategy.</p>
+</section><section id="why-artificial-censoring-needs-weights" class="level2" data-number="2.6"><h2 data-number="2.6" class="anchored" data-anchor-id="why-artificial-censoring-needs-weights">
+<span class="header-section-number">2.6</span> Why artificial censoring needs weights</h2>
+<p>Artificial censoring depends on treatment decisions, and treatment decisions depend on prognosis. In the never arm, the clones that remain at day 300 are people who had not initiated by then; if people at higher risk are less likely to initiate, the remaining never clones are increasingly high-risk. In the deadline arm, the people censored at day <span class="math inline">\(g\)</span> (those who did not initiate) can differ systematically from those who did. Ignoring this makes each arm’s risk an average over a selected population.</p>
+<p>Inverse-probability-of-censoring weights correct for this under two conditions, stated formally for grace-period regimes in the appendix of <span class="citation" data-cites="cain2010">Cain et al. (<a href="references.html#ref-cain2010" role="doc-biblioref">2010</a>)</span> and developed in <a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>:</p>
+<ul>
+<li>
+<strong>No unmeasured confounding of censoring:</strong> given the measured covariates used in the censoring model, whether a clone is artificially censored is independent of its future outcome.</li>
+<li>
+<strong>Positivity:</strong> at every covariate pattern there is a nonzero probability of remaining uncensored. For the deadline arm this means that, among people still untreated late in the grace period, some do and some do not initiate before the deadline.</li>
+</ul></section><section id="same-day-ties" class="level2" data-number="2.7"><h2 data-number="2.7" class="anchored" data-anchor-id="same-day-ties">
+<span class="header-section-number">2.7</span> Same-day ties</h2>
+<p>Event times are recorded in days, so two things can happen on the same day: a person can initiate and have the outcome, or die on the day of the deadline. Within a day the order is unknown, and a rule is needed. The default (<code>tie_rule = 'event_first'</code>) resolves ties as</p>
+<p><span class="math display">\[
+\text{outcome} \succ \text{death} \succ \text{artificial censoring} \succ \text{administrative end}.
+\]</span></p>
+<p>An outcome on the day of initiation therefore counts in the never arm, and a death on day <span class="math inline">\(g\)</span> counts in the deadline arm rather than being censored. The alternative (<code>'art_first'</code>) censors first. Neither rule is right in every application; what matters is that the rule is stated, applied identically in every arm and analysis, and audited. <code>f_clone()</code> stores the number of ties of each kind in <code>attr(., 'tie_diag')</code>, and <a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a> shows how to check them. If ties are frequent, the choice of rule can change the estimate, and both versions should be reported.</p>
+</section><section id="zero-follow-up-must-be-excluded-at-eligibility" class="level2" data-number="2.8"><h2 data-number="2.8" class="anchored" data-anchor-id="zero-follow-up-must-be-excluded-at-eligibility">
+<span class="header-section-number">2.8</span> Zero follow-up must be excluded at eligibility</h2>
+<p>A clone whose follow-up ends on day 0 contributes no person-time. This is not harmless. A person who initiates on day 0 would be censored at day 0 in the never arm, and so drop out of that arm only, while remaining in the deadline arm. The two arms would then no longer start with the same people, which is the point of cloning.</p>
+<p>The fix belongs in the eligibility criteria, not in the analysis: people who initiate, have the outcome, or die on or before the index date are not eligible, because the target trial would not have enrolled them. <code>f_clone()</code> stops with an error if any clone has zero follow-up, as a safety net (<code>i_study$allow_time0</code> overrides this but should not be needed).</p>
+</section><section id="summary" class="level2" data-number="2.9"><h2 data-number="2.9" class="anchored" data-anchor-id="summary">
+<span class="header-section-number">2.9</span> Summary</h2>
+<ul>
+<li>The strategy table is the single definition of each strategy.</li>
+<li>Cloning gives both arms the same people at time zero; clones of one person are dependent.</li>
+<li>Never clones are censored at initiation; deadline clones are censored only at day <span class="math inline">\(g\)</span>, if untreated.</li>
+<li>Events while a person is consistent with both strategies count in both arms.</li>
+<li>Artificial censoring is informative, so it needs weights, which need no unmeasured confounding of censoring and positivity.</li>
+<li>Tie rules and zero follow-up are design decisions, made explicitly and checked.</li>
+</ul>
 
 
-
-</main> <!-- /main -->
-<script id="quarto-html-after-body" type="application/javascript">
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-cain2010" class="csl-entry" role="listitem">
+Cain, Lauren E., James M. Robins, Emilie Lanoy, Roger Logan, Dominique Costagliola, and Miguel A. Hernán. 2010. <span>“When to start treatment? A systematic approach to the comparison of dynamic regimes using observational data.”</span> <em>The International Journal of Biostatistics</em> 6 (2): Article 18. <a href="https://doi.org/10.2202/1557-4679.1212">https://doi.org/10.2202/1557-4679.1212</a>.
+</div>
+</div>
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
     const anchorJS = new window.AnchorJS();
@@ -817,12 +1202,9 @@ ul.task-list li input[type="checkbox"] {
       }
     }
   });
-  </script>
-  <script type="application/javascript">
+  </script><script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
-  </script>
-<nav class="page-navigation" aria-label="Page">
-  <div class="nav-page nav-page-previous">
+  </script><nav class="page-navigation" aria-label="Page"><div class="nav-page nav-page-previous">
       <a href="../chapters/01-why-ccw.html" class="pagination-link" aria-label="Target trials and why clone-censor-weight">
         <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Target trials and why clone-censor-weight</span></span>
       </a>          
@@ -834,21 +1216,18 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </nav>
 </div> <!-- /content -->
-<footer class="footer">
-  <div class="nav-footer">
+<footer class="footer"><div class="nav-footer">
     <div class="nav-footer-left">
 <p>Trial by Emulation, by Kevin W. McConeghy. Text and figures <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; code <a href="https://github.com/BrownEpiHSR/tte-guide/blob/main/LICENSE">MIT</a>.</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/02-cloning-censoring.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/02-cloning-censoring.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
 <p>Built with <a href="https://quarto.org/">Quarto</a>.</p>
 </div>
   </div>
 </footer>
-
-
 
 
 </body></html>
