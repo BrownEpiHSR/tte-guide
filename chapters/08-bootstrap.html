@@ -26,7 +26,26 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
@@ -77,6 +96,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../styles.css">
 </head>
@@ -298,8 +346,20 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#why-model-based-standard-errors-fail" id="toc-why-model-based-standard-errors-fail" class="nav-link active" data-scroll-target="#why-model-based-standard-errors-fail"><span class="header-section-number">8.1</span> Why model-based standard errors fail</a></li>
+  <li><a href="#the-bayesian-bootstrap" id="toc-the-bayesian-bootstrap" class="nav-link" data-scroll-target="#the-bayesian-bootstrap"><span class="header-section-number">8.2</span> The Bayesian bootstrap</a></li>
+  <li><a href="#pairing-the-same-weight-everywhere" id="toc-pairing-the-same-weight-everywhere" class="nav-link" data-scroll-target="#pairing-the-same-weight-everywhere"><span class="header-section-number">8.3</span> Pairing: the same weight everywhere</a></li>
+  <li><a href="#what-is-re-estimated-in-each-replicate" id="toc-what-is-re-estimated-in-each-replicate" class="nav-link" data-scroll-target="#what-is-re-estimated-in-each-replicate"><span class="header-section-number">8.4</span> What is re-estimated in each replicate</a></li>
+  <li><a href="#intervals-and-number-of-replicates" id="toc-intervals-and-number-of-replicates" class="nav-link" data-scroll-target="#intervals-and-number-of-replicates"><span class="header-section-number">8.5</span> Intervals and number of replicates</a></li>
+  <li><a href="#what-the-bootstrap-does-not-cover" id="toc-what-the-bootstrap-does-not-cover" class="nav-link" data-scroll-target="#what-the-bootstrap-does-not-cover"><span class="header-section-number">8.6</span> What the bootstrap does not cover</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">8.7</span> Summary</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/08-bootstrap.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -323,27 +383,79 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Draft
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This chapter is a placeholder. Planned content:</p>
+<p>The point estimate of <a href="07-cif.html" class="quarto-xref"><span>Chapter 7</span></a> is the end of a long chain: cloning, censoring models, weights, a truncation cap, two rate models per arm, and standardization. Every link adds uncertainty, and the clones of one person are not independent. This chapter explains why the usual model-based standard errors do not apply, how the paired Bayesian bootstrap handles all of these at once, and what it does and does not cover.</p>
+<section id="why-model-based-standard-errors-fail" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="why-model-based-standard-errors-fail"><span class="header-section-number">8.1</span> Why model-based standard errors fail</h2>
+<p>Three features of the pipeline break the assumptions behind the standard errors that regression software reports.</p>
+<ol type="1">
+<li><strong>Clones are dependent.</strong> Each person contributes a clone to every strategy, and before anyone deviates the clones share the same follow-up and events. Treating the cloned dataset as independent observations overstates the information in it.</li>
+<li><strong>The weights are estimated.</strong> The censoring weights come from fitted models, and their truncation cap is a sample percentile. Treating them as known ignores that uncertainty.</li>
+<li><strong>The estimand is a nonlinear function of several models.</strong> The standardized risk combines two rate models through a nonlinear accumulation and an average over people; the contrast combines two such risks.</li>
+</ol>
+<p>A resampling method that repeats the <em>whole</em> chain, at the level of the person, addresses all three.</p>
+</section>
+<section id="the-bayesian-bootstrap" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="the-bayesian-bootstrap"><span class="header-section-number">8.2</span> The Bayesian bootstrap</h2>
+<p>In the ordinary (nonparametric) bootstrap, each replicate samples <span class="math inline">\(N\)</span> people with replacement, which is equivalent to giving each person an integer weight (0, 1, 2, …) that sums to <span class="math inline">\(N\)</span>. The Bayesian bootstrap replaces the integer weights with continuous ones <span class="citation" data-cites="rubin1981">(<a href="references.html#ref-rubin1981" role="doc-biblioref">Rubin 1981</a>)</span>. In replicate <span class="math inline">\(b\)</span>, draw independent exponential variables <span class="math inline">\(E_{i} \sim \text{Exp}(1)\)</span> for the <span class="math inline">\(N\)</span> eligible people and set</p>
+<p><span class="math display">\[
+b_i = N \frac{E_{i}}{\sum_{j=1}^{N} E_{j}},
+\]</span></p>
+<p>so the weights follow a Dirichlet distribution scaled to sum to <span class="math inline">\(N\)</span>. Under a noninformative prior on the distribution of the data, the distribution of an estimate across replicates approximates its posterior distribution; in large samples the Bayesian and nonparametric bootstraps behave alike.</p>
+<p>Continuous weights have a practical advantage here. In the nonparametric bootstrap about 37% of people get weight zero in each replicate. With rare events, or a decision set with few recent initiators, a replicate can then lack the people needed to fit a model, or a covariate level can disappear. With the Bayesian bootstrap every person keeps a positive weight in every replicate, so every model can be fitted on the same records.</p>
+</section>
+<section id="pairing-the-same-weight-everywhere" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="pairing-the-same-weight-everywhere"><span class="header-section-number">8.3</span> Pairing: the same weight everywhere</h2>
+<p>In a given replicate, person <span class="math inline">\(i\)</span> carries the <strong>same</strong> weight <span class="math inline">\(b_i\)</span> in every record, every clone, every strategy, every outcome analysis and every sensitivity run. Two consequences:</p>
 <ul>
-<li>Person-level Dirichlet weights shared across clones, strategies and outcomes</li>
-<li>What must be re-estimated inside each replicate (weights, truncation cap, models, standardization)</li>
-<li>Percentile intervals; how many replicates; reproducibility (<code>seed + b</code>)</li>
-<li>Comparison with the nonparametric bootstrap</li>
+<li>The dependence between a person’s clones is preserved, because the clones are reweighted together.</li>
+<li>The replicates are <strong>paired</strong> across strategies and analyses. A contrast is formed within each replicate from that replicate’s two risks, so its distribution reflects the correlation between the arms. The same pairing lets sensitivity analyses be compared with the primary analysis replicate by replicate.</li>
 </ul>
-</div>
-</div>
+<p><code>f_bb_tab()</code> generates the weights with <code>set.seed(seed + b)</code> for replicate <span class="math inline">\(b\)</span>, so replicate <span class="math inline">\(b\)</span> has the same weights whichever worker runs it and in whatever order (<a href="13-computation.html" class="quarto-xref"><span>Chapter 13</span></a>).</p>
+</section>
+<section id="what-is-re-estimated-in-each-replicate" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="what-is-re-estimated-in-each-replicate"><span class="header-section-number">8.4</span> What is re-estimated in each replicate</h2>
+<p>Everything that depends on the data, in order:</p>
+<ol type="1">
+<li>the deadline decision model and the never-arm censoring models, fitted with the bootstrap weights;</li>
+<li>the censoring weights and their truncation cap;</li>
+<li>both cause-specific rate models in each arm, with analysis weights <span class="math inline">\(b_i \widetilde W_i^{a}(k)\)</span>;</li>
+<li>the standardized risks, averaged over the cohort with weights <span class="math inline">\(b_i\)</span>;</li>
+<li>the contrasts.</li>
+</ol>
+<p>The cloning and the panels do not change: they are deterministic functions of the data and the strategy definitions, so they are built once and reused. Skipping any of steps 1 to 4 inside the replicates would treat an estimated quantity as known and make the intervals too narrow.</p>
+</section>
+<section id="intervals-and-number-of-replicates" class="level2" data-number="8.5">
+<h2 data-number="8.5" class="anchored" data-anchor-id="intervals-and-number-of-replicates"><span class="header-section-number">8.5</span> Intervals and number of replicates</h2>
+<p>The interval for a risk or a contrast is formed from the 2.5th and 97.5th percentiles of its distribution across replicates. Percentile endpoints are tail quantities and need many replicates to be stable: 2,000 is a reasonable number for a primary analysis and 500 for sensitivity analyses. The worked example uses 100 to keep the book quick to build, which is enough to show the mechanics but not for reporting.</p>
+<p>Each replicate repeats every model fit, so the bootstrap dominates computing time. Replicates are independent and run in parallel, with a checkpoint file per replicate so an interrupted run resumes where it stopped (<a href="13-computation.html" class="quarto-xref"><span>Chapter 13</span></a>).</p>
+</section>
+<section id="what-the-bootstrap-does-not-cover" class="level2" data-number="8.6">
+<h2 data-number="8.6" class="anchored" data-anchor-id="what-the-bootstrap-does-not-cover"><span class="header-section-number">8.6</span> What the bootstrap does not cover</h2>
+<p>The bootstrap reflects sampling variability given the analysis plan. It does not account for:</p>
+<ul>
+<li>choices made after looking at the data (knots, covariate sets, interval widths), unless those choices are repeated inside each replicate;</li>
+<li>unmeasured confounding or other systematic error, which bias analysis and negative controls address (<a href="15-bias-analysis.html" class="quarto-xref"><span>Chapter 15</span></a>, <a href="14-negative-controls.html" class="quarto-xref"><span>Chapter 14</span></a>);</li>
+<li>model misspecification, which shifts the whole distribution rather than widening it.</li>
+</ul>
+<p>Whether the intervals have their nominal 95% coverage in realistic settings is one of the questions of the simulation study planned for this book (<a href="09-sim-data.html" class="quarto-xref"><span>Chapter 9</span></a>). Until that study is complete, the intervals should be read as approximate.</p>
+</section>
+<section id="summary" class="level2" data-number="8.7">
+<h2 data-number="8.7" class="anchored" data-anchor-id="summary"><span class="header-section-number">8.7</span> Summary</h2>
+<ul>
+<li>Model-based standard errors ignore clone dependence, estimated weights and the nonlinear chain of models.</li>
+<li>The Bayesian bootstrap gives each person a Dirichlet weight; every person keeps a positive weight.</li>
+<li>The same weight is used for a person everywhere in a replicate, which preserves dependence and pairs the arms and analyses.</li>
+<li>Censoring models, weights, the truncation cap, rate models, standardization and contrasts are all re-estimated in each replicate; panels are not.</li>
+<li>Percentile intervals need many replicates; seeds of the form <code>seed + b</code> make replicates reproducible.</li>
+</ul>
 
 
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-rubin1981" class="csl-entry" role="listitem">
+Rubin, Donald B. 1981. <span>“The Bayesian Bootstrap.”</span> <em>The Annals of Statistics</em> 9 (1): 130–34. <a href="https://www.jstor.org/stable/2240875">https://www.jstor.org/stable/2240875</a>.
+</div>
+</div>
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -842,7 +954,7 @@ ul.task-list li input[type="checkbox"] {
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/08-bootstrap.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/08-bootstrap.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
 <p>Built with <a href="https://quarto.org/">Quarto</a>.</p>
 </div>

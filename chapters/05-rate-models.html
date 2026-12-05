@@ -26,7 +26,26 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
@@ -77,6 +96,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../styles.css">
 </head>
@@ -298,8 +346,21 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#two-causes-two-models-per-strategy" id="toc-two-causes-two-models-per-strategy" class="nav-link active" data-scroll-target="#two-causes-two-models-per-strategy"><span class="header-section-number">5.1</span> Two causes, two models, per strategy</a></li>
+  <li><a href="#the-model" id="toc-the-model" class="nav-link" data-scroll-target="#the-model"><span class="header-section-number">5.2</span> The model</a></li>
+  <li><a href="#why-poisson-regression-with-an-offset" id="toc-why-poisson-regression-with-an-offset" class="nav-link" data-scroll-target="#why-poisson-regression-with-an-offset"><span class="header-section-number">5.3</span> Why Poisson regression with an offset</a></li>
+  <li><a href="#relation-to-complementary-log-log-models" id="toc-relation-to-complementary-log-log-models" class="nav-link" data-scroll-target="#relation-to-complementary-log-log-models"><span class="header-section-number">5.4</span> Relation to complementary log-log models</a></li>
+  <li><a href="#weights-in-the-fit" id="toc-weights-in-the-fit" class="nav-link" data-scroll-target="#weights-in-the-fit"><span class="header-section-number">5.5</span> Weights in the fit</a></li>
+  <li><a href="#why-baseline-covariates-only" id="toc-why-baseline-covariates-only" class="nav-link" data-scroll-target="#why-baseline-covariates-only"><span class="header-section-number">5.6</span> Why baseline covariates only</a></li>
+  <li><a href="#what-the-specification-assumes" id="toc-what-the-specification-assumes" class="nav-link" data-scroll-target="#what-the-specification-assumes"><span class="header-section-number">5.7</span> What the specification assumes</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">5.8</span> Summary</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/05-rate-models.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -323,27 +384,87 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Draft
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This chapter is a placeholder. Planned content:</p>
+<p>With follow-up arranged as person-time records (<a href="04-panels.html" class="quarto-xref"><span>Chapter 4</span></a>), the next step is to model how fast events happen. This chapter describes the outcome models: what they model, why they are fitted as weighted Poisson regressions with an exposure offset, how that relates to the complementary log-log models often used for grouped survival data, and what their specification assumes.</p>
+<section id="two-causes-two-models-per-strategy" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="two-causes-two-models-per-strategy"><span class="header-section-number">5.1</span> Two causes, two models, per strategy</h2>
+<p>Death competes with the outcome (<a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>). Within each strategy we therefore fit two <strong>cause-specific rate models</strong> on the same person-time and with the same weights:</p>
 <ul>
-<li>Piecewise-exponential models as weighted Poisson regression with a log-exposure offset</li>
-<li>Why the offset matters with unequal intervals</li>
-<li>Relation to complementary log-log models for grouped survival data</li>
-<li>Outcome and death-before-outcome models; time splines; baseline-only covariates</li>
+<li>one for the outcome (<span class="math inline">\(c = Y\)</span>), and</li>
+<li>one for death before the outcome (<span class="math inline">\(c = M\)</span>).</li>
 </ul>
-</div>
-</div>
+<p>A clone that dies without the outcome contributes its exposure to both models, a death indicator of one and an outcome indicator of zero in its last record. No person-time after the outcome or after death enters either model. Coefficients are estimated separately for each strategy and cause; nothing is shared between the two arms.</p>
+<p>When the outcome of interest is all-cause death itself, there is no competing event, follow-up continues after the primary outcome, and a single death-rate model is fitted. That analysis answers a different question from “death before the outcome” and its risks are reported separately.</p>
+</section>
+<section id="the-model" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="the-model"><span class="header-section-number">5.2</span> The model</h2>
+<p>Let <span class="math inline">\(d_{cik}^{a}\)</span> be the indicator that the record of clone <span class="math inline">\(i\)</span> in strategy <span class="math inline">\(a\)</span> and interval <span class="math inline">\(k\)</span> ends with cause <span class="math inline">\(c\)</span>, and <span class="math inline">\(Z_i\)</span> the vector of baseline covariates in the outcome model. The rate of cause <span class="math inline">\(c\)</span> in interval <span class="math inline">\(k\)</span> is</p>
+<p><span class="math display">\[
+\log \lambda_{cik}^{a} = \alpha_c^{a} + f_c^{a}(m_k) + Z_i^{\mathsf{T}} \beta_c^{a},
+\]</span></p>
+<p>where <span class="math inline">\(f_c^{a}\)</span> is a natural cubic spline in the interval midpoint. In the running example the spline has interior knots at days 180, 360 and 720 and boundary knots at days 0 and 1080 (<code>i_spline</code>). The rate is treated as constant within each interval, with its time component evaluated at the midpoint.</p>
+</section>
+<section id="why-poisson-regression-with-an-offset" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="why-poisson-regression-with-an-offset"><span class="header-section-number">5.3</span> Why Poisson regression with an offset</h2>
+<p>We fit the binary end-of-record indicators with a weighted Poisson likelihood, log link, and offset <span class="math inline">\(\log e_{ik}^{a}\)</span>. The working mean of a record is <span class="math inline">\(\mu_{cik}^{a} = e_{ik}^{a}\,\lambda_{cik}^{a}\)</span>, and, apart from terms that do not involve the rate parameters, the record contributes</p>
+<p><span class="math display">\[
+\ell_{cik}^{a} = d_{cik}^{a} \log \lambda_{cik}^{a} - e_{ik}^{a}\, \lambda_{cik}^{a}
+\]</span></p>
+<p>to the log-likelihood. This is exactly the likelihood contribution of a piecewise-exponential survival model, in which the hazard is constant within intervals <span class="citation" data-cites="holford1980 laird1981">(<a href="references.html#ref-holford1980" role="doc-biblioref">Holford 1980</a>; <a href="references.html#ref-laird1981" role="doc-biblioref">Laird and Olivier 1981</a>)</span>. Using the Poisson form is a computational device: it does not assume that anyone can have the outcome more than once.</p>
+<p>The <strong>offset</strong> has a fixed coefficient of one. It separates two reasons a record might be expected to carry more events: longer observation and a higher rate. For the same rate and covariates, a record with 90 days of exposure carries three times the integrated hazard of a record with 30 days. Its event probability is not three times as large, because probability saturates; the integrated hazard is what scales with time. Without the offset, the unequal intervals of the deadline grid (<a href="04-panels.html" class="quarto-xref"><span>Chapter 4</span></a>) would be confounded with the rate itself.</p>
+</section>
+<section id="relation-to-complementary-log-log-models" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="relation-to-complementary-log-log-models"><span class="header-section-number">5.4</span> Relation to complementary log-log models</h2>
+<p>For a constant rate <span class="math inline">\(\lambda\)</span> over a prespecified interval of width <span class="math inline">\(w\)</span>, the probability of an event in the interval is <span class="math inline">\(p = 1 - \exp(-\lambda w)\)</span>, so</p>
+<p><span class="math display">\[
+\log\{-\log(1 - p)\} = \log \lambda + \log w.
+\]</span></p>
+<p>This identity is why the complementary log-log link is natural for grouped survival data <span class="citation" data-cites="prentice1978">(<a href="references.html#ref-prentice1978" role="doc-biblioref">Prentice and Gloeckler 1978</a>)</span>. It does not make a Bernoulli model for “event in this interval” identical to the likelihood above when exposure is cut short at the event or censoring day. Our records keep that event-truncated person-time, so the Poisson form with the observed-exposure offset is the one that matches the data. The censoring model for the never strategy (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>) uses the complementary log-log link with a log-exposure offset, which is close to, but not the same as, this rate model.</p>
+</section>
+<section id="weights-in-the-fit" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="weights-in-the-fit"><span class="header-section-number">5.5</span> Weights in the fit</h2>
+<p>Each record enters both models with the analysis weight <span class="math inline">\(b_i \widetilde{W}_i^{a}(k)\)</span>: the truncated artificial-censoring weight from <a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a> times the person-level bootstrap weight from <a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a> (equal to one for the point estimate). With weights the Poisson “likelihood” is a weighted estimating equation, and the standard errors the software reports are not valid. We never use them: uncertainty comes from the bootstrap, in which the weights and the models are re-estimated together.</p>
+<p>Models are fitted with <code>fastglm</code>, which is much faster than <code>glm()</code> on panels with millions of records (<a href="13-computation.html" class="quarto-xref"><span>Chapter 13</span></a>). Each fit records whether it converged, whether the design matrix had full rank, and which terms, if any, were aliased; <a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a> shows these flags.</p>
+</section>
+<section id="why-baseline-covariates-only" class="level2" data-number="5.6">
+<h2 data-number="5.6" class="anchored" data-anchor-id="why-baseline-covariates-only"><span class="header-section-number">5.6</span> Why baseline covariates only</h2>
+<p>The outcome models adjust for baseline covariates <span class="math inline">\(Z_i\)</span> only, measured at time zero. Two reasons:</p>
+<ol type="1">
+<li><strong>Standardization.</strong> Risks are predicted for every person in the baseline cohort and averaged (<a href="07-cif.html" class="quarto-xref"><span>Chapter 7</span></a>). That requires a model whose inputs are known for everyone at time zero.</li>
+<li><strong>Division of labour.</strong> Time-varying confounding of <em>censoring</em> (who initiates, and when) is handled by the censoring weights, which can use time-updated covariates. Adding post-baseline covariates to the outcome model would adjust away part of the effect of the strategy itself.</li>
+</ol>
+<p>The baseline covariates in the outcome model need not be the same as those in the censoring models, but in practice they usually overlap heavily.</p>
+</section>
+<section id="what-the-specification-assumes" class="level2" data-number="5.7">
+<h2 data-number="5.7" class="anchored" data-anchor-id="what-the-specification-assumes"><span class="header-section-number">5.7</span> What the specification assumes</h2>
+<p>The model above is deliberately simple: a smooth function of time, plus covariate effects that are the same at every time (proportional rates). Two cautions follow.</p>
+<ul>
+<li><strong>Covariate effects can change over follow-up.</strong> In the deadline arm, the grace period mixes treated and not-yet-treated person-time, and the treated fraction depends on the covariates that drive initiation. If treatment works, the covariates’ association with the outcome rate then differs between the grace period and the time after it, which a single coefficient cannot capture. In our simulations this mild misspecification biased the estimate when the censoring weights were omitted, and the bias disappeared with weights (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>). More flexible specifications, such as covariate-by-period terms, are an option; whether they should be recommended alongside the weights is still being evaluated.</li>
+<li><strong>The spline must be flexible enough</strong> for the baseline rate. Knots placed at the deadline and at clinically meaningful times are a reasonable default; the result should not hinge on them.</li>
+</ul>
+</section>
+<section id="summary" class="level2" data-number="5.8">
+<h2 data-number="5.8" class="anchored" data-anchor-id="summary"><span class="header-section-number">5.8</span> Summary</h2>
+<ul>
+<li>Within each strategy, separate cause-specific rate models are fitted for the outcome and for death before the outcome, on the same person-time and weights.</li>
+<li>Poisson regression with a log-exposure offset reproduces the piecewise-exponential likelihood and handles unequal intervals correctly.</li>
+<li>The complementary log-log link applies to grouped data with full-interval exposure; with event-truncated exposure the Poisson form is the right one.</li>
+<li>Model-based standard errors are not used; the bootstrap provides uncertainty.</li>
+<li>Outcome models use baseline covariates only; time-varying confounding of censoring belongs in the weights.</li>
+</ul>
 
 
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-holford1980" class="csl-entry" role="listitem">
+Holford, Theodore R. 1980. <span>“The Analysis of Rates and of Survivorship Using Log-Linear Models.”</span> <em>Biometrics</em> 36 (2): 299–305. <a href="https://doi.org/10.2307/2529982">https://doi.org/10.2307/2529982</a>.
+</div>
+<div id="ref-laird1981" class="csl-entry" role="listitem">
+Laird, Nan, and Donald Olivier. 1981. <span>“Covariance Analysis of Censored Survival Data Using Log-Linear Analysis Techniques.”</span> <em>Journal of the American Statistical Association</em> 76 (374): 231–40. <a href="https://doi.org/10.1080/01621459.1981.10477634">https://doi.org/10.1080/01621459.1981.10477634</a>.
+</div>
+<div id="ref-prentice1978" class="csl-entry" role="listitem">
+Prentice, R. L., and L. A. Gloeckler. 1978. <span>“Regression Analysis of Grouped Survival Data with Application to Breast Cancer Data.”</span> <em>Biometrics</em> 34 (1): 57–67. <a href="https://doi.org/10.2307/2529588">https://doi.org/10.2307/2529588</a>.
+</div>
+</div>
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -842,7 +963,7 @@ ul.task-list li input[type="checkbox"] {
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/05-rate-models.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/05-rate-models.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
 <p>Built with <a href="https://quarto.org/">Quarto</a>.</p>
 </div>

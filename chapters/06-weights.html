@@ -1,12 +1,8 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
-
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="generator" content="quarto-1.11.9">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-
-
 <title>6&nbsp; Artificial-censoring weights – Trial by Emulation</title>
 <style>
 /* Default styles provided by pandoc.
@@ -26,8 +22,26 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
-
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../site_libs/quarto-nav/headroom.min.js"></script>
@@ -48,8 +62,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-19a935bc03e72c8f42764f9001ed8a5f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script id="quarto-search-options" type="application/json">{
+<link href="../site_libs/bootstrap/bootstrap-19a935bc03e72c8f42764f9001ed8a5f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
   "collapse-after": 3,
@@ -75,18 +88,37 @@ ul.task-list li input[type="checkbox"] {
     "search-submit-button-title": "Submit",
     "search-label": "Search"
   }
-}</script>
-
-
-<link rel="stylesheet" href="../styles.css">
+}</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="../styles.css">
 </head>
-
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top">
-  <nav class="quarto-secondary-nav" aria-label="Toolbar">
-    <div class="container-fluid d-flex">
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav" aria-label="Toolbar"><div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
@@ -97,16 +129,15 @@ ul.task-list li input[type="checkbox"] {
         <i class="bi bi-search"></i>
       </button>
     </div>
-  </nav>
-  <div id="quarto-announcement" data-announcement-id="162192ecc602b6a325f4b00827b92def" class="alert alert-primary hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
+  </nav><div id="quarto-announcement" data-announcement-id="162192ecc602b6a325f4b00827b92def" class="alert alert-primary hidden">
+<i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
 <p><strong>Work in progress.</strong> Chapters and code are being rebuilt; expect changes.</p>
-</div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
-</header>
-<!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+</div>
+<i class="bi bi-x-lg quarto-announcement-action"></i>
+</div>
+</header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
-    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site"><div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="../">Trial by Emulation</a> 
         <div class="sidebar-tools-main tools-wide">
@@ -127,7 +158,7 @@ ul.task-list li input[type="checkbox"] {
         </div>
     <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
-        <li class="sidebar-item">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../index.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Welcome</span></a>
@@ -138,8 +169,8 @@ ul.task-list li input[type="checkbox"] {
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-1-label">Concepts</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/01-why-ccw.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Target trials and why clone-censor-weight</span></span></a>
@@ -158,14 +189,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-2-label">Statistical background</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/04-panels.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Person-time panels and unequal intervals</span></span></a>
@@ -196,14 +227,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-3-label">Worked example</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/09-sim-data.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Simulated data with a known answer</span></span></a>
@@ -228,14 +259,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-4-label">Extensions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/13-computation.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Computation at scale</span></span></a>
@@ -260,7 +291,7 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/references.html" class="sidebar-item-text sidebar-link">
@@ -272,8 +303,8 @@ ul.task-list li input[type="checkbox"] {
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-5-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/a-notation.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
@@ -292,20 +323,27 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
     </ul>
-    </div>
-</nav>
-<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li><a href="#the-idea-in-one-line" id="toc-the-idea-in-one-line" class="nav-link active" data-scroll-target="#the-idea-in-one-line"><span class="header-section-number">6.1</span> The idea in one line</a></li>
+  <li><a href="#the-deadline-strategy-one-decision" id="toc-the-deadline-strategy-one-decision" class="nav-link" data-scroll-target="#the-deadline-strategy-one-decision"><span class="header-section-number">6.2</span> The deadline strategy: one decision</a></li>
+  <li><a href="#the-never-strategy-censoring-over-time" id="toc-the-never-strategy-censoring-over-time" class="nav-link" data-scroll-target="#the-never-strategy-censoring-over-time"><span class="header-section-number">6.3</span> The never strategy: censoring over time</a></li>
+  <li><a href="#timing-through-interval-or-lagged" id="toc-timing-through-interval-or-lagged" class="nav-link" data-scroll-target="#timing-through-interval-or-lagged"><span class="header-section-number">6.4</span> Timing: through-interval or lagged</a></li>
+  <li><a href="#truncation" id="toc-truncation" class="nav-link" data-scroll-target="#truncation"><span class="header-section-number">6.5</span> Truncation</a></li>
+  <li><a href="#what-the-weights-assume" id="toc-what-the-weights-assume" class="nav-link" data-scroll-target="#what-the-weights-assume"><span class="header-section-number">6.6</span> What the weights assume</a></li>
+  <li><a href="#weights-help-even-when-confounding-is-baseline-only" id="toc-weights-help-even-when-confounding-is-baseline-only" class="nav-link" data-scroll-target="#weights-help-even-when-confounding-is-baseline-only"><span class="header-section-number">6.7</span> Weights help even when confounding is baseline only</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">6.8</span> Summary</a></li>
+  </ul><div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/06-weights.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1">
-
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/04-panels.html">Statistical background</a></li><li class="breadcrumb-item"><a href="../chapters/06-weights.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Artificial-censoring weights</span></a></li></ol></nav>
-<div class="quarto-title">
+<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/04-panels.html">Statistical background</a></li><li class="breadcrumb-item"><a href="../chapters/06-weights.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Artificial-censoring weights</span></a></li></ol></nav><div class="quarto-title">
 <h1 class="title"><span id="sec-weights" class="quarto-section-identifier"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Artificial-censoring weights</span></span></h1>
 </div>
 
@@ -320,33 +358,93 @@ ul.task-list li input[type="checkbox"] {
   
 
 
-</header>
-
-
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Draft
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This chapter is a placeholder. Planned content:</p>
+</header><p>Artificial censoring removes clones when their data stop matching their strategy (<a href="02-cloning-censoring.html" class="quarto-xref"><span>Chapter 2</span></a>). Who is censored depends on treatment decisions, and treatment decisions depend on prognosis, so the clones that remain are a selected group. Inverse-probability-of-censoring weights (IPCW) reweight them to stand in for the clones that were censored <span class="citation" data-cites="robins2000ipcw">(<a href="references.html#ref-robins2000ipcw" role="doc-biblioref">Robins and Finkelstein 2000</a>)</span>. This chapter derives the weights for the two strategies, which are built very differently, and then covers timing, truncation, and what the weights assume.</p>
+<section id="the-idea-in-one-line" class="level2" data-number="6.1"><h2 data-number="6.1" class="anchored" data-anchor-id="the-idea-in-one-line">
+<span class="header-section-number">6.1</span> The idea in one line</h2>
+<p>If a clone with history <span class="math inline">\(\bar L\)</span> had probability <span class="math inline">\(P(\text{uncensored through } k \mid \bar L)\)</span> of still being followed in interval <span class="math inline">\(k\)</span>, giving it weight <span class="math inline">\(1 / P(\text{uncensored through } k \mid \bar L)\)</span> makes it count for itself and for the similar clones that were censored. When censoring depends only on measured history, the weighted clones represent the full cloned cohort, as if nobody had been artificially censored.</p>
+</section><section id="the-deadline-strategy-one-decision" class="level2" data-number="6.2"><h2 data-number="6.2" class="anchored" data-anchor-id="the-deadline-strategy-one-decision">
+<span class="header-section-number">6.2</span> The deadline strategy: one decision</h2>
+<p>Artificial censoring in the deadline arm happens at a single moment: day <span class="math inline">\(g\)</span>, among clones still untreated, alive and outcome-free (<a href="02-cloning-censoring.html" class="quarto-xref"><span>Chapter 2</span></a>). The weight therefore comes from a single binary model, not from a model for censoring over time.</p>
+<p>Let <span class="math inline">\(s\)</span> be the first day of the final interval before the deadline (day 241 in the running example, <a href="04-panels.html" class="quarto-xref"><span>Chapter 4</span></a>). The <strong>decision set</strong> contains one record per person who</p>
 <ul>
-<li>Deadline strategies: one binary decision model at the deadline interval; unstabilized; applied from day g+1</li>
-<li>Never-treated strategy: pooled cloglog model with offset and time spline; stabilized</li>
-<li>Timing: through-interval vs lagged weights</li>
-<li>Truncation, re-estimated in every bootstrap replicate</li>
+<li>had not initiated before day <span class="math inline">\(s\)</span>: <span class="math inline">\(U_i(s - 1) = 1\)</span>, that is, <span class="math inline">\(t_i^{A} \ge s\)</span>; and</li>
+<li>was available for the deadline decision, <span class="math inline">\(R_i(g) = 1\)</span>: alive, free of the outcome, and still under observation at day <span class="math inline">\(g\)</span>, before the censoring decision is applied.</li>
 </ul>
+<p>Initiation on day <span class="math inline">\(s\)</span> counts as initiation within the final interval. People who initiated before day <span class="math inline">\(s\)</span> are not in the decision set; they have already followed the strategy. People who had the outcome, died, or reached the end of their data on or before day <span class="math inline">\(g\)</span> are excluded from this model fit only; their follow-up and events remain in the outcome analysis, and they are not counted as having avoided censoring. The restriction defines the risk set of the censoring model, not a landmark restriction of the cohort.</p>
+<p>Within the decision set, let <span class="math inline">\(C_i(g) = 1\)</span> if the person did not initiate by day <span class="math inline">\(g\)</span> (and is therefore censored), and let <span class="math inline">\(L_i(s - 1)\)</span> be the covariates available before the final interval: baseline covariates and any time-updated covariates or history summaries measured by day <span class="math inline">\(s - 1\)</span>. We fit</p>
+<p><span class="math display">\[
+q_i = P\{C_i(g) = 1 \mid U_i(s - 1) = 1,\ R_i(g) = 1,\ L_i(s - 1)\}, \qquad
+\log\{-\log(1 - q_i)\} = \gamma_0 + L_i(s - 1)^{\mathsf{T}} \gamma.
+\]</span></p>
+<p>The model has no time spline and no exposure offset: it describes one decision over an interval of common width, not a censoring rate that varies over time. Covariates must describe information available at the start of the final interval, not measurements made after a person initiated within it.</p>
+<p>The predicted probability of <em>not</em> being censored is <span class="math inline">\(1 - \hat q_i\)</span>. Before truncation, the weight on each outcome record is</p>
+<p><span class="math display">\[
+W_i^{a}(k) =
+\begin{cases}
+1 &amp; \text{if } u_k \le g \text{ or } t_i^{A} &lt; s,\\[2pt]
+\left(1 - \hat q_i\right)^{-1} &amp; \text{if } l_k &gt; g \text{ and } s \le t_i^{A} \le g.
+\end{cases}
+\]</span></p>
+<p>In words: every record up to and including the interval that ends at <span class="math inline">\(g\)</span> has weight one, and so does every record of a person who initiated before the final interval. Recent initiators, those who initiated during the final interval, carry weight <span class="math inline">\(1/(1 - \hat q_i)\)</span> from day <span class="math inline">\(g + 1\)</span> onward, and that weight stays fixed for the rest of their follow-up. People who did not initiate have no records after the deadline. In code the non-censoring probabilities are multiplied across intervals and the cumulative product is lagged by one interval before inversion (<code>f_ipcw_deadline()</code>), which produces exactly this pattern: the correction starts in the first interval after the deadline, not in the interval that ends at it.</p>
+<p><strong>Why not stabilize?</strong> Stabilized weights multiply by a marginal probability in the numerator to reduce variance. Here only recent initiators carry weights; earlier initiators keep weight one. Multiplying only the recent initiators by a marginal numerator would change the relative contribution of the two groups and so change what is estimated. The deadline weights are left unstabilized.</p>
+<p><strong>Why a wide final interval?</strong> As <a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a> explained, the deadline strategy asks for initiation at day <span class="math inline">\(g\)</span>, which almost nobody does exactly. The decision model uses everyone who initiated between days <span class="math inline">\(s\)</span> and <span class="math inline">\(g\)</span> as stand-ins. The wider the interval, the more stand-ins and the more stable the model, but the more the approximation leans on two things: that the covariates measured at day <span class="math inline">\(s - 1\)</span> capture how recent initiators differ from those who reach the deadline untreated, and that it does not matter much when within the interval treatment started. Sensitivity to the width should be reported <span class="citation" data-cites="websterclark2025">(<a href="references.html#ref-websterclark2025" role="doc-biblioref">Webster-Clark et al. 2025</a>)</span>.</p>
+</section><section id="the-never-strategy-censoring-over-time" class="level2" data-number="6.3"><h2 data-number="6.3" class="anchored" data-anchor-id="the-never-strategy-censoring-over-time">
+<span class="header-section-number">6.3</span> The never strategy: censoring over time</h2>
+<p>In the never arm a clone is censored whenever the person initiates, which can happen in any interval. The censoring model is therefore a model for the <strong>rate</strong> of initiation over time, fitted to all records of the never panel: a pooled binomial model with a complementary log-log link, a log-exposure offset, and a natural cubic spline in the interval midpoint, for the indicator that the record ends with artificial censoring (<code>int_art</code>).</p>
+<ul>
+<li>The <strong>denominator</strong> model includes the baseline and time-updated covariates <span class="math inline">\(L_i(k)\)</span> available at the start of each interval, giving the predicted deviation probability <span class="math inline">\(\hat q_{ik,\text{den}}^{a}\)</span>.</li>
+<li>The <strong>numerator</strong> model includes only the time spline and the offset, giving <span class="math inline">\(\hat q_{ik,\text{num}}^{a}\)</span>.</li>
+</ul>
+<p>The stabilized weight through interval <span class="math inline">\(k\)</span> is</p>
+<p><span class="math display">\[
+W_i^{a}(k) = \prod_{j=1}^{k} \frac{1 - \hat q_{ij,\text{num}}^{a}}{1 - \hat q_{ij,\text{den}}^{a}}.
+\]</span></p>
+<p>Here stabilization is appropriate: every clone in the never arm is exposed to the same censoring process, and the numerator only rescales.</p>
+</section><section id="timing-through-interval-or-lagged" class="level2" data-number="6.4"><h2 data-number="6.4" class="anchored" data-anchor-id="timing-through-interval-or-lagged">
+<span class="header-section-number">6.4</span> Timing: through-interval or lagged</h2>
+<p>The never-arm weight above includes the probability of not being censored <em>during</em> interval <span class="math inline">\(k\)</span>, and it is applied to that same interval’s outcome record. An alternative lags it by one interval, applying <span class="math inline">\(W_i^{a}(k - 1)\)</span> to the record for interval <span class="math inline">\(k\)</span>, so that each record is weighted by the probability of remaining uncensored to the <em>start</em> of the interval.</p>
+<p>Both are approximations to a continuous-time process observed in discrete intervals; they differ in how they treat censoring and outcomes that occur in the same interval. The library’s default (<code>lag_wt = FALSE</code>) is the through-interval weight; the lagged version is available as a sensitivity analysis. In our simulations the two estimates differed by at most 0.0001 on the risk-difference scale. With wider intervals, or a strong association between initiation and outcome risk within an interval, they can differ, and the result should be shown both ways.</p>
+<p>The deadline weights are always applied from the next interval, as described above.</p>
+</section><section id="truncation" class="level2" data-number="6.5"><h2 data-number="6.5" class="anchored" data-anchor-id="truncation">
+<span class="header-section-number">6.5</span> Truncation</h2>
+<p>Large weights make estimates unstable. In each strategy-outcome fit, weights are capped at the 99.9th percentile of their distribution across the retained person-interval records: <span class="math inline">\(\widetilde{W}_i^{a}(k) = \min\{W_i^{a}(k), c\}\)</span>, where <span class="math inline">\(c\)</span> is that percentile (<code>trunc = 0.999</code>). The cap is estimated from the data, so it is re-estimated in every bootstrap replicate along with the weights themselves (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>). Truncation trades a little bias for less variance; how much it changes the estimate is a diagnostic in its own right (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>).</p>
+<p>The <strong>analysis weight</strong> that enters both cause-specific rate models is <span class="math inline">\(b_i\, \widetilde{W}_i^{a}(k)\)</span>, the truncated censoring weight times the person-level bootstrap weight (<span class="math inline">\(b_i = 1\)</span> for the point estimate). Death is a competing event, not censoring for deviation, and is not weighted. Administrative end of follow-up is not weighted either: it is assumed to be unrelated to the outcome given the covariates in the model.</p>
+</section><section id="what-the-weights-assume" class="level2" data-number="6.6"><h2 data-number="6.6" class="anchored" data-anchor-id="what-the-weights-assume">
+<span class="header-section-number">6.6</span> What the weights assume</h2>
+<p>The weights remove selection due to artificial censoring under three conditions.</p>
+<ul>
+<li>
+<strong>No unmeasured confounding of censoring.</strong> Given <span class="math inline">\(L\)</span>, whether a clone is censored is independent of its future outcome. For the deadline arm this concerns <span class="math inline">\(L_i(s - 1)\)</span> and the decision to initiate in the final interval; for the never arm, <span class="math inline">\(L_i(k)\)</span> and initiation in each interval.</li>
+<li>
+<strong>Positivity.</strong> Every covariate pattern in the decision set has a nonzero probability of initiating before the deadline (deadline arm) and of not initiating in each interval (never arm). Near-violations show up as very large weights.</li>
+<li>
+<strong>Correct censoring models.</strong> The cloglog models must describe how censoring depends on <span class="math inline">\(L\)</span> well enough; balance diagnostics check this indirectly (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>).</li>
+</ul></section><section id="weights-help-even-when-confounding-is-baseline-only" class="level2" data-number="6.7"><h2 data-number="6.7" class="anchored" data-anchor-id="weights-help-even-when-confounding-is-baseline-only">
+<span class="header-section-number">6.7</span> Weights help even when confounding is baseline only</h2>
+<p>If all confounders are measured at baseline and included in the outcome model, are the censoring weights needed? In our simulations (<a href="09-sim-data.html" class="quarto-xref"><span>Chapter 9</span></a>), omitting them biased the deadline-arm estimate toward the null, by about 4 Monte Carlo standard errors, while the weighted estimate was unbiased. The likely reason is the mild misspecification described in <a href="05-rate-models.html" class="quarto-xref"><span>Chapter 5</span></a>: during the grace period the deadline arm mixes treated and untreated person-time in proportions that depend on the covariates, which a proportional-rates model cannot represent; weighting restores the covariate mix after the deadline, so the standardized risk depends less on the outcome model being exactly right. A related point, in a different setting, appears in the appendix of <span class="citation" data-cites="cain2010">Cain et al. (<a href="references.html#ref-cain2010" role="doc-biblioref">2010</a>)</span>, which shows that weighting can be needed for grace-period regimes even when treatment probabilities do not depend on covariates.</p>
+<p>The weights also cost precision: in the same simulations the empirical standard error was about 29% larger with them. At the sample size of the simulation the unweighted estimator had the smaller mean squared error; because bias does not shrink with sample size while variance does, the weighted estimator should have the smaller error in the large cohorts typical of claims data.</p>
+</section><section id="summary" class="level2" data-number="6.8"><h2 data-number="6.8" class="anchored" data-anchor-id="summary">
+<span class="header-section-number">6.8</span> Summary</h2>
+<ul>
+<li>Deadline arm: one binary cloglog model at the deadline, fitted to people untreated at the start of the final interval and available at the deadline; unstabilized weight <span class="math inline">\(1/(1 - \hat q_i)\)</span> for recent initiators, applied from day <span class="math inline">\(g + 1\)</span>.</li>
+<li>Never arm: pooled cloglog model for initiation with offset and time spline; stabilized cumulative weights; through-interval by default, lagged as a sensitivity analysis.</li>
+<li>Weights are truncated at the 99.9th percentile within each fit, and everything is re-estimated in every bootstrap replicate.</li>
+<li>The weights need no unmeasured confounding of censoring, positivity, and adequate censoring models.</li>
+</ul>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-cain2010" class="csl-entry" role="listitem">
+Cain, Lauren E., James M. Robins, Emilie Lanoy, Roger Logan, Dominique Costagliola, and Miguel A. Hernán. 2010. <span>“When to start treatment? A systematic approach to the comparison of dynamic regimes using observational data.”</span> <em>The International Journal of Biostatistics</em> 6 (2): Article 18. <a href="https://doi.org/10.2202/1557-4679.1212">https://doi.org/10.2202/1557-4679.1212</a>.
+</div>
+<div id="ref-robins2000ipcw" class="csl-entry" role="listitem">
+Robins, James M., and Dianne M. Finkelstein. 2000. <span>“Correcting for Noncompliance and Dependent Censoring in an <span>AIDS</span> Clinical Trial with Inverse Probability of Censoring Weighted (<span>IPCW</span>) Log-Rank Tests.”</span> <em>Biometrics</em> 56 (3): 779–88. <a href="https://doi.org/10.1111/j.0006-341x.2000.00779.x">https://doi.org/10.1111/j.0006-341x.2000.00779.x</a>.
+</div>
+<div id="ref-websterclark2025" class="csl-entry" role="listitem">
+Webster-Clark, Michael, Yi Li, Sophie Dell’Aniello, and Robert W. Platt. 2025. <span>“Demystifying Clone-Censor-Weighting to Study Treatment Initiation Windows: An Example Using Publicly Available Synthetic Medicare Claims Data.”</span> <em>Pharmacoepidemiology and Drug Safety</em> 34 (10): e70223. <a href="https://doi.org/10.1002/pds.70223">https://doi.org/10.1002/pds.70223</a>.
 </div>
 </div>
-
-
-
-</main> <!-- /main -->
-<script id="quarto-html-after-body" type="application/javascript">
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
     const anchorJS = new window.AnchorJS();
@@ -818,12 +916,9 @@ ul.task-list li input[type="checkbox"] {
       }
     }
   });
-  </script>
-  <script type="application/javascript">
+  </script><script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
-  </script>
-<nav class="page-navigation" aria-label="Page">
-  <div class="nav-page nav-page-previous">
+  </script><nav class="page-navigation" aria-label="Page"><div class="nav-page nav-page-previous">
       <a href="../chapters/05-rate-models.html" class="pagination-link" aria-label="Cause-specific rate models">
         <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Cause-specific rate models</span></span>
       </a>          
@@ -835,21 +930,18 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </nav>
 </div> <!-- /content -->
-<footer class="footer">
-  <div class="nav-footer">
+<footer class="footer"><div class="nav-footer">
     <div class="nav-footer-left">
 <p>Trial by Emulation, by Kevin W. McConeghy. Text and figures <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; code <a href="https://github.com/BrownEpiHSR/tte-guide/blob/main/LICENSE">MIT</a>.</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/06-weights.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/06-weights.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
 <p>Built with <a href="https://quarto.org/">Quarto</a>.</p>
 </div>
   </div>
 </footer>
-
-
 
 
 </body></html>

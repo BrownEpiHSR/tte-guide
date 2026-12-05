@@ -1,12 +1,8 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
-
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="generator" content="quarto-1.11.9">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-
-
 <title>4&nbsp; Person-time panels and unequal intervals – Trial by Emulation</title>
 <style>
 /* Default styles provided by pandoc.
@@ -26,8 +22,42 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
-
 
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../site_libs/quarto-nav/headroom.min.js"></script>
@@ -48,8 +78,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-19a935bc03e72c8f42764f9001ed8a5f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script id="quarto-search-options" type="application/json">{
+<link href="../site_libs/bootstrap/bootstrap-19a935bc03e72c8f42764f9001ed8a5f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
   "collapse-after": 3,
@@ -75,18 +104,37 @@ ul.task-list li input[type="checkbox"] {
     "search-submit-button-title": "Submit",
     "search-label": "Search"
   }
-}</script>
-
-
-<link rel="stylesheet" href="../styles.css">
+}</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="../styles.css">
 </head>
-
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top">
-  <nav class="quarto-secondary-nav" aria-label="Toolbar">
-    <div class="container-fluid d-flex">
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav" aria-label="Toolbar"><div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
@@ -97,16 +145,15 @@ ul.task-list li input[type="checkbox"] {
         <i class="bi bi-search"></i>
       </button>
     </div>
-  </nav>
-  <div id="quarto-announcement" data-announcement-id="162192ecc602b6a325f4b00827b92def" class="alert alert-primary hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
+  </nav><div id="quarto-announcement" data-announcement-id="162192ecc602b6a325f4b00827b92def" class="alert alert-primary hidden">
+<i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
 <p><strong>Work in progress.</strong> Chapters and code are being rebuilt; expect changes.</p>
-</div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
-</header>
-<!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+</div>
+<i class="bi bi-x-lg quarto-announcement-action"></i>
+</div>
+</header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
-    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site"><div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="../">Trial by Emulation</a> 
         <div class="sidebar-tools-main tools-wide">
@@ -127,7 +174,7 @@ ul.task-list li input[type="checkbox"] {
         </div>
     <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
-        <li class="sidebar-item">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../index.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Welcome</span></a>
@@ -138,8 +185,8 @@ ul.task-list li input[type="checkbox"] {
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-1-label">Concepts</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/01-why-ccw.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Target trials and why clone-censor-weight</span></span></a>
@@ -158,14 +205,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-2-label">Statistical background</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/04-panels.html" class="sidebar-item-text sidebar-link active">
  <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Person-time panels and unequal intervals</span></span></a>
@@ -196,14 +243,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-3-label">Worked example</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/09-sim-data.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Simulated data with a known answer</span></span></a>
@@ -228,14 +275,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-4-label">Extensions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/13-computation.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Computation at scale</span></span></a>
@@ -260,7 +307,7 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/references.html" class="sidebar-item-text sidebar-link">
@@ -272,8 +319,8 @@ ul.task-list li input[type="checkbox"] {
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-5-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/a-notation.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
@@ -292,20 +339,27 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
     </ul>
-    </div>
-</nav>
-<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li><a href="#intervals-as-inclusive-day-ranges" id="toc-intervals-as-inclusive-day-ranges" class="nav-link active" data-scroll-target="#intervals-as-inclusive-day-ranges"><span class="header-section-number">4.1</span> Intervals as inclusive day ranges</a></li>
+  <li><a href="#exposure-and-width-have-different-jobs" id="toc-exposure-and-width-have-different-jobs" class="nav-link" data-scroll-target="#exposure-and-width-have-different-jobs"><span class="header-section-number">4.2</span> Exposure and width have different jobs</a></li>
+  <li><a href="#the-baseline-bookkeeping-row" id="toc-the-baseline-bookkeeping-row" class="nav-link" data-scroll-target="#the-baseline-bookkeeping-row"><span class="header-section-number">4.3</span> The baseline bookkeeping row</a></li>
+  <li><a href="#equal-and-unequal-grids" id="toc-equal-and-unequal-grids" class="nav-link" data-scroll-target="#equal-and-unequal-grids"><span class="header-section-number">4.4</span> Equal and unequal grids</a></li>
+  <li><a href="#what-the-wide-interval-buys-and-what-it-costs" id="toc-what-the-wide-interval-buys-and-what-it-costs" class="nav-link" data-scroll-target="#what-the-wide-interval-buys-and-what-it-costs"><span class="header-section-number">4.5</span> What the wide interval buys, and what it costs</a></li>
+  <li><a href="#a-small-panel" id="toc-a-small-panel" class="nav-link" data-scroll-target="#a-small-panel"><span class="header-section-number">4.6</span> A small panel</a></li>
+  <li><a href="#panel-invariants" id="toc-panel-invariants" class="nav-link" data-scroll-target="#panel-invariants"><span class="header-section-number">4.7</span> Panel invariants</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">4.8</span> Summary</a></li>
+  </ul><div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/04-panels.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1">
-
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/04-panels.html">Statistical background</a></li><li class="breadcrumb-item"><a href="../chapters/04-panels.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Person-time panels and unequal intervals</span></a></li></ol></nav>
-<div class="quarto-title">
+<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/04-panels.html">Statistical background</a></li><li class="breadcrumb-item"><a href="../chapters/04-panels.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Person-time panels and unequal intervals</span></a></li></ol></nav><div class="quarto-title">
 <h1 class="title"><span id="sec-panels" class="quarto-section-identifier"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Person-time panels and unequal intervals</span></span></h1>
 </div>
 
@@ -320,32 +374,374 @@ ul.task-list li input[type="checkbox"] {
   
 
 
-</header>
-
-
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Draft
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This chapter is a placeholder. Planned content:</p>
+</header><p>After cloning (<a href="02-cloning-censoring.html" class="quarto-xref"><span>Chapter 2</span></a>), each clone is one row: a follow-up time <span class="math inline">\(X_i^{a}\)</span> and one of four ways it ended. The models in the following chapters need more structure than that. Censoring weights change over follow-up, outcome rates change with time since time zero, and time-updated covariates must be attached to the time at which they were measured. This chapter splits each clone’s follow-up into <strong>intervals</strong> and explains the bookkeeping that makes the later chapters work: what an interval is, how much person-time a clone contributes to it, and why the deadline strategy uses one wide interval.</p>
+<section id="intervals-as-inclusive-day-ranges" class="level2" data-number="4.1"><h2 data-number="4.1" class="anchored" data-anchor-id="intervals-as-inclusive-day-ranges">
+<span class="header-section-number">4.1</span> Intervals as inclusive day ranges</h2>
+<p>Follow-up is divided into intervals <span class="math inline">\(k = 1, 2, \ldots\)</span>. Interval <span class="math inline">\(k\)</span> covers the whole days <span class="math inline">\(l_k\)</span> through <span class="math inline">\(u_k\)</span>, inclusive: the first interval of the running example covers days 1 to 30, the second days 31 to 60, and so on. (The strategy index is suppressed on interval boundaries for readability; intervals can differ between strategies, as described below.) Three quantities describe an interval and a clone’s place in it:</p>
+<p><span class="math display">\[
+w_k = u_k - l_k + 1, \qquad
+e_{ik}^{a} = \min\left(u_k,\ X_i^{a}\right) - \left(l_k - 1\right), \qquad
+m_k = \frac{l_k + u_k}{2}.
+\]</span></p>
 <ul>
-<li>Discrete intervals as inclusive day ranges; observed exposure <code>ptime</code>; midpoints</li>
-<li>The wide decision interval ending at the deadline: what it buys and what it assumes</li>
-<li>Bookkeeping baseline rows; panel invariants (<code>f_panel_checks</code>)</li>
+<li>The <strong>full width</strong> <span class="math inline">\(w_k\)</span> is the number of days the interval covers.</li>
+<li>The <strong>observed exposure</strong> <span class="math inline">\(e_{ik}^{a}\)</span> is the number of days the clone actually contributed before its follow-up ended. A clone followed through day 90 contributes 30 days to the interval 61 to 90; a clone whose follow-up ends on day 75 contributes 15 days; one whose follow-up ends on day 61 contributes 1 day. The same arithmetic applies whether follow-up ended with an event or with censoring.</li>
+<li>The <strong>midpoint</strong> <span class="math inline">\(m_k\)</span> locates the interval on the follow-up clock.</li>
 </ul>
+<p>A clone has a record for every interval it entered, that is, every interval with <span class="math inline">\(l_k \le X_i^{a}\)</span>. The record for the interval in which follow-up ended carries the end-of-follow-up flag (<code>int_event</code>, <code>int_death</code>, <code>int_art</code>, or <code>int_end</code>); all earlier records carry zeros. Exposure is counted in days because event dates are recorded in days. It is a statement about day-level follow-up, not a claim to know when within a day an event happened.</p>
+<p>In code these are the columns <code>t_int_srt</code> (<span class="math inline">\(l_k\)</span>), <code>t_int_end</code> (<span class="math inline">\(u_k\)</span>), <code>ptime</code> (<span class="math inline">\(e_{ik}^{a}\)</span>), and <code>t_mid</code> (<span class="math inline">\(m_k\)</span>), built by <code>f_grid()</code> and <code>f_panel()</code>.</p>
+</section><section id="exposure-and-width-have-different-jobs" class="level2" data-number="4.2"><h2 data-number="4.2" class="anchored" data-anchor-id="exposure-and-width-have-different-jobs">
+<span class="header-section-number">4.2</span> Exposure and width have different jobs</h2>
+<p>The two quantities are easy to confuse, and they enter the analysis at different stages.</p>
+<ul>
+<li>
+<strong>Model fitting uses observed exposure</strong> <span class="math inline">\(e_{ik}^{a}\)</span>: the time actually at risk before an event or censoring. It enters the rate models as an offset (<a href="05-rate-models.html" class="quarto-xref"><span>Chapter 5</span></a>).</li>
+<li>
+<strong>Prediction uses full width</strong> <span class="math inline">\(w_k\)</span>: to accumulate risk (<a href="07-cif.html" class="quarto-xref"><span>Chapter 7</span></a>) we ask for the probability of an event during the entire interval, given that a person is event-free at its start. This does not assume that everyone survives the interval; survival and event probabilities are calculated together.</li>
+</ul>
+<p>Likewise the midpoint and the exposure are different things. The midpoint tells the time model <em>where</em> on the clock an interval sits; the exposure tells the likelihood <em>how long</em> a clone was at risk in it. A risk accumulated over the whole of interval <span class="math inline">\(k\)</span> is a risk through its end, <span class="math inline">\(u_k\)</span>, not through its midpoint.</p>
+</section><section id="the-baseline-bookkeeping-row" class="level2" data-number="4.3"><h2 data-number="4.3" class="anchored" data-anchor-id="the-baseline-bookkeeping-row">
+<span class="header-section-number">4.3</span> The baseline bookkeeping row</h2>
+<p>Each clone also carries a record labelled <span class="math inline">\((0, 0)\)</span>, with <code>is_baseline = TRUE</code>. It holds no person-time and no events. It exists only so that tables of baseline characteristics can read day-0 covariates from the same panel. It is removed before every model fit, weight calculation and prediction. Reported risk curves start from a separately added point with zero cumulative incidence and survival one.</p>
+</section><section id="equal-and-unequal-grids" class="level2" data-number="4.4"><h2 data-number="4.4" class="anchored" data-anchor-id="equal-and-unequal-grids">
+<span class="header-section-number">4.4</span> Equal and unequal grids</h2>
+<p>The never strategy uses equal 30-day intervals to the horizon. The deadline strategy uses 30-day intervals up to day <span class="math inline">\(s - 1\)</span>, one wide interval from day <span class="math inline">\(s\)</span> to the deadline <span class="math inline">\(g\)</span>, and 30-day intervals after the deadline. In the running example <span class="math inline">\(g = 360\)</span> and the wide interval covers days 241 to 360 (<code>final_window = 120</code>). The two grids, as <code>f_grid()</code> builds them:</p>
+<div class="cell">
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">g_never</span> <span class="op">&lt;-</span> <span class="fu">f_grid</span><span class="op">(</span><span class="st">'never'</span>, interval <span class="op">=</span> <span class="fl">30</span>, horizon <span class="op">=</span> <span class="fl">1080</span><span class="op">)</span></span>
+<span><span class="va">g_deadline</span> <span class="op">&lt;-</span> <span class="fu">f_grid</span><span class="op">(</span></span>
+<span>  <span class="st">'deadline'</span>,</span>
+<span>  grace <span class="op">=</span> <span class="fl">360</span>,</span>
+<span>  final_window <span class="op">=</span> <span class="fl">120</span>,</span>
+<span>  interval <span class="op">=</span> <span class="fl">30</span>,</span>
+<span>  horizon <span class="op">=</span> <span class="fl">1080</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>    <span class="va">g_never</span><span class="op">[</span><span class="va">is_baseline</span> <span class="op">==</span> <span class="cn">FALSE</span> <span class="op">&amp;</span> <span class="va">t_int_end</span> <span class="op">&lt;=</span> <span class="fl">450</span>,</span>
+<span>      <span class="fu">.</span><span class="op">(</span><span class="va">t_int_srt</span>, <span class="va">t_int_end</span>, width <span class="op">=</span> <span class="va">t_int_end</span> <span class="op">-</span> <span class="va">t_int_srt</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>    <span class="va">g_deadline</span><span class="op">[</span><span class="va">is_baseline</span> <span class="op">==</span> <span class="cn">FALSE</span> <span class="op">&amp;</span> <span class="va">t_int_end</span> <span class="op">&lt;=</span> <span class="fl">450</span>,</span>
+<span>      <span class="fu">.</span><span class="op">(</span><span class="va">t_int_srt</span>, <span class="va">t_int_end</span>, width <span class="op">=</span> <span class="va">t_int_end</span> <span class="op">-</span> <span class="va">t_int_srt</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">]</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  caption <span class="op">=</span> <span class="st">'First intervals of each grid: never (left) and deadline (right)'</span></span>
+<span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output-display">
+<table class="kable_wrapper">
+<caption>
+First intervals of each grid: never (left) and deadline (right)
+</caption>
+<tbody><tr>
+<td>
+<table class="caption-top table table-sm table-striped small">
+<thead><tr class="header">
+<th style="text-align: right;">t_int_srt</th>
+<th style="text-align: right;">t_int_end</th>
+<th style="text-align: right;">width</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">121</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">151</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">181</td>
+<td style="text-align: right;">210</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">211</td>
+<td style="text-align: right;">240</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">270</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">271</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">301</td>
+<td style="text-align: right;">330</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">331</td>
+<td style="text-align: right;">360</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">361</td>
+<td style="text-align: right;">390</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">391</td>
+<td style="text-align: right;">420</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">421</td>
+<td style="text-align: right;">450</td>
+<td style="text-align: right;">30</td>
+</tr>
+</tbody>
+</table>
+</td>
+<td>
+<table class="caption-top table table-sm table-striped small">
+<thead><tr class="header">
+<th style="text-align: right;">t_int_srt</th>
+<th style="text-align: right;">t_int_end</th>
+<th style="text-align: right;">width</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">121</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">151</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">181</td>
+<td style="text-align: right;">210</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">211</td>
+<td style="text-align: right;">240</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">360</td>
+<td style="text-align: right;">120</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">361</td>
+<td style="text-align: right;">390</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">391</td>
+<td style="text-align: right;">420</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">421</td>
+<td style="text-align: right;">450</td>
+<td style="text-align: right;">30</td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr></tbody>
+</table>
+</div>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># number of intervals to day 1080 (excluding the baseline row)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>never <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">g_never</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span>, deadline <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">g_deadline</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
+<pre><code>   never deadline 
+      36       33 </code></pre>
 </div>
 </div>
+<p>The never grid has 36 intervals and the deadline grid 33: eight 30-day intervals through day 240, the wide interval, and 24 thirty-day intervals after the deadline. The grids differ, but they share the interval ends that matter: day 360, every 30 days after it, and the horizon. Risks are always compared on the same follow-up day, never on the same interval index.</p>
+</section><section id="what-the-wide-interval-buys-and-what-it-costs" class="level2" data-number="4.5"><h2 data-number="4.5" class="anchored" data-anchor-id="what-the-wide-interval-buys-and-what-it-costs">
+<span class="header-section-number">4.5</span> What the wide interval buys, and what it costs</h2>
+<p>The wide interval is there for the deadline censoring model (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>). That model compares, among people still untreated at the start of the interval, those who initiate before the deadline with those who reach the deadline untreated. With a 30-day final interval, few people would initiate in it, and the model would rest on a small number of recent initiators. Widening the interval to 120 days gathers more of them. This is the practical form of the positivity approximation discussed in <a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>: recent initiators stand in for what initiation exactly at day <span class="math inline">\(g\)</span> would have done.</p>
+<p>The wide interval does <strong>not</strong> move the deadline, and it does not move events to the interval midpoint. Exposure inside it is still counted in days. What it costs is resolution and assumptions:</p>
+<ul>
+<li>the outcome rate is treated as constant within each modelled interval, so a 120-day interval assumes less detail about how risk changes within those four months;</li>
+<li>covariates used by the censoring model must be measured at the start of the interval, day <span class="math inline">\(s - 1\)</span>, so changes during the interval are not seen;</li>
+<li>people who initiated early in the interval and those who initiated late are treated alike, which is adequate only if the effect of treatment does not depend strongly on exactly when, within the interval, it started.</li>
+</ul>
+<p>A narrower final interval leans less on these assumptions and has fewer recent initiators; a wider one the reverse. Reporting the result for more than one width (for example 90 and 120 days) shows how much the choice matters.</p>
+</section><section id="a-small-panel" class="level2" data-number="4.6"><h2 data-number="4.6" class="anchored" data-anchor-id="a-small-panel">
+<span class="header-section-number">4.6</span> A small panel</h2>
+<p>The two clones of person B from <a href="02-cloning-censoring.html" class="quarto-xref"><span>Chapter 2</span></a> (who initiates on day 300 and has the outcome on day 500), expanded to their panels:</p>
+<div class="cell">
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">toy</span> <span class="op">&lt;-</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html">data.table</a></span><span class="op">(</span></span>
+<span>  id <span class="op">=</span> <span class="st">'B'</span>,</span>
+<span>  dt_index <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html">as.Date</a></span><span class="op">(</span><span class="st">'2020-01-01'</span><span class="op">)</span>,</span>
+<span>  t_trt <span class="op">=</span> <span class="fl">300</span>,</span>
+<span>  t_outcome <span class="op">=</span> <span class="fl">500</span>,</span>
+<span>  t_death <span class="op">=</span> <span class="cn">Inf</span>,</span>
+<span>  t_end <span class="op">=</span> <span class="fl">1500</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">cl_never</span> <span class="op">&lt;-</span> <span class="fu">f_clone</span><span class="op">(</span><span class="va">toy</span>, outcome <span class="op">=</span> <span class="st">'t_outcome'</span>, type <span class="op">=</span> <span class="st">'never'</span><span class="op">)</span></span>
+<span><span class="va">cl_deadline</span> <span class="op">&lt;-</span> <span class="fu">f_clone</span><span class="op">(</span></span>
+<span>  <span class="va">toy</span>,</span>
+<span>  outcome <span class="op">=</span> <span class="st">'t_outcome'</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">'deadline'</span>,</span>
+<span>  grace <span class="op">=</span> <span class="fl">360</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'t_int_srt'</span>, <span class="st">'t_int_end'</span>, <span class="st">'ptime'</span>, <span class="st">'int_event'</span>, <span class="st">'int_art'</span><span class="op">)</span></span>
+<span><span class="va">p_never</span> <span class="op">&lt;-</span> <span class="fu">f_panel</span><span class="op">(</span><span class="va">cl_never</span>, <span class="va">g_never</span><span class="op">)</span><span class="op">[</span><span class="va">is_baseline</span> <span class="op">==</span> <span class="cn">FALSE</span>, <span class="va">..cols</span><span class="op">]</span></span>
+<span><span class="va">p_deadline</span> <span class="op">&lt;-</span> <span class="fu">f_panel</span><span class="op">(</span><span class="va">cl_deadline</span>, <span class="va">g_deadline</span><span class="op">)</span><span class="op">[</span><span class="va">is_baseline</span> <span class="op">==</span> <span class="cn">FALSE</span>, <span class="va">..cols</span><span class="op">]</span></span>
+<span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">p_never</span><span class="op">[</span><span class="va">t_int_srt</span> <span class="op">&gt;=</span> <span class="fl">241</span><span class="op">]</span>, caption <span class="op">=</span> <span class="st">'Never clone of B, from day 241'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Never clone of B, from day 241</caption>
+<thead><tr class="header">
+<th style="text-align: right;">t_int_srt</th>
+<th style="text-align: right;">t_int_end</th>
+<th style="text-align: right;">ptime</th>
+<th style="text-align: right;">int_event</th>
+<th style="text-align: right;">int_art</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">270</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">271</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+</div>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">p_deadline</span><span class="op">[</span><span class="va">t_int_srt</span> <span class="op">&gt;=</span> <span class="fl">241</span><span class="op">]</span>, caption <span class="op">=</span> <span class="st">'Deadline clone of B, from day 241'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Deadline clone of B, from day 241</caption>
+<thead><tr class="header">
+<th style="text-align: right;">t_int_srt</th>
+<th style="text-align: right;">t_int_end</th>
+<th style="text-align: right;">ptime</th>
+<th style="text-align: right;">int_event</th>
+<th style="text-align: right;">int_art</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">360</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">361</td>
+<td style="text-align: right;">390</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">391</td>
+<td style="text-align: right;">420</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">421</td>
+<td style="text-align: right;">450</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">451</td>
+<td style="text-align: right;">480</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">481</td>
+<td style="text-align: right;">510</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The never clone ends in the interval 271 to 300 with artificial censoring on day 300, after 30 days of exposure in that interval. The deadline clone has one 120-day record for days 241 to 360 and continues until the outcome on day 500, in the interval 481 to 510, with 20 days of exposure in that last record.</p>
+</section><section id="panel-invariants" class="level2" data-number="4.7"><h2 data-number="4.7" class="anchored" data-anchor-id="panel-invariants">
+<span class="header-section-number">4.7</span> Panel invariants</h2>
+<p>Because every later step reads the panel, it is worth checking that the panel reproduces the clones exactly. <code>f_panel_checks()</code> verifies, for every clone with follow-up of at least one day, that</p>
+<ul>
+<li>the exposures of its records sum to its follow-up time, <span class="math inline">\(\sum_k e_{ik}^{a} = X_i^{a}\)</span>;</li>
+<li>each of the four end-of-follow-up flags appears in its records exactly as often as on the clone (once or never);</li>
+<li>the baseline bookkeeping rows carry no flags.</li>
+</ul>
+<p>It stops with an error if any of these fails. <a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a> shows the checks for the worked example.</p>
+</section><section id="summary" class="level2" data-number="4.8"><h2 data-number="4.8" class="anchored" data-anchor-id="summary">
+<span class="header-section-number">4.8</span> Summary</h2>
+<ul>
+<li>Interval <span class="math inline">\(k\)</span> covers days <span class="math inline">\(l_k\)</span> to <span class="math inline">\(u_k\)</span> inclusive; width <span class="math inline">\(w_k\)</span>, exposure <span class="math inline">\(e_{ik}^{a}\)</span>, midpoint <span class="math inline">\(m_k\)</span>.</li>
+<li>Fitting uses exposure; prediction uses width; the midpoint only locates time.</li>
+<li>The baseline row is bookkeeping and never enters a model.</li>
+<li>The deadline grid has one wide interval ending at <span class="math inline">\(g\)</span> to gather recent initiators; it trades temporal resolution for assumptions about timing within the interval.</li>
+<li>Panel invariants confirm that the panel reproduces the clones before anything is fitted.</li>
+</ul>
 
 
-
-</main> <!-- /main -->
-<script id="quarto-html-after-body" type="application/javascript">
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
     const anchorJS = new window.AnchorJS();
@@ -817,12 +1213,9 @@ ul.task-list li input[type="checkbox"] {
       }
     }
   });
-  </script>
-  <script type="application/javascript">
+  </script><script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
-  </script>
-<nav class="page-navigation" aria-label="Page">
-  <div class="nav-page nav-page-previous">
+  </script><nav class="page-navigation" aria-label="Page"><div class="nav-page nav-page-previous">
       <a href="../chapters/03-estimands.html" class="pagination-link" aria-label="What is being estimated">
         <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">What is being estimated</span></span>
       </a>          
@@ -834,21 +1227,18 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </nav>
 </div> <!-- /content -->
-<footer class="footer">
-  <div class="nav-footer">
+<footer class="footer"><div class="nav-footer">
     <div class="nav-footer-left">
 <p>Trial by Emulation, by Kevin W. McConeghy. Text and figures <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; code <a href="https://github.com/BrownEpiHSR/tte-guide/blob/main/LICENSE">MIT</a>.</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/04-panels.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/04-panels.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
 <p>Built with <a href="https://quarto.org/">Quarto</a>.</p>
 </div>
   </div>
 </footer>
-
-
 
 
 </body></html>

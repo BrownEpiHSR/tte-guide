@@ -278,7 +278,95 @@
     "href": "chapters/04-panels.html",
     "title": "4  Person-time panels and unequal intervals",
     "section": "",
-    "text": "WarningDraft\n\n\n\nThis chapter is a placeholder. Planned content:\n\nDiscrete intervals as inclusive day ranges; observed exposure ptime; midpoints\nThe wide decision interval ending at the deadline: what it buys and what it assumes\nBookkeeping baseline rows; panel invariants (f_panel_checks)",
+    "text": "4.1 Intervals as inclusive day ranges\nAfter cloning (Chapter 2), each clone is one row: a follow-up time \\(X_i^{a}\\) and one of four ways it ended. The models in the following chapters need more structure than that. Censoring weights change over follow-up, outcome rates change with time since time zero, and time-updated covariates must be attached to the time at which they were measured. This chapter splits each clone’s follow-up into intervals and explains the bookkeeping that makes the later chapters work: what an interval is, how much person-time a clone contributes to it, and why the deadline strategy uses one wide interval.\nFollow-up is divided into intervals \\(k = 1, 2, \\ldots\\). Interval \\(k\\) covers the whole days \\(l_k\\) through \\(u_k\\), inclusive: the first interval of the running example covers days 1 to 30, the second days 31 to 60, and so on. (The strategy index is suppressed on interval boundaries for readability; intervals can differ between strategies, as described below.) Three quantities describe an interval and a clone’s place in it:\n\\[\nw_k = u_k - l_k + 1, \\qquad\ne_{ik}^{a} = \\min\\left(u_k,\\ X_i^{a}\\right) - \\left(l_k - 1\\right), \\qquad\nm_k = \\frac{l_k + u_k}{2}.\n\\]\nA clone has a record for every interval it entered, that is, every interval with \\(l_k \\le X_i^{a}\\). The record for the interval in which follow-up ended carries the end-of-follow-up flag (int_event, int_death, int_art, or int_end); all earlier records carry zeros. Exposure is counted in days because event dates are recorded in days. It is a statement about day-level follow-up, not a claim to know when within a day an event happened.\nIn code these are the columns t_int_srt (\\(l_k\\)), t_int_end (\\(u_k\\)), ptime (\\(e_{ik}^{a}\\)), and t_mid (\\(m_k\\)), built by f_grid() and f_panel().",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Person-time panels and unequal intervals</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/04-panels.html#intervals-as-inclusive-day-ranges",
+    "href": "chapters/04-panels.html#intervals-as-inclusive-day-ranges",
+    "title": "4  Person-time panels and unequal intervals",
+    "section": "",
+    "text": "The full width \\(w_k\\) is the number of days the interval covers.\nThe observed exposure \\(e_{ik}^{a}\\) is the number of days the clone actually contributed before its follow-up ended. A clone followed through day 90 contributes 30 days to the interval 61 to 90; a clone whose follow-up ends on day 75 contributes 15 days; one whose follow-up ends on day 61 contributes 1 day. The same arithmetic applies whether follow-up ended with an event or with censoring.\nThe midpoint \\(m_k\\) locates the interval on the follow-up clock.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Person-time panels and unequal intervals</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/04-panels.html#exposure-and-width-have-different-jobs",
+    "href": "chapters/04-panels.html#exposure-and-width-have-different-jobs",
+    "title": "4  Person-time panels and unequal intervals",
+    "section": "\n4.2 Exposure and width have different jobs",
+    "text": "4.2 Exposure and width have different jobs\nThe two quantities are easy to confuse, and they enter the analysis at different stages.\n\n\nModel fitting uses observed exposure \\(e_{ik}^{a}\\): the time actually at risk before an event or censoring. It enters the rate models as an offset (Chapter 5).\n\nPrediction uses full width \\(w_k\\): to accumulate risk (Chapter 7) we ask for the probability of an event during the entire interval, given that a person is event-free at its start. This does not assume that everyone survives the interval; survival and event probabilities are calculated together.\n\nLikewise the midpoint and the exposure are different things. The midpoint tells the time model where on the clock an interval sits; the exposure tells the likelihood how long a clone was at risk in it. A risk accumulated over the whole of interval \\(k\\) is a risk through its end, \\(u_k\\), not through its midpoint.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Person-time panels and unequal intervals</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/04-panels.html#the-baseline-bookkeeping-row",
+    "href": "chapters/04-panels.html#the-baseline-bookkeeping-row",
+    "title": "4  Person-time panels and unequal intervals",
+    "section": "\n4.3 The baseline bookkeeping row",
+    "text": "4.3 The baseline bookkeeping row\nEach clone also carries a record labelled \\((0, 0)\\), with is_baseline = TRUE. It holds no person-time and no events. It exists only so that tables of baseline characteristics can read day-0 covariates from the same panel. It is removed before every model fit, weight calculation and prediction. Reported risk curves start from a separately added point with zero cumulative incidence and survival one.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Person-time panels and unequal intervals</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/04-panels.html#equal-and-unequal-grids",
+    "href": "chapters/04-panels.html#equal-and-unequal-grids",
+    "title": "4  Person-time panels and unequal intervals",
+    "section": "\n4.4 Equal and unequal grids",
+    "text": "4.4 Equal and unequal grids\nThe never strategy uses equal 30-day intervals to the horizon. The deadline strategy uses 30-day intervals up to day \\(s - 1\\), one wide interval from day \\(s\\) to the deadline \\(g\\), and 30-day intervals after the deadline. In the running example \\(g = 360\\) and the wide interval covers days 241 to 360 (final_window = 120). The two grids, as f_grid() builds them:\n\nCodeg_never &lt;- f_grid('never', interval = 30, horizon = 1080)\ng_deadline &lt;- f_grid(\n  'deadline',\n  grace = 360,\n  final_window = 120,\n  interval = 30,\n  horizon = 1080\n)\n\nknitr::kable(\n  list(\n    g_never[is_baseline == FALSE & t_int_end &lt;= 450,\n      .(t_int_srt, t_int_end, width = t_int_end - t_int_srt + 1)],\n    g_deadline[is_baseline == FALSE & t_int_end &lt;= 450,\n      .(t_int_srt, t_int_end, width = t_int_end - t_int_srt + 1)]\n  ),\n  caption = 'First intervals of each grid: never (left) and deadline (right)'\n)\n\n\n\nFirst intervals of each grid: never (left) and deadline (right)\n\n\n\n\n\nt_int_srt\nt_int_end\nwidth\n\n\n\n1\n30\n30\n\n\n31\n60\n30\n\n\n61\n90\n30\n\n\n91\n120\n30\n\n\n121\n150\n30\n\n\n151\n180\n30\n\n\n181\n210\n30\n\n\n211\n240\n30\n\n\n241\n270\n30\n\n\n271\n300\n30\n\n\n301\n330\n30\n\n\n331\n360\n30\n\n\n361\n390\n30\n\n\n391\n420\n30\n\n\n421\n450\n30\n\n\n\n\n\n\n\nt_int_srt\nt_int_end\nwidth\n\n\n\n1\n30\n30\n\n\n31\n60\n30\n\n\n61\n90\n30\n\n\n91\n120\n30\n\n\n121\n150\n30\n\n\n151\n180\n30\n\n\n181\n210\n30\n\n\n211\n240\n30\n\n\n241\n360\n120\n\n\n361\n390\n30\n\n\n391\n420\n30\n\n\n421\n450\n30\n\n\n\n\n\n\n\nCode# number of intervals to day 1080 (excluding the baseline row)\nc(never = nrow(g_never) - 1, deadline = nrow(g_deadline) - 1)\n\n   never deadline \n      36       33 \n\n\nThe never grid has 36 intervals and the deadline grid 33: eight 30-day intervals through day 240, the wide interval, and 24 thirty-day intervals after the deadline. The grids differ, but they share the interval ends that matter: day 360, every 30 days after it, and the horizon. Risks are always compared on the same follow-up day, never on the same interval index.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Person-time panels and unequal intervals</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/04-panels.html#what-the-wide-interval-buys-and-what-it-costs",
+    "href": "chapters/04-panels.html#what-the-wide-interval-buys-and-what-it-costs",
+    "title": "4  Person-time panels and unequal intervals",
+    "section": "\n4.5 What the wide interval buys, and what it costs",
+    "text": "4.5 What the wide interval buys, and what it costs\nThe wide interval is there for the deadline censoring model (Chapter 6). That model compares, among people still untreated at the start of the interval, those who initiate before the deadline with those who reach the deadline untreated. With a 30-day final interval, few people would initiate in it, and the model would rest on a small number of recent initiators. Widening the interval to 120 days gathers more of them. This is the practical form of the positivity approximation discussed in Chapter 3: recent initiators stand in for what initiation exactly at day \\(g\\) would have done.\nThe wide interval does not move the deadline, and it does not move events to the interval midpoint. Exposure inside it is still counted in days. What it costs is resolution and assumptions:\n\nthe outcome rate is treated as constant within each modelled interval, so a 120-day interval assumes less detail about how risk changes within those four months;\ncovariates used by the censoring model must be measured at the start of the interval, day \\(s - 1\\), so changes during the interval are not seen;\npeople who initiated early in the interval and those who initiated late are treated alike, which is adequate only if the effect of treatment does not depend strongly on exactly when, within the interval, it started.\n\nA narrower final interval leans less on these assumptions and has fewer recent initiators; a wider one the reverse. Reporting the result for more than one width (for example 90 and 120 days) shows how much the choice matters.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Person-time panels and unequal intervals</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/04-panels.html#a-small-panel",
+    "href": "chapters/04-panels.html#a-small-panel",
+    "title": "4  Person-time panels and unequal intervals",
+    "section": "\n4.6 A small panel",
+    "text": "4.6 A small panel\nThe two clones of person B from Chapter 2 (who initiates on day 300 and has the outcome on day 500), expanded to their panels:\n\nCodetoy &lt;- data.table::data.table(\n  id = 'B',\n  dt_index = as.Date('2020-01-01'),\n  t_trt = 300,\n  t_outcome = 500,\n  t_death = Inf,\n  t_end = 1500\n)\ncl_never &lt;- f_clone(toy, outcome = 't_outcome', type = 'never')\ncl_deadline &lt;- f_clone(\n  toy,\n  outcome = 't_outcome',\n  type = 'deadline',\n  grace = 360\n)\n\ncols &lt;- c('t_int_srt', 't_int_end', 'ptime', 'int_event', 'int_art')\np_never &lt;- f_panel(cl_never, g_never)[is_baseline == FALSE, ..cols]\np_deadline &lt;- f_panel(cl_deadline, g_deadline)[is_baseline == FALSE, ..cols]\n\nknitr::kable(p_never[t_int_srt &gt;= 241], caption = 'Never clone of B, from day 241')\n\n\nNever clone of B, from day 241\n\nt_int_srt\nt_int_end\nptime\nint_event\nint_art\n\n\n\n241\n270\n30\n0\n0\n\n\n271\n300\n30\n0\n1\n\n\n\n\nCodeknitr::kable(p_deadline[t_int_srt &gt;= 241], caption = 'Deadline clone of B, from day 241')\n\n\nDeadline clone of B, from day 241\n\nt_int_srt\nt_int_end\nptime\nint_event\nint_art\n\n\n\n241\n360\n120\n0\n0\n\n\n361\n390\n30\n0\n0\n\n\n391\n420\n30\n0\n0\n\n\n421\n450\n30\n0\n0\n\n\n451\n480\n30\n0\n0\n\n\n481\n510\n20\n1\n0\n\n\n\n\n\nThe never clone ends in the interval 271 to 300 with artificial censoring on day 300, after 30 days of exposure in that interval. The deadline clone has one 120-day record for days 241 to 360 and continues until the outcome on day 500, in the interval 481 to 510, with 20 days of exposure in that last record.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Person-time panels and unequal intervals</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/04-panels.html#panel-invariants",
+    "href": "chapters/04-panels.html#panel-invariants",
+    "title": "4  Person-time panels and unequal intervals",
+    "section": "\n4.7 Panel invariants",
+    "text": "4.7 Panel invariants\nBecause every later step reads the panel, it is worth checking that the panel reproduces the clones exactly. f_panel_checks() verifies, for every clone with follow-up of at least one day, that\n\nthe exposures of its records sum to its follow-up time, \\(\\sum_k e_{ik}^{a} = X_i^{a}\\);\neach of the four end-of-follow-up flags appears in its records exactly as often as on the clone (once or never);\nthe baseline bookkeeping rows carry no flags.\n\nIt stops with an error if any of these fails. Chapter 11 shows the checks for the worked example.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Person-time panels and unequal intervals</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/04-panels.html#summary",
+    "href": "chapters/04-panels.html#summary",
+    "title": "4  Person-time panels and unequal intervals",
+    "section": "\n4.8 Summary",
+    "text": "4.8 Summary\n\nInterval \\(k\\) covers days \\(l_k\\) to \\(u_k\\) inclusive; width \\(w_k\\), exposure \\(e_{ik}^{a}\\), midpoint \\(m_k\\).\nFitting uses exposure; prediction uses width; the midpoint only locates time.\nThe baseline row is bookkeeping and never enters a model.\nThe deadline grid has one wide interval ending at \\(g\\) to gather recent initiators; it trades temporal resolution for assumptions about timing within the interval.\nPanel invariants confirm that the panel reproduces the clones before anything is fitted.",
     "crumbs": [
       "Statistical background",
       "<span class='chapter-number'>4</span>  <span class='chapter-title'>Person-time panels and unequal intervals</span>"
@@ -289,7 +377,95 @@
     "href": "chapters/05-rate-models.html",
     "title": "5  Cause-specific rate models",
     "section": "",
-    "text": "WarningDraft\n\n\n\nThis chapter is a placeholder. Planned content:\n\nPiecewise-exponential models as weighted Poisson regression with a log-exposure offset\nWhy the offset matters with unequal intervals\nRelation to complementary log-log models for grouped survival data\nOutcome and death-before-outcome models; time splines; baseline-only covariates",
+    "text": "5.1 Two causes, two models, per strategy\nWith follow-up arranged as person-time records (Chapter 4), the next step is to model how fast events happen. This chapter describes the outcome models: what they model, why they are fitted as weighted Poisson regressions with an exposure offset, how that relates to the complementary log-log models often used for grouped survival data, and what their specification assumes.\nDeath competes with the outcome (Chapter 3). Within each strategy we therefore fit two cause-specific rate models on the same person-time and with the same weights:\nA clone that dies without the outcome contributes its exposure to both models, a death indicator of one and an outcome indicator of zero in its last record. No person-time after the outcome or after death enters either model. Coefficients are estimated separately for each strategy and cause; nothing is shared between the two arms.\nWhen the outcome of interest is all-cause death itself, there is no competing event, follow-up continues after the primary outcome, and a single death-rate model is fitted. That analysis answers a different question from “death before the outcome” and its risks are reported separately.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Cause-specific rate models</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/05-rate-models.html#two-causes-two-models-per-strategy",
+    "href": "chapters/05-rate-models.html#two-causes-two-models-per-strategy",
+    "title": "5  Cause-specific rate models",
+    "section": "",
+    "text": "one for the outcome (\\(c = Y\\)), and\none for death before the outcome (\\(c = M\\)).",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Cause-specific rate models</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/05-rate-models.html#the-model",
+    "href": "chapters/05-rate-models.html#the-model",
+    "title": "5  Cause-specific rate models",
+    "section": "5.2 The model",
+    "text": "5.2 The model\nLet \\(d_{cik}^{a}\\) be the indicator that the record of clone \\(i\\) in strategy \\(a\\) and interval \\(k\\) ends with cause \\(c\\), and \\(Z_i\\) the vector of baseline covariates in the outcome model. The rate of cause \\(c\\) in interval \\(k\\) is\n\\[\n\\log \\lambda_{cik}^{a} = \\alpha_c^{a} + f_c^{a}(m_k) + Z_i^{\\mathsf{T}} \\beta_c^{a},\n\\]\nwhere \\(f_c^{a}\\) is a natural cubic spline in the interval midpoint. In the running example the spline has interior knots at days 180, 360 and 720 and boundary knots at days 0 and 1080 (i_spline). The rate is treated as constant within each interval, with its time component evaluated at the midpoint.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Cause-specific rate models</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/05-rate-models.html#why-poisson-regression-with-an-offset",
+    "href": "chapters/05-rate-models.html#why-poisson-regression-with-an-offset",
+    "title": "5  Cause-specific rate models",
+    "section": "5.3 Why Poisson regression with an offset",
+    "text": "5.3 Why Poisson regression with an offset\nWe fit the binary end-of-record indicators with a weighted Poisson likelihood, log link, and offset \\(\\log e_{ik}^{a}\\). The working mean of a record is \\(\\mu_{cik}^{a} = e_{ik}^{a}\\,\\lambda_{cik}^{a}\\), and, apart from terms that do not involve the rate parameters, the record contributes\n\\[\n\\ell_{cik}^{a} = d_{cik}^{a} \\log \\lambda_{cik}^{a} - e_{ik}^{a}\\, \\lambda_{cik}^{a}\n\\]\nto the log-likelihood. This is exactly the likelihood contribution of a piecewise-exponential survival model, in which the hazard is constant within intervals (Holford 1980; Laird and Olivier 1981). Using the Poisson form is a computational device: it does not assume that anyone can have the outcome more than once.\nThe offset has a fixed coefficient of one. It separates two reasons a record might be expected to carry more events: longer observation and a higher rate. For the same rate and covariates, a record with 90 days of exposure carries three times the integrated hazard of a record with 30 days. Its event probability is not three times as large, because probability saturates; the integrated hazard is what scales with time. Without the offset, the unequal intervals of the deadline grid (Chapter 4) would be confounded with the rate itself.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Cause-specific rate models</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/05-rate-models.html#relation-to-complementary-log-log-models",
+    "href": "chapters/05-rate-models.html#relation-to-complementary-log-log-models",
+    "title": "5  Cause-specific rate models",
+    "section": "5.4 Relation to complementary log-log models",
+    "text": "5.4 Relation to complementary log-log models\nFor a constant rate \\(\\lambda\\) over a prespecified interval of width \\(w\\), the probability of an event in the interval is \\(p = 1 - \\exp(-\\lambda w)\\), so\n\\[\n\\log\\{-\\log(1 - p)\\} = \\log \\lambda + \\log w.\n\\]\nThis identity is why the complementary log-log link is natural for grouped survival data (Prentice and Gloeckler 1978). It does not make a Bernoulli model for “event in this interval” identical to the likelihood above when exposure is cut short at the event or censoring day. Our records keep that event-truncated person-time, so the Poisson form with the observed-exposure offset is the one that matches the data. The censoring model for the never strategy (Chapter 6) uses the complementary log-log link with a log-exposure offset, which is close to, but not the same as, this rate model.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Cause-specific rate models</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/05-rate-models.html#weights-in-the-fit",
+    "href": "chapters/05-rate-models.html#weights-in-the-fit",
+    "title": "5  Cause-specific rate models",
+    "section": "5.5 Weights in the fit",
+    "text": "5.5 Weights in the fit\nEach record enters both models with the analysis weight \\(b_i \\widetilde{W}_i^{a}(k)\\): the truncated artificial-censoring weight from Chapter 6 times the person-level bootstrap weight from Chapter 8 (equal to one for the point estimate). With weights the Poisson “likelihood” is a weighted estimating equation, and the standard errors the software reports are not valid. We never use them: uncertainty comes from the bootstrap, in which the weights and the models are re-estimated together.\nModels are fitted with fastglm, which is much faster than glm() on panels with millions of records (Chapter 13). Each fit records whether it converged, whether the design matrix had full rank, and which terms, if any, were aliased; Chapter 11 shows these flags.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Cause-specific rate models</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/05-rate-models.html#why-baseline-covariates-only",
+    "href": "chapters/05-rate-models.html#why-baseline-covariates-only",
+    "title": "5  Cause-specific rate models",
+    "section": "5.6 Why baseline covariates only",
+    "text": "5.6 Why baseline covariates only\nThe outcome models adjust for baseline covariates \\(Z_i\\) only, measured at time zero. Two reasons:\n\nStandardization. Risks are predicted for every person in the baseline cohort and averaged (Chapter 7). That requires a model whose inputs are known for everyone at time zero.\nDivision of labour. Time-varying confounding of censoring (who initiates, and when) is handled by the censoring weights, which can use time-updated covariates. Adding post-baseline covariates to the outcome model would adjust away part of the effect of the strategy itself.\n\nThe baseline covariates in the outcome model need not be the same as those in the censoring models, but in practice they usually overlap heavily.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Cause-specific rate models</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/05-rate-models.html#what-the-specification-assumes",
+    "href": "chapters/05-rate-models.html#what-the-specification-assumes",
+    "title": "5  Cause-specific rate models",
+    "section": "5.7 What the specification assumes",
+    "text": "5.7 What the specification assumes\nThe model above is deliberately simple: a smooth function of time, plus covariate effects that are the same at every time (proportional rates). Two cautions follow.\n\nCovariate effects can change over follow-up. In the deadline arm, the grace period mixes treated and not-yet-treated person-time, and the treated fraction depends on the covariates that drive initiation. If treatment works, the covariates’ association with the outcome rate then differs between the grace period and the time after it, which a single coefficient cannot capture. In our simulations this mild misspecification biased the estimate when the censoring weights were omitted, and the bias disappeared with weights (Chapter 6). More flexible specifications, such as covariate-by-period terms, are an option; whether they should be recommended alongside the weights is still being evaluated.\nThe spline must be flexible enough for the baseline rate. Knots placed at the deadline and at clinically meaningful times are a reasonable default; the result should not hinge on them.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Cause-specific rate models</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/05-rate-models.html#summary",
+    "href": "chapters/05-rate-models.html#summary",
+    "title": "5  Cause-specific rate models",
+    "section": "5.8 Summary",
+    "text": "5.8 Summary\n\nWithin each strategy, separate cause-specific rate models are fitted for the outcome and for death before the outcome, on the same person-time and weights.\nPoisson regression with a log-exposure offset reproduces the piecewise-exponential likelihood and handles unequal intervals correctly.\nThe complementary log-log link applies to grouped data with full-interval exposure; with event-truncated exposure the Poisson form is the right one.\nModel-based standard errors are not used; the bootstrap provides uncertainty.\nOutcome models use baseline covariates only; time-varying confounding of censoring belongs in the weights.\n\n\n\n\n\nHolford, Theodore R. 1980. “The Analysis of Rates and of Survivorship Using Log-Linear Models.” Biometrics 36 (2): 299–305. https://doi.org/10.2307/2529982.\n\n\nLaird, Nan, and Donald Olivier. 1981. “Covariance Analysis of Censored Survival Data Using Log-Linear Analysis Techniques.” Journal of the American Statistical Association 76 (374): 231–40. https://doi.org/10.1080/01621459.1981.10477634.\n\n\nPrentice, R. L., and L. A. Gloeckler. 1978. “Regression Analysis of Grouped Survival Data with Application to Breast Cancer Data.” Biometrics 34 (1): 57–67. https://doi.org/10.2307/2529588.",
     "crumbs": [
       "Statistical background",
       "<span class='chapter-number'>5</span>  <span class='chapter-title'>Cause-specific rate models</span>"
@@ -300,7 +476,84 @@
     "href": "chapters/06-weights.html",
     "title": "6  Artificial-censoring weights",
     "section": "",
-    "text": "WarningDraft\n\n\n\nThis chapter is a placeholder. Planned content:\n\nDeadline strategies: one binary decision model at the deadline interval; unstabilized; applied from day g+1\nNever-treated strategy: pooled cloglog model with offset and time spline; stabilized\nTiming: through-interval vs lagged weights\nTruncation, re-estimated in every bootstrap replicate",
+    "text": "6.1 The idea in one line\nArtificial censoring removes clones when their data stop matching their strategy (Chapter 2). Who is censored depends on treatment decisions, and treatment decisions depend on prognosis, so the clones that remain are a selected group. Inverse-probability-of-censoring weights (IPCW) reweight them to stand in for the clones that were censored (Robins and Finkelstein 2000). This chapter derives the weights for the two strategies, which are built very differently, and then covers timing, truncation, and what the weights assume.\nIf a clone with history \\(\\bar L\\) had probability \\(P(\\text{uncensored through } k \\mid \\bar L)\\) of still being followed in interval \\(k\\), giving it weight \\(1 / P(\\text{uncensored through } k \\mid \\bar L)\\) makes it count for itself and for the similar clones that were censored. When censoring depends only on measured history, the weighted clones represent the full cloned cohort, as if nobody had been artificially censored.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Artificial-censoring weights</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/06-weights.html#the-deadline-strategy-one-decision",
+    "href": "chapters/06-weights.html#the-deadline-strategy-one-decision",
+    "title": "6  Artificial-censoring weights",
+    "section": "\n6.2 The deadline strategy: one decision",
+    "text": "6.2 The deadline strategy: one decision\nArtificial censoring in the deadline arm happens at a single moment: day \\(g\\), among clones still untreated, alive and outcome-free (Chapter 2). The weight therefore comes from a single binary model, not from a model for censoring over time.\nLet \\(s\\) be the first day of the final interval before the deadline (day 241 in the running example, Chapter 4). The decision set contains one record per person who\n\nhad not initiated before day \\(s\\): \\(U_i(s - 1) = 1\\), that is, \\(t_i^{A} \\ge s\\); and\nwas available for the deadline decision, \\(R_i(g) = 1\\): alive, free of the outcome, and still under observation at day \\(g\\), before the censoring decision is applied.\n\nInitiation on day \\(s\\) counts as initiation within the final interval. People who initiated before day \\(s\\) are not in the decision set; they have already followed the strategy. People who had the outcome, died, or reached the end of their data on or before day \\(g\\) are excluded from this model fit only; their follow-up and events remain in the outcome analysis, and they are not counted as having avoided censoring. The restriction defines the risk set of the censoring model, not a landmark restriction of the cohort.\nWithin the decision set, let \\(C_i(g) = 1\\) if the person did not initiate by day \\(g\\) (and is therefore censored), and let \\(L_i(s - 1)\\) be the covariates available before the final interval: baseline covariates and any time-updated covariates or history summaries measured by day \\(s - 1\\). We fit\n\\[\nq_i = P\\{C_i(g) = 1 \\mid U_i(s - 1) = 1,\\ R_i(g) = 1,\\ L_i(s - 1)\\}, \\qquad\n\\log\\{-\\log(1 - q_i)\\} = \\gamma_0 + L_i(s - 1)^{\\mathsf{T}} \\gamma.\n\\]\nThe model has no time spline and no exposure offset: it describes one decision over an interval of common width, not a censoring rate that varies over time. Covariates must describe information available at the start of the final interval, not measurements made after a person initiated within it.\nThe predicted probability of not being censored is \\(1 - \\hat q_i\\). Before truncation, the weight on each outcome record is\n\\[\nW_i^{a}(k) =\n\\begin{cases}\n1 & \\text{if } u_k \\le g \\text{ or } t_i^{A} &lt; s,\\\\[2pt]\n\\left(1 - \\hat q_i\\right)^{-1} & \\text{if } l_k &gt; g \\text{ and } s \\le t_i^{A} \\le g.\n\\end{cases}\n\\]\nIn words: every record up to and including the interval that ends at \\(g\\) has weight one, and so does every record of a person who initiated before the final interval. Recent initiators, those who initiated during the final interval, carry weight \\(1/(1 - \\hat q_i)\\) from day \\(g + 1\\) onward, and that weight stays fixed for the rest of their follow-up. People who did not initiate have no records after the deadline. In code the non-censoring probabilities are multiplied across intervals and the cumulative product is lagged by one interval before inversion (f_ipcw_deadline()), which produces exactly this pattern: the correction starts in the first interval after the deadline, not in the interval that ends at it.\nWhy not stabilize? Stabilized weights multiply by a marginal probability in the numerator to reduce variance. Here only recent initiators carry weights; earlier initiators keep weight one. Multiplying only the recent initiators by a marginal numerator would change the relative contribution of the two groups and so change what is estimated. The deadline weights are left unstabilized.\nWhy a wide final interval? As Chapter 3 explained, the deadline strategy asks for initiation at day \\(g\\), which almost nobody does exactly. The decision model uses everyone who initiated between days \\(s\\) and \\(g\\) as stand-ins. The wider the interval, the more stand-ins and the more stable the model, but the more the approximation leans on two things: that the covariates measured at day \\(s - 1\\) capture how recent initiators differ from those who reach the deadline untreated, and that it does not matter much when within the interval treatment started. Sensitivity to the width should be reported (Webster-Clark et al. 2025).",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Artificial-censoring weights</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/06-weights.html#the-never-strategy-censoring-over-time",
+    "href": "chapters/06-weights.html#the-never-strategy-censoring-over-time",
+    "title": "6  Artificial-censoring weights",
+    "section": "\n6.3 The never strategy: censoring over time",
+    "text": "6.3 The never strategy: censoring over time\nIn the never arm a clone is censored whenever the person initiates, which can happen in any interval. The censoring model is therefore a model for the rate of initiation over time, fitted to all records of the never panel: a pooled binomial model with a complementary log-log link, a log-exposure offset, and a natural cubic spline in the interval midpoint, for the indicator that the record ends with artificial censoring (int_art).\n\nThe denominator model includes the baseline and time-updated covariates \\(L_i(k)\\) available at the start of each interval, giving the predicted deviation probability \\(\\hat q_{ik,\\text{den}}^{a}\\).\nThe numerator model includes only the time spline and the offset, giving \\(\\hat q_{ik,\\text{num}}^{a}\\).\n\nThe stabilized weight through interval \\(k\\) is\n\\[\nW_i^{a}(k) = \\prod_{j=1}^{k} \\frac{1 - \\hat q_{ij,\\text{num}}^{a}}{1 - \\hat q_{ij,\\text{den}}^{a}}.\n\\]\nHere stabilization is appropriate: every clone in the never arm is exposed to the same censoring process, and the numerator only rescales.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Artificial-censoring weights</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/06-weights.html#timing-through-interval-or-lagged",
+    "href": "chapters/06-weights.html#timing-through-interval-or-lagged",
+    "title": "6  Artificial-censoring weights",
+    "section": "\n6.4 Timing: through-interval or lagged",
+    "text": "6.4 Timing: through-interval or lagged\nThe never-arm weight above includes the probability of not being censored during interval \\(k\\), and it is applied to that same interval’s outcome record. An alternative lags it by one interval, applying \\(W_i^{a}(k - 1)\\) to the record for interval \\(k\\), so that each record is weighted by the probability of remaining uncensored to the start of the interval.\nBoth are approximations to a continuous-time process observed in discrete intervals; they differ in how they treat censoring and outcomes that occur in the same interval. The library’s default (lag_wt = FALSE) is the through-interval weight; the lagged version is available as a sensitivity analysis. In our simulations the two estimates differed by at most 0.0001 on the risk-difference scale. With wider intervals, or a strong association between initiation and outcome risk within an interval, they can differ, and the result should be shown both ways.\nThe deadline weights are always applied from the next interval, as described above.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Artificial-censoring weights</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/06-weights.html#truncation",
+    "href": "chapters/06-weights.html#truncation",
+    "title": "6  Artificial-censoring weights",
+    "section": "\n6.5 Truncation",
+    "text": "6.5 Truncation\nLarge weights make estimates unstable. In each strategy-outcome fit, weights are capped at the 99.9th percentile of their distribution across the retained person-interval records: \\(\\widetilde{W}_i^{a}(k) = \\min\\{W_i^{a}(k), c\\}\\), where \\(c\\) is that percentile (trunc = 0.999). The cap is estimated from the data, so it is re-estimated in every bootstrap replicate along with the weights themselves (Chapter 8). Truncation trades a little bias for less variance; how much it changes the estimate is a diagnostic in its own right (Chapter 11).\nThe analysis weight that enters both cause-specific rate models is \\(b_i\\, \\widetilde{W}_i^{a}(k)\\), the truncated censoring weight times the person-level bootstrap weight (\\(b_i = 1\\) for the point estimate). Death is a competing event, not censoring for deviation, and is not weighted. Administrative end of follow-up is not weighted either: it is assumed to be unrelated to the outcome given the covariates in the model.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Artificial-censoring weights</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/06-weights.html#what-the-weights-assume",
+    "href": "chapters/06-weights.html#what-the-weights-assume",
+    "title": "6  Artificial-censoring weights",
+    "section": "\n6.6 What the weights assume",
+    "text": "6.6 What the weights assume\nThe weights remove selection due to artificial censoring under three conditions.\n\n\nNo unmeasured confounding of censoring. Given \\(L\\), whether a clone is censored is independent of its future outcome. For the deadline arm this concerns \\(L_i(s - 1)\\) and the decision to initiate in the final interval; for the never arm, \\(L_i(k)\\) and initiation in each interval.\n\nPositivity. Every covariate pattern in the decision set has a nonzero probability of initiating before the deadline (deadline arm) and of not initiating in each interval (never arm). Near-violations show up as very large weights.\n\nCorrect censoring models. The cloglog models must describe how censoring depends on \\(L\\) well enough; balance diagnostics check this indirectly (Chapter 11).",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Artificial-censoring weights</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/06-weights.html#weights-help-even-when-confounding-is-baseline-only",
+    "href": "chapters/06-weights.html#weights-help-even-when-confounding-is-baseline-only",
+    "title": "6  Artificial-censoring weights",
+    "section": "\n6.7 Weights help even when confounding is baseline only",
+    "text": "6.7 Weights help even when confounding is baseline only\nIf all confounders are measured at baseline and included in the outcome model, are the censoring weights needed? In our simulations (Chapter 9), omitting them biased the deadline-arm estimate toward the null, by about 4 Monte Carlo standard errors, while the weighted estimate was unbiased. The likely reason is the mild misspecification described in Chapter 5: during the grace period the deadline arm mixes treated and untreated person-time in proportions that depend on the covariates, which a proportional-rates model cannot represent; weighting restores the covariate mix after the deadline, so the standardized risk depends less on the outcome model being exactly right. A related point, in a different setting, appears in the appendix of Cain et al. (2010), which shows that weighting can be needed for grace-period regimes even when treatment probabilities do not depend on covariates.\nThe weights also cost precision: in the same simulations the empirical standard error was about 29% larger with them. At the sample size of the simulation the unweighted estimator had the smaller mean squared error; because bias does not shrink with sample size while variance does, the weighted estimator should have the smaller error in the large cohorts typical of claims data.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Artificial-censoring weights</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/06-weights.html#summary",
+    "href": "chapters/06-weights.html#summary",
+    "title": "6  Artificial-censoring weights",
+    "section": "\n6.8 Summary",
+    "text": "6.8 Summary\n\nDeadline arm: one binary cloglog model at the deadline, fitted to people untreated at the start of the final interval and available at the deadline; unstabilized weight \\(1/(1 - \\hat q_i)\\) for recent initiators, applied from day \\(g + 1\\).\nNever arm: pooled cloglog model for initiation with offset and time spline; stabilized cumulative weights; through-interval by default, lagged as a sensitivity analysis.\nWeights are truncated at the 99.9th percentile within each fit, and everything is re-estimated in every bootstrap replicate.\nThe weights need no unmeasured confounding of censoring, positivity, and adequate censoring models.\n\n\n\n\n\nCain, Lauren E., James M. Robins, Emilie Lanoy, Roger Logan, Dominique Costagliola, and Miguel A. Hernán. 2010. “When to start treatment? A systematic approach to the comparison of dynamic regimes using observational data.” The International Journal of Biostatistics 6 (2): Article 18. https://doi.org/10.2202/1557-4679.1212.\n\n\nRobins, James M., and Dianne M. Finkelstein. 2000. “Correcting for Noncompliance and Dependent Censoring in an AIDS Clinical Trial with Inverse Probability of Censoring Weighted (IPCW) Log-Rank Tests.” Biometrics 56 (3): 779–88. https://doi.org/10.1111/j.0006-341x.2000.00779.x.\n\n\nWebster-Clark, Michael, Yi Li, Sophie Dell’Aniello, and Robert W. Platt. 2025. “Demystifying Clone-Censor-Weighting to Study Treatment Initiation Windows: An Example Using Publicly Available Synthetic Medicare Claims Data.” Pharmacoepidemiology and Drug Safety 34 (10): e70223. https://doi.org/10.1002/pds.70223.",
     "crumbs": [
       "Statistical background",
       "<span class='chapter-number'>6</span>  <span class='chapter-title'>Artificial-censoring weights</span>"
@@ -311,7 +564,62 @@
     "href": "chapters/07-cif.html",
     "title": "7  From rates to a standardized cumulative incidence",
     "section": "",
-    "text": "WarningDraft\n\n\n\nThis chapter is a placeholder. Planned content:\n\nAalen-Johansen-type accumulation from piecewise-constant cause-specific rates\nRegression standardization over the full baseline cohort\nNet (death-censored) risk from the same rates, and its interpretation",
+    "text": "7.1 Each person’s cumulative incidence\nThe rate models of Chapter 5 describe how fast the outcome and death occur, interval by interval, for a person with given baseline covariates under each strategy. The estimand of Chapter 3 is a risk: the probability of the outcome by the horizon, with death competing, averaged over the population. This chapter turns the fitted rates into that risk. It has two steps: accumulate each person’s cumulative incidence over intervals, then average the individual curves over the baseline cohort.\nFor every person \\(i\\) in the baseline cohort and every interval \\(k\\) of strategy \\(a\\)’s grid, we predict the outcome and death rates, \\(\\hat\\lambda_{Yik}^{a}\\) and \\(\\hat\\lambda_{Mik}^{a}\\), at the interval midpoint, with the person’s baseline covariates at their observed values. No offset is used in prediction; rates are per day. The full interval width \\(w_k\\) is then applied (Chapter 4).\nLet \\(\\Lambda_{ik}^{a} = \\hat\\lambda_{Yik}^{a} + \\hat\\lambda_{Mik}^{a}\\) be the total event rate. Because rates are constant within an interval, the probability of remaining free of both events throughout interval \\(k\\), given event-free at its start, is\n\\[\n\\sigma_{ik}^{a} = \\exp\\left(-\\Lambda_{ik}^{a}\\, w_k\\right),\n\\]\nand the conditional probability that the event in the interval is the outcome is\n\\[\np_{Yik}^{a} = \\frac{\\hat\\lambda_{Yik}^{a}}{\\Lambda_{ik}^{a}}\n\\left\\{1 - \\exp\\left(-\\Lambda_{ik}^{a}\\, w_k\\right)\\right\\}.\n\\]\nThe death probability \\(p_{Mik}^{a}\\) replaces the numerator with \\(\\hat\\lambda_{Mik}^{a}\\). If both rates are zero, both probabilities are zero. Starting from \\(S_i^{a}(0) = 1\\), event-free survival and the cumulative incidence of the outcome are\n\\[\nS_i^{a}(k) = \\prod_{j=1}^{k} \\sigma_{ij}^{a}, \\qquad\nF_{Y,i}^{a}(k) = \\sum_{j=1}^{k} S_i^{a}(j - 1)\\, p_{Yij}^{a}.\n\\]\nEach interval’s conditional event probability is multiplied exactly once by the probability of reaching that interval event-free. Accumulating the death probabilities the same way gives \\(F_{M,i}^{a}(k)\\), and the three always sum to one:\n\\[\nF_{Y,i}^{a}(k) + F_{M,i}^{a}(k) + S_i^{a}(k) = 1.\n\\]\nThis is an Aalen-Johansen-type accumulation using fitted, piecewise-constant cause-specific rates: a regression-based analogue of the nonparametric Aalen-Johansen estimator, not that estimator applied to weighted risk sets (Kipourou et al. 2019). Death remains a competing event throughout. If a strategy changes mortality, it changes the outcome’s cumulative incidence by changing the probability of being alive and outcome-free to experience it (Chapter 3).\nThe accumulated risk after interval \\(k\\) is assigned to its last day, \\(u_k\\). Midpoints are used to evaluate the rates, not to label the horizon of a risk.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>From rates to a standardized cumulative incidence</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/07-cif.html#standardization-over-the-baseline-cohort",
+    "href": "chapters/07-cif.html#standardization-over-the-baseline-cohort",
+    "title": "7  From rates to a standardized cumulative incidence",
+    "section": "7.2 Standardization over the baseline cohort",
+    "text": "7.2 Standardization over the baseline cohort\nEach person’s curve is then averaged over the baseline population:\n\\[\n\\hat F_{Y}^{a}(k) = \\frac{\\sum_{i=1}^{N} b_i\\, F_{Y,i}^{a}(k)}{\\sum_{i=1}^{N} b_i}.\n\\]\nFor the point estimate, \\(b_i = 1\\) and this is a plain mean over the \\(N\\) eligible people. Within a bootstrap replicate it is a mean using that replicate’s person-level weights (Chapter 8). The censoring weights entered the model fits and are not applied a second time here: the population being standardized to is the full eligible cohort at time zero, the population both arms of the target trial would start with.\nThe order of operations matters. We compute each person’s risk and then average risks; we do not average the rates and then compute one risk. Because risk is a nonlinear function of the rates, the two give different answers whenever covariates affect the rates, and only the first is the population risk under the strategy (Kipourou et al. 2019; Hernán and Robins 2020).\nStandardization is also what makes the two arms comparable. Both are averaged over the same people with the same covariates, so differences between the standardized curves reflect the strategies, not differences in who remained in each arm.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>From rates to a standardized cumulative incidence</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/07-cif.html#net-death-censored-risk",
+    "href": "chapters/07-cif.html#net-death-censored-risk",
+    "title": "7  From rates to a standardized cumulative incidence",
+    "section": "7.3 Net (death-censored) risk",
+    "text": "7.3 Net (death-censored) risk\nFrom the same outcome rates we also compute each person’s net risk, the risk of the outcome if death could not occur:\n\\[\nF_{Y,i}^{a,\\text{net}}(k) = 1 - \\exp\\left\\{-\\sum_{j=1}^{k} \\hat\\lambda_{Yij}^{a}\\, w_j\\right\\},\n\\]\naveraged over the cohort in the same way. Using the same outcome model for both quantities isolates the consequence of letting death compete. Net risk is not the cumulative incidence in the world where people die, and interpreting a contrast of net risks as a causal effect under the elimination of death requires further, untestable assumptions (Young et al. 2020). It is reported as a sensitivity quantity and labelled as a different estimand.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>From rates to a standardized cumulative incidence</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/07-cif.html#contrasts",
+    "href": "chapters/07-cif.html#contrasts",
+    "title": "7  From rates to a standardized cumulative incidence",
+    "section": "7.4 Contrasts",
+    "text": "7.4 Contrasts\nAt the horizon \\(H\\), the risk difference is the deadline-strategy risk minus the never-strategy risk, the risk ratio is their quotient, and the relative risk reduction is one minus the risk ratio. These contrasts are computed for both the CIF and the net risk. For a contrast that reduces risk and whose interval for the risk difference excludes zero, the number needed to treat is \\(1/|\\text{RD}|\\), with risks expressed as proportions; a harmful contrast gives a number needed to harm in the same way.\nIn every bootstrap replicate the contrasts are formed from that replicate’s two standardized risks, so the intervals reflect the dependence between the arms (Chapter 8).",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>From rates to a standardized cumulative incidence</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/07-cif.html#why-a-model-based-curve",
+    "href": "chapters/07-cif.html#why-a-model-based-curve",
+    "title": "7  From rates to a standardized cumulative incidence",
+    "section": "7.5 Why a model-based curve?",
+    "text": "7.5 Why a model-based curve?\nA weighted Kaplan-Meier or Aalen-Johansen estimator applied directly to each arm is a reasonable alternative, and it does not need an outcome model. The approach here trades some model dependence for three practical gains: standardization to the baseline cohort is direct, the curves are smooth even when events are sparse, and the same fitted rates give the CIF and the net risk together. The rate model’s assumptions are the price, which is why they are checked in Chapter 5 and why the simulation in Chapter 9 compares the result with a known truth.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>From rates to a standardized cumulative incidence</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/07-cif.html#summary",
+    "href": "chapters/07-cif.html#summary",
+    "title": "7  From rates to a standardized cumulative incidence",
+    "section": "7.6 Summary",
+    "text": "7.6 Summary\n\nPredict each person’s outcome and death rates per interval; convert them to within-interval event-free and event probabilities using the full interval width.\nAccumulate the outcome probabilities weighted by event-free survival to the start of each interval; the CIF, the death CIF and survival sum to one.\nAverage individual risks over the full baseline cohort; do not reapply the censoring weights.\nNet risk comes from the same outcome rates and is a different estimand.\nContrasts are formed within each bootstrap replicate.\n\n\n\n\n\nHernán, Miguel A., and James M. Robins. 2020. Causal Inference: What If. Chapman & Hall/CRC. https://miguelhernan.org/whatifbook.\n\n\nKipourou, Dimitra-Kleio, Hadrien Charvat, Bernard Rachet, and Aurélien Belot. 2019. “Estimation of the Adjusted Cause-Specific Cumulative Probability Using Flexible Regression Models for the Cause-Specific Hazards.” Statistics in Medicine 38 (20): 3896–910. https://doi.org/10.1002/sim.8209.\n\n\nYoung, Jessica G., Mats J. Stensrud, Eric J. Tchetgen Tchetgen, and Miguel A. Hernán. 2020. “A Causal Framework for Classical Statistical Estimands in Failure-Time Settings with Competing Events.” Statistics in Medicine 39 (8): 1199–236. https://doi.org/10.1002/sim.8471.",
     "crumbs": [
       "Statistical background",
       "<span class='chapter-number'>7</span>  <span class='chapter-title'>From rates to a standardized cumulative incidence</span>"
@@ -322,7 +630,84 @@
     "href": "chapters/08-bootstrap.html",
     "title": "8  Inference with the paired Bayesian bootstrap",
     "section": "",
-    "text": "WarningDraft\n\n\n\nThis chapter is a placeholder. Planned content:\n\nPerson-level Dirichlet weights shared across clones, strategies and outcomes\nWhat must be re-estimated inside each replicate (weights, truncation cap, models, standardization)\nPercentile intervals; how many replicates; reproducibility (seed + b)\nComparison with the nonparametric bootstrap",
+    "text": "8.1 Why model-based standard errors fail\nThe point estimate of Chapter 7 is the end of a long chain: cloning, censoring models, weights, a truncation cap, two rate models per arm, and standardization. Every link adds uncertainty, and the clones of one person are not independent. This chapter explains why the usual model-based standard errors do not apply, how the paired Bayesian bootstrap handles all of these at once, and what it does and does not cover.\nThree features of the pipeline break the assumptions behind the standard errors that regression software reports.\nA resampling method that repeats the whole chain, at the level of the person, addresses all three.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Inference with the paired Bayesian bootstrap</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/08-bootstrap.html#why-model-based-standard-errors-fail",
+    "href": "chapters/08-bootstrap.html#why-model-based-standard-errors-fail",
+    "title": "8  Inference with the paired Bayesian bootstrap",
+    "section": "",
+    "text": "Clones are dependent. Each person contributes a clone to every strategy, and before anyone deviates the clones share the same follow-up and events. Treating the cloned dataset as independent observations overstates the information in it.\nThe weights are estimated. The censoring weights come from fitted models, and their truncation cap is a sample percentile. Treating them as known ignores that uncertainty.\nThe estimand is a nonlinear function of several models. The standardized risk combines two rate models through a nonlinear accumulation and an average over people; the contrast combines two such risks.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Inference with the paired Bayesian bootstrap</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/08-bootstrap.html#the-bayesian-bootstrap",
+    "href": "chapters/08-bootstrap.html#the-bayesian-bootstrap",
+    "title": "8  Inference with the paired Bayesian bootstrap",
+    "section": "8.2 The Bayesian bootstrap",
+    "text": "8.2 The Bayesian bootstrap\nIn the ordinary (nonparametric) bootstrap, each replicate samples \\(N\\) people with replacement, which is equivalent to giving each person an integer weight (0, 1, 2, …) that sums to \\(N\\). The Bayesian bootstrap replaces the integer weights with continuous ones (Rubin 1981). In replicate \\(b\\), draw independent exponential variables \\(E_{i} \\sim \\text{Exp}(1)\\) for the \\(N\\) eligible people and set\n\\[\nb_i = N \\frac{E_{i}}{\\sum_{j=1}^{N} E_{j}},\n\\]\nso the weights follow a Dirichlet distribution scaled to sum to \\(N\\). Under a noninformative prior on the distribution of the data, the distribution of an estimate across replicates approximates its posterior distribution; in large samples the Bayesian and nonparametric bootstraps behave alike.\nContinuous weights have a practical advantage here. In the nonparametric bootstrap about 37% of people get weight zero in each replicate. With rare events, or a decision set with few recent initiators, a replicate can then lack the people needed to fit a model, or a covariate level can disappear. With the Bayesian bootstrap every person keeps a positive weight in every replicate, so every model can be fitted on the same records.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Inference with the paired Bayesian bootstrap</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/08-bootstrap.html#pairing-the-same-weight-everywhere",
+    "href": "chapters/08-bootstrap.html#pairing-the-same-weight-everywhere",
+    "title": "8  Inference with the paired Bayesian bootstrap",
+    "section": "8.3 Pairing: the same weight everywhere",
+    "text": "8.3 Pairing: the same weight everywhere\nIn a given replicate, person \\(i\\) carries the same weight \\(b_i\\) in every record, every clone, every strategy, every outcome analysis and every sensitivity run. Two consequences:\n\nThe dependence between a person’s clones is preserved, because the clones are reweighted together.\nThe replicates are paired across strategies and analyses. A contrast is formed within each replicate from that replicate’s two risks, so its distribution reflects the correlation between the arms. The same pairing lets sensitivity analyses be compared with the primary analysis replicate by replicate.\n\nf_bb_tab() generates the weights with set.seed(seed + b) for replicate \\(b\\), so replicate \\(b\\) has the same weights whichever worker runs it and in whatever order (Chapter 13).",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Inference with the paired Bayesian bootstrap</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/08-bootstrap.html#what-is-re-estimated-in-each-replicate",
+    "href": "chapters/08-bootstrap.html#what-is-re-estimated-in-each-replicate",
+    "title": "8  Inference with the paired Bayesian bootstrap",
+    "section": "8.4 What is re-estimated in each replicate",
+    "text": "8.4 What is re-estimated in each replicate\nEverything that depends on the data, in order:\n\nthe deadline decision model and the never-arm censoring models, fitted with the bootstrap weights;\nthe censoring weights and their truncation cap;\nboth cause-specific rate models in each arm, with analysis weights \\(b_i \\widetilde W_i^{a}(k)\\);\nthe standardized risks, averaged over the cohort with weights \\(b_i\\);\nthe contrasts.\n\nThe cloning and the panels do not change: they are deterministic functions of the data and the strategy definitions, so they are built once and reused. Skipping any of steps 1 to 4 inside the replicates would treat an estimated quantity as known and make the intervals too narrow.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Inference with the paired Bayesian bootstrap</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/08-bootstrap.html#intervals-and-number-of-replicates",
+    "href": "chapters/08-bootstrap.html#intervals-and-number-of-replicates",
+    "title": "8  Inference with the paired Bayesian bootstrap",
+    "section": "8.5 Intervals and number of replicates",
+    "text": "8.5 Intervals and number of replicates\nThe interval for a risk or a contrast is formed from the 2.5th and 97.5th percentiles of its distribution across replicates. Percentile endpoints are tail quantities and need many replicates to be stable: 2,000 is a reasonable number for a primary analysis and 500 for sensitivity analyses. The worked example uses 100 to keep the book quick to build, which is enough to show the mechanics but not for reporting.\nEach replicate repeats every model fit, so the bootstrap dominates computing time. Replicates are independent and run in parallel, with a checkpoint file per replicate so an interrupted run resumes where it stopped (Chapter 13).",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Inference with the paired Bayesian bootstrap</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/08-bootstrap.html#what-the-bootstrap-does-not-cover",
+    "href": "chapters/08-bootstrap.html#what-the-bootstrap-does-not-cover",
+    "title": "8  Inference with the paired Bayesian bootstrap",
+    "section": "8.6 What the bootstrap does not cover",
+    "text": "8.6 What the bootstrap does not cover\nThe bootstrap reflects sampling variability given the analysis plan. It does not account for:\n\nchoices made after looking at the data (knots, covariate sets, interval widths), unless those choices are repeated inside each replicate;\nunmeasured confounding or other systematic error, which bias analysis and negative controls address (Chapter 15, Chapter 14);\nmodel misspecification, which shifts the whole distribution rather than widening it.\n\nWhether the intervals have their nominal 95% coverage in realistic settings is one of the questions of the simulation study planned for this book (Chapter 9). Until that study is complete, the intervals should be read as approximate.",
+    "crumbs": [
+      "Statistical background",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Inference with the paired Bayesian bootstrap</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/08-bootstrap.html#summary",
+    "href": "chapters/08-bootstrap.html#summary",
+    "title": "8  Inference with the paired Bayesian bootstrap",
+    "section": "8.7 Summary",
+    "text": "8.7 Summary\n\nModel-based standard errors ignore clone dependence, estimated weights and the nonlinear chain of models.\nThe Bayesian bootstrap gives each person a Dirichlet weight; every person keeps a positive weight.\nThe same weight is used for a person everywhere in a replicate, which preserves dependence and pairs the arms and analyses.\nCensoring models, weights, the truncation cap, rate models, standardization and contrasts are all re-estimated in each replicate; panels are not.\nPercentile intervals need many replicates; seeds of the form seed + b make replicates reproducible.\n\n\n\n\n\nRubin, Donald B. 1981. “The Bayesian Bootstrap.” The Annals of Statistics 9 (1): 130–34. https://www.jstor.org/stable/2240875.",
     "crumbs": [
       "Statistical background",
       "<span class='chapter-number'>8</span>  <span class='chapter-title'>Inference with the paired Bayesian bootstrap</span>"
@@ -553,7 +938,7 @@
     "href": "chapters/references.html",
     "title": "References",
     "section": "",
-    "text": "Cain, Lauren E., James M. Robins, Emilie Lanoy, Roger Logan, Dominique\nCostagliola, and Miguel A. Hernán. 2010. “When to start treatment?\nA systematic approach to the comparison of dynamic regimes using\nobservational data.” The International Journal of\nBiostatistics 6 (2): Article 18. https://doi.org/10.2202/1557-4679.1212.\n\n\nCashin, Aidan G., Harrison J. Hansford, Miguel A. Hernán, et al. 2025.\n“Transparent Reporting of Observational Studies Emulating a Target\nTrial: The TARGET Statement.” JAMA 334\n(12): 1084–93. https://doi.org/10.1001/jama.2025.13350.\n\n\nDahabreh, Issa J., and Kirsten Bibbins-Domingo. 2024. “Causal\nInference about the Effects of Interventions from Observational Studies\nin Medical Journals.” JAMA 331 (21): 1845–53. https://doi.org/10.1001/jama.2024.7741.\n\n\nDahabreh, Issa J., Lawson Ung, Miguel A. Hernán, and Yu-Han Chiu. 2026.\n“The Role of Assignment in Defining and Identifying Causal Effects\nin Randomized Trials.” Epidemiology 37 (6): 885–92. https://doi.org/10.1097/EDE.0000000000002034.\n\n\nDanaei, Goodarz, Luis A. García Rodríguez, Oscar Fernández Cantero,\nRoger Logan, and Miguel A. Hernán. 2013. “Observational Data for\nComparative Effectiveness Research: An Emulation of Randomised Trials of\nStatins and Primary Prevention of Coronary Heart Disease.”\nStatistical Methods in Medical Research 22 (1): 70–96. https://doi.org/10.1177/0962280211403603.\n\n\nGaber, Charles E., Armen A. Ghazarian, Paula D. Strassle, et al. 2024.\n“De-Mystifying the Clone-Censor-Weight Method for Causal Research\nUsing Observational Data: A Primer for Cancer Researchers.”\nCancer Medicine 13 (23): e70461. https://doi.org/10.1002/cam4.70461.\n\n\nHernán, Miguel A. 2018. “How to Estimate the Effect of Treatment\nDuration on Survival Outcomes Using Observational Data.”\nBMJ 360: k182. https://doi.org/10.1136/bmj.k182.\n\n\nHernán, Miguel A., Issa J. Dahabreh, Barbra A. Dickerman, and Sonja A.\nSwanson. 2025. “The Target Trial Framework for Causal Inference\nfrom Observational Data: Why and When Is It Helpful?” Annals\nof Internal Medicine 178 (3): 402–7. https://doi.org/10.7326/ANNALS-24-01871.\n\n\nHernán, Miguel A., and James M. Robins. 2016. “Using Big Data to\nEmulate a Target Trial When a Randomized Trial Is Not Available.”\nAmerican Journal of Epidemiology 183 (8): 758–64. https://doi.org/10.1093/aje/kwv254.\n\n\nHernán, Miguel A., Brian C. Sauer, Sonia Hernández-Díaz, Robert Platt,\nand Ian Shrier. 2016. “Specifying a Target Trial Prevents Immortal\nTime Bias and Other Self-Inflicted Injuries in Observational\nAnalyses.” Journal of Clinical Epidemiology 79: 70–75.\nhttps://doi.org/10.1016/j.jclinepi.2016.04.014.\n\n\nMaringe, Camille, Sara Benitez Majano, Aimilia Exarchakou, et al. 2020.\n“Reflection on Modern Methods: Trial Emulation in the Presence of\nImmortal-Time Bias. Assessing the Benefit of Major Surgery for Elderly\nLung Cancer Patients Using Observational Data.” International\nJournal of Epidemiology 49 (5): 1719–29. https://doi.org/10.1093/ije/dyaa057.\n\n\nSuissa, S. 2008. “Immortal Time Bias in\nPharmacoepidemiology.” American Journal of Epidemiology\n167 (4): 492–99. https://doi.org/10.1093/aje/kwm324.\n\n\nWanis, Kerollos Nashat, Aaron L. Sarvet, Lan Wen, et al. 2024.\n“Grace Periods in Comparative Effectiveness Studies of Sustained\nTreatments.” Journal of the Royal Statistical Society Series\nA: Statistics in Society 187 (3): 796–810. https://doi.org/10.1093/jrsssa/qnae002.\n\n\nWebster-Clark, Michael, Yi Li, Sophie Dell’Aniello, and Robert W. Platt.\n2025. “Demystifying Clone-Censor-Weighting to Study Treatment\nInitiation Windows: An Example Using Publicly Available Synthetic\nMedicare Claims Data.” Pharmacoepidemiology and Drug\nSafety 34 (10): e70223. https://doi.org/10.1002/pds.70223.\n\n\nYoung, Jessica G., Mats J. Stensrud, Eric J. Tchetgen Tchetgen, and\nMiguel A. Hernán. 2020. “A Causal Framework for Classical\nStatistical Estimands in Failure-Time Settings with Competing\nEvents.” Statistics in Medicine 39 (8): 1199–236. https://doi.org/10.1002/sim.8471.",
+    "text": "Cain, Lauren E., James M. Robins, Emilie Lanoy, Roger Logan, Dominique\nCostagliola, and Miguel A. Hernán. 2010. “When to start treatment?\nA systematic approach to the comparison of dynamic regimes using\nobservational data.” The International Journal of\nBiostatistics 6 (2): Article 18. https://doi.org/10.2202/1557-4679.1212.\n\n\nCashin, Aidan G., Harrison J. Hansford, Miguel A. Hernán, et al. 2025.\n“Transparent Reporting of Observational Studies Emulating a Target\nTrial: The TARGET Statement.” JAMA 334\n(12): 1084–93. https://doi.org/10.1001/jama.2025.13350.\n\n\nDahabreh, Issa J., and Kirsten Bibbins-Domingo. 2024. “Causal\nInference about the Effects of Interventions from Observational Studies\nin Medical Journals.” JAMA 331 (21): 1845–53. https://doi.org/10.1001/jama.2024.7741.\n\n\nDahabreh, Issa J., Lawson Ung, Miguel A. Hernán, and Yu-Han Chiu. 2026.\n“The Role of Assignment in Defining and Identifying Causal Effects\nin Randomized Trials.” Epidemiology 37 (6): 885–92. https://doi.org/10.1097/EDE.0000000000002034.\n\n\nDanaei, Goodarz, Luis A. García Rodríguez, Oscar Fernández Cantero,\nRoger Logan, and Miguel A. Hernán. 2013. “Observational Data for\nComparative Effectiveness Research: An Emulation of Randomised Trials of\nStatins and Primary Prevention of Coronary Heart Disease.”\nStatistical Methods in Medical Research 22 (1): 70–96. https://doi.org/10.1177/0962280211403603.\n\n\nGaber, Charles E., Armen A. Ghazarian, Paula D. Strassle, et al. 2024.\n“De-Mystifying the Clone-Censor-Weight Method for Causal Research\nUsing Observational Data: A Primer for Cancer Researchers.”\nCancer Medicine 13 (23): e70461. https://doi.org/10.1002/cam4.70461.\n\n\nHernán, Miguel A. 2018. “How to Estimate the Effect of Treatment\nDuration on Survival Outcomes Using Observational Data.”\nBMJ 360: k182. https://doi.org/10.1136/bmj.k182.\n\n\nHernán, Miguel A., Issa J. Dahabreh, Barbra A. Dickerman, and Sonja A.\nSwanson. 2025. “The Target Trial Framework for Causal Inference\nfrom Observational Data: Why and When Is It Helpful?” Annals\nof Internal Medicine 178 (3): 402–7. https://doi.org/10.7326/ANNALS-24-01871.\n\n\nHernán, Miguel A., and James M. Robins. 2016. “Using Big Data to\nEmulate a Target Trial When a Randomized Trial Is Not Available.”\nAmerican Journal of Epidemiology 183 (8): 758–64. https://doi.org/10.1093/aje/kwv254.\n\n\nHernán, Miguel A., and James M. Robins. 2020. Causal Inference: What\nIf. Chapman & Hall/CRC. https://miguelhernan.org/whatifbook.\n\n\nHernán, Miguel A., Brian C. Sauer, Sonia Hernández-Díaz, Robert Platt,\nand Ian Shrier. 2016. “Specifying a Target Trial Prevents Immortal\nTime Bias and Other Self-Inflicted Injuries in Observational\nAnalyses.” Journal of Clinical Epidemiology 79: 70–75.\nhttps://doi.org/10.1016/j.jclinepi.2016.04.014.\n\n\nHolford, Theodore R. 1980. “The Analysis of Rates and of\nSurvivorship Using Log-Linear Models.” Biometrics 36\n(2): 299–305. https://doi.org/10.2307/2529982.\n\n\nKipourou, Dimitra-Kleio, Hadrien Charvat, Bernard Rachet, and Aurélien\nBelot. 2019. “Estimation of the Adjusted Cause-Specific Cumulative\nProbability Using Flexible Regression Models for the Cause-Specific\nHazards.” Statistics in Medicine 38 (20): 3896–910. https://doi.org/10.1002/sim.8209.\n\n\nLaird, Nan, and Donald Olivier. 1981. “Covariance Analysis of\nCensored Survival Data Using Log-Linear Analysis Techniques.”\nJournal of the American Statistical Association 76 (374):\n231–40. https://doi.org/10.1080/01621459.1981.10477634.\n\n\nMaringe, Camille, Sara Benitez Majano, Aimilia Exarchakou, et al. 2020.\n“Reflection on Modern Methods: Trial Emulation in the Presence of\nImmortal-Time Bias. Assessing the Benefit of Major Surgery for Elderly\nLung Cancer Patients Using Observational Data.” International\nJournal of Epidemiology 49 (5): 1719–29. https://doi.org/10.1093/ije/dyaa057.\n\n\nPrentice, R. L., and L. A. Gloeckler. 1978. “Regression Analysis\nof Grouped Survival Data with Application to Breast Cancer Data.”\nBiometrics 34 (1): 57–67. https://doi.org/10.2307/2529588.\n\n\nRobins, James M., and Dianne M. Finkelstein. 2000. “Correcting for\nNoncompliance and Dependent Censoring in an AIDS Clinical\nTrial with Inverse Probability of Censoring Weighted (IPCW)\nLog-Rank Tests.” Biometrics 56 (3): 779–88. https://doi.org/10.1111/j.0006-341x.2000.00779.x.\n\n\nRubin, Donald B. 1981. “The Bayesian Bootstrap.” The\nAnnals of Statistics 9 (1): 130–34. https://www.jstor.org/stable/2240875.\n\n\nSuissa, S. 2008. “Immortal Time Bias in\nPharmacoepidemiology.” American Journal of Epidemiology\n167 (4): 492–99. https://doi.org/10.1093/aje/kwm324.\n\n\nWanis, Kerollos Nashat, Aaron L. Sarvet, Lan Wen, et al. 2024.\n“Grace Periods in Comparative Effectiveness Studies of Sustained\nTreatments.” Journal of the Royal Statistical Society Series\nA: Statistics in Society 187 (3): 796–810. https://doi.org/10.1093/jrsssa/qnae002.\n\n\nWebster-Clark, Michael, Yi Li, Sophie Dell’Aniello, and Robert W. Platt.\n2025. “Demystifying Clone-Censor-Weighting to Study Treatment\nInitiation Windows: An Example Using Publicly Available Synthetic\nMedicare Claims Data.” Pharmacoepidemiology and Drug\nSafety 34 (10): e70223. https://doi.org/10.1002/pds.70223.\n\n\nYoung, Jessica G., Mats J. Stensrud, Eric J. Tchetgen Tchetgen, and\nMiguel A. Hernán. 2020. “A Causal Framework for Classical\nStatistical Estimands in Failure-Time Settings with Competing\nEvents.” Statistics in Medicine 39 (8): 1199–236. https://doi.org/10.1002/sim.8471.",
     "crumbs": [
       "References"
     ]
