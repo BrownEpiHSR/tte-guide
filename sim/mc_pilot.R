@@ -1,12 +1,13 @@
 # Monte Carlo pilot: bias of the point estimator of the day-1080 CIF risk difference (deadline minus never)
 # in scenarios S1 (null) and S2 (protective), against the three deadline truths.
 #
-# Point estimates only (no bootstrap). Each repetition is saved to sim/results/pilot/<scenario>_<r>.rds and
+# Point estimates only (no bootstrap). Each repetition is saved to sim/results/<design>/<scenario>_<r>.rds and
 # skipped if already present, so an interrupted run resumes by running the script again.
 #
-# Usage:  Rscript sim/mc_pilot.R [R] [workers]
+# Usage:  Rscript sim/mc_pilot.R [R] [workers] [design]
 #   R        repetitions per scenario (default 100)
 #   workers  parallel workers (default: physical cores - 1)
+#   design   'pilot' (default; R = 100 pilot) or 'pilot500' (see `designs` below); also the output folder name
 
 fun_file <- here::here('R', 'ccw_functions.R')
 source(fun_file)
@@ -19,7 +20,26 @@ workers <- if (length(args) >= 2) {
   max(1L, parallel::detectCores(logical = FALSE) - 1L)
 }
 
-out_dir <- here::here('sim', 'results', 'pilot')
+design <- if (length(args) >= 3) args[3] else 'pilot'
+
+# Designs: seed base per scenario (repetition r uses set.seed(seed_base + r)) and the estimator runs.
+# 'pilot' reused one seed base in both scenarios, so their errors were correlated; 'pilot500' separates them.
+designs <- list(
+  pilot = list(
+    seed_base = c(S1_null = 5000L, S2_protective = 5000L),
+    run_ids = c('primary', 'lagged', 'notrunc')
+  ),
+  pilot500 = list(
+    seed_base = c(S1_null = 5000L, S2_protective = 15000L),
+    run_ids = c('primary', 'noipcw')
+  )
+)
+if (!design %in% names(designs)) {
+  stop('unknown design: ', design, call. = FALSE)
+}
+seed_base <- designs[[design]]$seed_base
+
+out_dir <- here::here('sim', 'results', design)
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
 # ---- Design (parameters exactly as in chapters/10-worked-example.qmd) -----------------------------------
@@ -46,17 +66,20 @@ strategies <- tibble::tribble(
 )
 outcomes <- c('t_outcome', 't_death')
 
-# Three estimator variants evaluated on the same dataset in each repetition
-runs <- tibble::tibble(
-  run_id = c('primary', 'lagged', 'notrunc'),
+# Estimator variants, all evaluated on the same dataset in each repetition; the design picks a subset.
+# noipcw: no censoring weights. In S1/S2 all confounding is baseline and the outcome model adjusts for it,
+# so this run is also consistent and isolates the contribution of the weights.
+runs_all <- tibble::tibble(
+  run_id = c('primary', 'lagged', 'notrunc', 'noipcw'),
   strategies = list(c('never', 'deadline')),
   outcomes = list(outcomes),
-  ipcw = TRUE,
-  lag_wt = c(FALSE, TRUE, FALSE),
-  trunc = c(0.999, 0.999, 1),
+  ipcw = c(TRUE, TRUE, TRUE, FALSE),
+  lag_wt = c(FALSE, TRUE, FALSE, FALSE),
+  trunc = c(0.999, 0.999, 1, 0.999),
   adj = TRUE,
   n_boot = 0L
 )
+runs <- runs_all[match(designs[[design]]$run_ids, runs_all$run_id), ]
 
 # ---- Truth (once per scenario) ----------------------------------------------------------------------------
 truth <- data.table::rbindlist(lapply(names(scen), function(s) {
@@ -92,7 +115,7 @@ f_pilot_rep <- function(task) {
   t0 <- Sys.time()
   res <- tryCatch(
     {
-      set.seed(5000 + r)
+      set.seed(seed_base[[s]] + r)
       d <- f_sim_gen(scen[[s]], N)
       f_prepare_panels(d, strategies, outcomes, pdir, keep = c('L1', 'age'))
       ctx <- f_make_ctx(
@@ -134,7 +157,7 @@ tasks <- unlist(
   lapply(names(scen), function(s) lapply(seq_len(R_rep), function(r) list(scenario = s, r = r))),
   recursive = FALSE
 )
-f_log('reps per scenario: ', R_rep, ' | tasks: ', length(tasks), ' | workers: ', workers)
+f_log('design: ', design, ' | reps per scenario: ', R_rep, ' | tasks: ', length(tasks), ' | workers: ', workers)
 t0 <- Sys.time()
 if (workers <= 1L) {
   status <- lapply(tasks, f_pilot_rep)
@@ -142,7 +165,7 @@ if (workers <= 1L) {
   cl <- parallel::makeCluster(workers)
   parallel::clusterExport(
     cl,
-    c('fun_file', 'out_dir', 'N', 'H', 'scen', 'strategies', 'outcomes', 'runs'),
+    c('fun_file', 'out_dir', 'N', 'H', 'scen', 'strategies', 'outcomes', 'runs', 'seed_base'),
     envir = environment()
   )
   parallel::clusterEvalQ(cl, {
