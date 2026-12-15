@@ -5,13 +5,13 @@
 % width without wrapping; the chapters format their code to that width.
 \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,breaknonspaceingroup,fontsize=\footnotesize,commandchars=\\\{\}}
 \RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines,breakanywhere,fontsize=\footnotesize}
-% Tables: smaller type, and underscores in column names may break, so wide tables (protocol, notation,
-% clone examples, data.frame output with long names) fit the text width.
+% Tables: smaller type (one size for every table, set here), and underscores in column names may break, so
+% wide tables (protocol, notation, clone examples, data.frame output with long names) fit the text width.
 \usepackage{etoolbox}
-% \tblfont is the table type size; a chapter can enlarge it for one table by wrapping the table in
-% {\renewcommand{\tblfont}{\small} ... } (raw LaTeX blocks).
-\newcommand{\tblfont}{\footnotesize}
-\AtBeginEnvironment{longtable}{\tblfont\renewcommand{\_}{\textunderscore\allowbreak}}
+\AtBeginEnvironment{longtable}{\footnotesize\renewcommand{\_}{\textunderscore\allowbreak}}
+% \keeplines{n}: start a new page if fewer than n lines are left. Used before a short table that would
+% otherwise be split across pages (raw LaTeX block in the chapter).
+\newcommand{\keeplines}[1]{\par\penalty0\ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\baselineskip\newpage\fi}
 % Floating tables (e.g. side-by-side kable(list(...)) output) stay where the code puts them, so a table is
 % not moved above the rest of the code chunk that prints it.
 \usepackage{float}

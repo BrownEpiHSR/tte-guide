@@ -15,10 +15,6 @@ differences in the rules change the estimand.
 
 Event times are measured in whole days from time zero, day 0. For person $i$:
 
-```{=latex}
-{\renewcommand{\tblfont}{\small}
-```
-
 | Symbol | Column | Meaning |
 |-----------|--------------|------------------------------------------------------|
 | $t_i^{A}$ | `t_trt` | Day of treatment initiation; $\infty$ (`Inf`) if not observed to initiate |
@@ -29,10 +25,6 @@ Event times are measured in whole days from time zero, day 0. For person $i$:
 | $g$ | `grace` | Deadline of the deadline strategy (day 360) |
 | $a$ | `strategy` | Assigned strategy, `never` or `deadline` |
 | $\tilde T_i^{a}$ | `time` | Last day of follow-up of the clone of person $i$ in strategy $a$ |
-
-```{=latex}
-}
-```
 
 `Inf` is R's value for infinity and here means "did not happen". A missing value (`NA`) is never a valid
 event time: it means the data are incomplete, and the code stops so the value can be checked.
@@ -52,6 +44,10 @@ strategies <- tibble::tribble(
   'never'    , 'never'    , NA     , NA            ,
   'deadline' , 'deadline' , 360    , 120
 )
+```
+
+```{=latex}
+\keeplines{6}
 ```
 
 ```{r}

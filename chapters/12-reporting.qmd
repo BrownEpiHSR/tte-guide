@@ -53,17 +53,17 @@ tab1 = d[, .(
 tab1 = rbind(tab1, d[, .(
   group = 'All people', n = f_fmt_n(.N), L1 = f_fmt_npct(sum(L1), .N), age = f_fmt_msd(age)
 )])
-# One row per characteristic and one column per group, so the table grows downward with more
-# characteristics rather than across.
-tab1_long = t(as.matrix(tab1[, .(n, L1, age)]))
-colnames(tab1_long) = tab1$group
-rownames(tab1_long) = c('People, n', 'L1 = 1, n (%)', 'Age (standardized), mean (SD)')
 ```
 
 ```{r}
 #| label: table1-print
 #| echo: false
 #| tbl-colwidths: [22, 21, 17, 20, 20]
+# One row per characteristic and one column per group, so the table grows downward with more
+# characteristics rather than across.
+tab1_long = t(as.matrix(tab1[, .(n, L1, age)]))
+colnames(tab1_long) = tab1$group
+rownames(tab1_long) = c('People, n', 'L1 = 1, n (%)', 'Age (standardized), mean (SD)')
 knitr::kable(
   tab1_long,
   align = rep('r', ncol(tab1_long)),
@@ -104,6 +104,7 @@ clone_tab = cl_both[, .(
 ```{r}
 #| label: clone-table-print
 #| echo: false
+#| tbl-colwidths: [11, 9, 17, 17, 17, 17, 12]
 knitr::kable(
   clone_tab,
   col.names = c(
@@ -165,7 +166,10 @@ those points and say nothing about the shape of the curve within an interval.
 
 The main table gives, for each analysis, the risk under each strategy, the risk difference, the risk ratio,
 and the number needed to treat or harm when the interval for the risk difference excludes zero
-(@sec-cif). The net risk and all-cause death rows are labelled for what they are.
+(@sec-cif). The net risk and all-cause death rows are labelled for what they are. The tables
+in this chapter report risks in percent and risk differences in percentage points, while @sec-pipeline and
+@sec-diagnostics show proportions (`r sprintf('%.4f', p1$rd)` there is `r sprintf('%.1f', 100 * p1$rd)`
+percentage points here).
 
 - **Outcome, CIF.** The primary estimand: the risk of the outcome by day `r i_study$horizon`, with death as a
   competing event.
@@ -176,6 +180,10 @@ and the number needed to treat or harm when the interval for the risk difference
   affect death, so the difference should be close to zero (@sec-sim-data). In real data, a large "effect" on
   death that the treatment cannot plausibly cause is a warning sign of residual confounding
   (@sec-negative-controls).
+
+```{=latex}
+\keeplines{13}
+```
 
 ```{r}
 #| label: contrast-table
@@ -192,8 +200,8 @@ tab[, `:=`(
     outcome == 't_outcome' & measure == 'net', 2L,
     outcome == 't_death', 3L))]
 tab = tab[order(row_order)]
-# Each result takes two rows: the estimate, then its interval centred underneath. A pipe table cannot hold
-# a line break, and a separate row keeps the interval from wrapping in the PDF.
+# Each cell holds the estimate with its interval on a second line. A pipe table cell cannot contain a line
+# break, so the break is raw HTML or LaTeX; each output format ignores the other one.
 txt = list(
   never = f_fmt_pct_ci(tab$ref, tab$ref_lo, tab$ref_hi),
   deadline = f_fmt_pct_ci(tab$trt, tab$trt_lo, tab$trt_hi),
@@ -211,14 +219,12 @@ nnt_head = if (length(nnt_lab) == 0) {
 } else {
   paste('Number needed to', paste(c(NNT = 'treat', NNH = 'harm')[nnt_lab], collapse = ' or '))
 }
-n_row = nrow(tab)
-body = rbind(
-  cbind(analysis = tab$analysis, est, nnt = nnt_est),
-  cbind(analysis = '', ci, nnt = nnt_ci)
-)
-body = body[order(rep(seq_len(n_row), 2), rep(1:2, each = n_row)), ]
+est = cbind(est, nnt = nnt_est)
+ci = cbind(ci, nnt = nnt_ci)
+has_ci = nzchar(ci)
+est[has_ci] = paste0(est[has_ci], '`<br>`{=html}`\\linebreak{}`{=latex}', ci[has_ci])
 knitr::kable(
-  body,
+  cbind(analysis = tab$analysis, est),
   row.names = FALSE,
   align = c('l', rep('c', 5)),
   col.names = c(

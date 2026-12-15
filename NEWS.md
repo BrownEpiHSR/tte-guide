@@ -25,6 +25,7 @@
     formats output is hidden, tables and figures reworked for HTML and PDF, a workflow diagram in ch. 10,
     smaller code font in the PDF. The three example files were reformatted to 98 columns, which changes the
     cache key (new key `50b8067b7bb3`); the rebuilt cache is identical, object by object, to the previous one
+  - The primary truncation rule is set in `i_study` (`trunc = 1`, value unchanged) and the example files use `<-`; estimates identical (cache key `14a2c70eddcb`)
   - Ch. 12 (reporting) rewritten: cohort and clone tables, risk curves, contrasts at the horizon, result
     sentence, small cells and a reporting checklist
   - `dplyr` no longer loaded by the function library (it was never used; estimates unchanged)

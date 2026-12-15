@@ -789,7 +789,9 @@ f_cif_std <- function(fit_d, fit_m, pop, om_vars, bb_pop, grid, tk, bk) {
 # std_pop: data.table(id, om_vars) for ALL eligible people
 # bb_tab : NULL (point estimate) or data.table(id, bb)
 # trunc  : quantile of the retained rows' weights at which weights are capped. 1 (default) = no cap
-#          (the cap is the maximum); e.g. 0.999 = cap at the 99.9th percentile, a sensitivity analysis
+#          (the cap is the maximum); e.g. 0.999 = cap at the 99.9th percentile, a sensitivity analysis.
+#          1 is the library default only: an analysis sets its own rule (i_study$trunc in the worked
+#          example) and passes it here, because f_estimate() does not read i_study$trunc
 f_estimate <- function(
   file,
   spec,
