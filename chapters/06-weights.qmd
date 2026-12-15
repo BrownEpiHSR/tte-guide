@@ -17,17 +17,29 @@ stopifnot(length(z_s2) == 1, setequal(names(se_pct), c('S1_null', 'S2_protective
 noipcw_z <- round(abs(z_s2))
 se_lo <- se_pct[['S2_protective']]
 se_hi <- se_pct[['S1_null']]
-# The pilot500 runs capped the censoring weights at the 99.9th percentile (trunc = 0.999 in sim/mc_pilot.R).
-# The untruncated run (trunc = 1) exists only in the earlier pilot (design 'pilot', same datasets for both
-# runs): trunc_gap is the largest difference between the two runs' mean outcome risk differences, over both
-# scenarios.
+# The pilot500 runs of the primary analysis and of the no-IPCW run capped the censoring weights at the 99.9th
+# percentile (trunc = 0.999 in sim/mc_pilot.R). The untruncated run on the same datasets (design
+# pilot500_notrunc) is compared with the capped primary run in its paired file: cap_diff is the largest paired
+# mean difference in the outcome risk difference over both scenarios, cap_z the largest |z| of those
+# differences, and cap_se the largest relative change in the empirical SE (percent).
+pw <- read.csv(here::here('sim', 'results', 'pilot500_notrunc_paired.csv'))
+pw <- pw[pw$outcome == 't_outcome', ]
+stopifnot(nrow(pw) == 2, length(unique(pw$n_rep)) == 1)
+cap_n <- unique(pw$n_rep)
+cap_diff <- max(abs(pw$mean_diff))
+cap_z <- max(abs(pw$z_diff))
+cap_se <- 100 * max(abs(pw$se_ratio - 1))
+stopifnot(cap_diff < 1e-4, cap_z < 2)
+# Lagged weights (Timing section) were run only in the earlier 100-dataset pilot, which also holds a primary
+# run on the same datasets: lag_gap is the largest difference between the two runs' mean outcome risk
+# differences over both scenarios.
 pl <- read.csv(here::here('sim', 'results', 'pilot_summary.csv'))
-pl <- pl[pl$outcome == 't_outcome' & pl$run_id %in% c('primary', 'notrunc'), ]
+pl <- pl[pl$outcome == 't_outcome' & pl$run_id %in% c('primary', 'lagged'), ]
 pl_n <- unique(pl$n_rep)
 pl <- reshape(pl[, c('scenario', 'run_id', 'mean_rd')], idvar = 'scenario', timevar = 'run_id',
               direction = 'wide')
-trunc_gap <- max(abs(pl$mean_rd.notrunc - pl$mean_rd.primary))
-stopifnot(nrow(pl) == 2, length(pl_n) == 1, trunc_gap < 1e-4)
+lag_gap <- max(abs(pl$mean_rd.lagged - pl$mean_rd.primary))
+stopifnot(nrow(pl) == 2, length(pl_n) == 1)
 stopifnot(se_lo <= se_hi) # the sentence reads low to high: protective, then null
 ```
 
@@ -145,7 +157,8 @@ remaining uncensored to the *start* of the interval.
 Both are approximations to a continuous-time process observed in discrete intervals; they differ in how
 they treat censoring and outcomes that occur in the same interval. The library's default
 (`lag_wt = FALSE`) is the through-interval weight; the lagged version is available as a sensitivity
-analysis. In our simulations the two estimates of the outcome risk difference differed by at most 0.0001. With wider intervals,
+analysis. In a pilot of `r pl_n` simulated datasets the mean estimates of the outcome risk difference
+differed by at most `r sprintf('%.5f', lag_gap)`. With wider intervals,
 or a strong association between initiation and outcome risk within an interval, they can differ, and the
 result should be shown both ways.
 
@@ -208,10 +221,12 @@ with them (protective and null scenarios). At the sample size of the simulation 
 because bias does not shrink with sample size while variance does, the weighted estimator should have the
 smaller error in the large cohorts typical of claims data.
 
-These simulations capped the censoring weights at the 99.9th percentile, the library default at the time;
-the primary analysis in this book applies no cap. In an earlier pilot of `r pl_n` datasets, the capped and
-uncapped runs gave mean estimates of the outcome risk difference that differed by at most
-`r sprintf('%.5f', trunc_gap)`, so the cap is not what drives the comparisons above.
+The comparison with the no-weights run used the primary run with the weights capped at the 99.9th percentile,
+the library's previous default; the primary analysis in this book applies no cap. The untruncated run on the
+same `r cap_n` datasets gave the same answer: over both scenarios the paired mean difference in the outcome
+risk difference was at most `r sprintf('%.5f', cap_diff)` in absolute value ($|z|$ at most
+`r sprintf('%.1f', cap_z)`) and the empirical standard error changed by at most
+`r sprintf('%.1f', cap_se)`%, so the cap is not what drives the comparisons above.
 
 ## Summary
 

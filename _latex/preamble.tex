@@ -1,12 +1,17 @@
 % Book PDF preamble (format: pdf in _quarto.yml).
 % Wrap long lines in code and in printed output instead of running into the margin.
 \usepackage{fvextra}
-\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,breaknonspaceingroup,commandchars=\\\{\}}
-\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines,breakanywhere}
+% Code and printed output are set in \footnotesize so that lines of up to about 98 characters fit the text
+% width without wrapping; the chapters format their code to that width.
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,breaknonspaceingroup,fontsize=\footnotesize,commandchars=\\\{\}}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines,breakanywhere,fontsize=\footnotesize}
 % Tables: smaller type, and underscores in column names may break, so wide tables (protocol, notation,
 % clone examples, data.frame output with long names) fit the text width.
 \usepackage{etoolbox}
-\AtBeginEnvironment{longtable}{\footnotesize\renewcommand{\_}{\textunderscore\allowbreak}}
+% \tblfont is the table type size; a chapter can enlarge it for one table by wrapping the table in
+% {\renewcommand{\tblfont}{\small} ... } (raw LaTeX blocks).
+\newcommand{\tblfont}{\footnotesize}
+\AtBeginEnvironment{longtable}{\tblfont\renewcommand{\_}{\textunderscore\allowbreak}}
 % Floating tables (e.g. side-by-side kable(list(...)) output) stay where the code puts them, so a table is
 % not moved above the rest of the code chunk that prints it.
 \usepackage{float}

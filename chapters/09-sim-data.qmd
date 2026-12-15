@@ -85,6 +85,7 @@ Three features matter for what follows.
 
 ```{r}
 #| label: scenarios
+#| echo: false
 knitr::kable(
   data.frame(
     scenario = names(scen),
@@ -135,8 +136,20 @@ same day count as the outcome, which matches the tie rule used by the pipeline (
 ```{r truth}
 ```
 
-```{r truth-table}
-knitr::kable(tr, digits = 4, caption = sprintf('True day-%d risks by strategy (outcome = outcome CIF; death = all-cause)', i_study$horizon))
+```{r}
+#| label: truth-table
+#| echo: false
+knitr::kable(
+  tr,
+  digits = 4,
+  caption = sprintf(
+    'True day-%d risks by strategy (outcome = outcome CIF; death = all-cause)',
+    i_study$horizon
+  )
+)
+```
+
+```{r truth-rd}
 round(truth_rd, 4)
 ```
 
@@ -201,9 +214,11 @@ naive_rd = diff(naive$risk)   # initiators minus non-initiators
 
 set.seed(seed_data)
 d_s1 = f_sim_gen(scen[['S1_null']], N)
-naive_s1 = d_s1[, .(risk = mean(t_outcome <= H)), keyby = .(initiated_by_deadline = t_trt <= g_dl)]
+naive_s1 = d_s1[, .(risk = mean(t_outcome <= H)),
+                keyby = .(initiated_by_deadline = t_trt <= g_dl)]
 naive_rd_s1 = diff(naive_s1$risk)
-round(c(naive_S2 = naive_rd, truth_S2 = truth_rd[['end']], naive_S1 = naive_rd_s1, truth_S1 = 0), 4)
+round(c(naive_S2 = naive_rd, truth_S2 = truth_rd[['end']],
+        naive_S1 = naive_rd_s1, truth_S1 = 0), 4)
 ```
 
 In the worked example the naive difference, `r sprintf('%.4f', naive_rd)`, has the same sign as the true risk

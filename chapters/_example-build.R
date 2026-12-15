@@ -1,10 +1,12 @@
-# Steps of the worked example whose results are shared between chapters 9-12. Each section is displayed and
-# run in the chapter that explains it (knitr::read_chunk); a chapter that only uses a result runs the section
-# in a hidden chunk. f_cache() returns the saved result from cache_dir, or runs the code and saves it, so the
-# expensive steps (truth, data, panels, bootstrap) run once per cache key. Requires _example-settings.R.
+# Steps of the worked example whose results are shared between chapters 9-12. Each section is
+# displayed and run in the chapter that explains it (knitr::read_chunk); a chapter that only
+# uses a result runs the section in a hidden chunk. f_cache() returns the saved result from
+# cache_dir, or runs the code and saves it, so the expensive steps (truth, data, panels,
+# bootstrap) run once per cache key. Requires _example-settings.R.
 
 ## ---- truth ----
-dl = strategies[strategies$strategy == 'deadline', ]   # deadline and final window come from the strategy table
+# deadline and final window come from the strategy table
+dl = strategies[strategies$strategy == 'deadline', ]
 tr = f_cache('truth', {
   set.seed(seed_truth)
   f_sim_truth(p, H = i_study$horizon, grace = dl$grace, final_window = dl$final_window)
@@ -27,15 +29,20 @@ cl = f_clone(d, outcome = 't_outcome', type = 'deadline', grace = dl$grace)
 
 ## ---- panels-all ----
 panel_dir = file.path(cache_dir, 'panels')
-chk = f_cache('panel_checks', f_prepare_panels(d, strategies, outcomes, panel_dir, keep = c('L1', 'age')))
+chk = f_cache(
+  'panel_checks',
+  f_prepare_panels(d, strategies, outcomes, panel_dir, keep = c('L1', 'age'))
+)
 
 ## ---- estimate-one ----
 # note the authors favor a non-standard R package `fastglm` to speed computation
 # the f_estimate() can be easily modified to other models, or glm()
 std_pop = d[, .(id, L1, age)]
 dl = strategies[strategies$strategy == 'deadline', ]
-spec_dl = list(strategy = 'deadline', type = 'deadline', grace = dl$grace, final_window = dl$final_window,
-               outcome = 't_outcome')
+spec_dl = list(
+  strategy = 'deadline', type = 'deadline', grace = dl$grace, final_window = dl$final_window,
+  outcome = 't_outcome'
+)
 e = f_cache('fit_deadline_t_outcome',
             f_estimate(file.path(panel_dir, 'panel_deadline_t_outcome.rds'), spec_dl,
                        om_vars = c('L1', 'age'), ipw_vars = c('L1', 'age'), std_pop = std_pop,
@@ -43,8 +50,9 @@ e = f_cache('fit_deadline_t_outcome',
 
 ## ---- estimate-never ----
 pf_nv = file.path(panel_dir, 'panel_never_t_outcome.rds')
+spec_nv = list(strategy = 'never', type = 'never', grace = NA, outcome = 't_outcome')
 e_nv  = f_cache('fit_never_t_outcome',
-                f_estimate(pf_nv, list(strategy = 'never', type = 'never', grace = NA, outcome = 't_outcome'),
+                f_estimate(pf_nv, spec_nv,
                            om_vars = c('L1', 'age'), ipw_vars = c('L1', 'age'), std_pop = std_pop,
                            ipcw = TRUE, keep_weights = TRUE))
 

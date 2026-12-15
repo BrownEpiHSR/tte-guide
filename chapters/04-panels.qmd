@@ -83,16 +83,39 @@ g_deadline <- f_grid(
   interval = 30,
   horizon = 1080
 )
+```
 
-knitr::kable(
-  list(
-    g_never[is_baseline == FALSE & t_int_end <= 450,
-      .(t_int_srt, t_int_end, width = t_int_end - t_int_srt + 1)],
-    g_deadline[is_baseline == FALSE & t_int_end <= 450,
-      .(t_int_srt, t_int_end, width = t_int_end - t_int_srt + 1)]
-  ),
-  caption = 'First intervals of each grid: never (left) and deadline (right)'
+```{r}
+#| label: grids-table
+#| echo: false
+#| results: asis
+# One pandoc grid table, so that the header can group the columns by strategy (a pipe table has a single
+# header row). Cells are padded to a common width and the first header row spans three columns per strategy.
+k_n <- g_never$is_baseline == FALSE & g_never$t_int_end <= 450
+k_d <- g_deadline$is_baseline == FALSE & g_deadline$t_int_end <= 450
+gn <- g_never[k_n, .(t_int_srt, t_int_end, width = t_int_end - t_int_srt + 1)]
+gd <- g_deadline[k_d, .(t_int_srt, t_int_end, width = t_int_end - t_int_srt + 1)]
+m <- matrix('', nrow = nrow(gn), ncol = 6)
+m[, 1:3] <- as.character(unlist(gn))
+m[seq_len(nrow(gd)), 4:6] <- as.character(unlist(gd))
+cell <- matrix(formatC(m, width = 6, flag = '-'), ncol = 6)
+edge <- paste0('+', paste(rep(strrep('-', 8), 6), collapse = '+'), '+')
+head_edge <- paste0('+', paste(rep(paste0(':', strrep('=', 6), ':'), 6), collapse = '+'), '+')
+cat(
+  edge,
+  paste0('| ', formatC('never', width = 24, flag = '-'), ' | ', formatC('deadline', width = 24, flag = '-'), ' |'),
+  edge,
+  paste0('| ', paste(formatC(rep(c('Start', 'End', 'Width'), 2), width = 6, flag = '-'), collapse = ' | '), ' |'),
+  head_edge,
+  as.vector(rbind(paste0('| ', apply(cell, 1, paste, collapse = ' | '), ' |'), edge)),
+  '',
+  ': First intervals of each grid: never (left) and deadline (right)',
+  sep = '\n'
 )
+```
+
+```{r}
+#| label: grids-count
 # number of intervals to day 1080 (excluding the baseline row)
 c(never = nrow(g_never) - 1, deadline = nrow(g_deadline) - 1)
 ```
@@ -152,7 +175,11 @@ cl_deadline <- f_clone(
 cols <- c('t_int_srt', 't_int_end', 'ptime', 'int_event', 'int_art')
 p_never <- f_panel(cl_never, g_never)[is_baseline == FALSE, ..cols]
 p_deadline <- f_panel(cl_deadline, g_deadline)[is_baseline == FALSE, ..cols]
+```
 
+```{r}
+#| label: toy-panel-print
+#| echo: false
 knitr::kable(p_never[t_int_srt >= 241], caption = 'Never clone of B, from day 241')
 knitr::kable(p_deadline[t_int_srt >= 241], caption = 'Deadline clone of B, from day 241')
 ```

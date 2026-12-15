@@ -18,8 +18,12 @@ and @dahabreh2024jama place it within the broader requirements for causal infere
 from observational studies. The protocol has a small number of components, and every analytic choice in
 this book traces back to one of them.
 
+```{=latex}
+{\renewcommand{\tblfont}{\small}
+```
+
 | Protocol component | Target trial | Running example in this book |
-|---|---|---|
+|--------------|-----------------------|------------------------------------------------------|
 | Eligibility | Who could be enrolled | People entering the cohort at an index date (for example, an admission), untreated at that date and free of the outcome |
 | Treatment strategies | What each arm is asked to do | (1) *deadline*: initiate treatment by day $g = 360$; (2) *never*: do not initiate during follow-up |
 | Assignment | Random, at time zero | Emulated: every eligible person is consistent with both strategies at time zero (see below) |
@@ -28,6 +32,10 @@ this book traces back to one of them.
 | Outcome | Measured the same way in both arms | First occurrence of the outcome; death is a competing event |
 | Causal contrast | Intention-to-treat or per-protocol effect | The effect of following each strategy (the observational analogue of a per-protocol effect; see @sec-estimands) |
 | Analysis plan | Pre-specified | Clone, censor, weight; standardized cumulative incidence; paired Bayesian bootstrap |
+
+```{=latex}
+}
+```
 
 Writing the table forces three explicit decisions: what time zero is, what each strategy
 asks of a person over time, and which quantity is being compared. The rest of Part I is about the

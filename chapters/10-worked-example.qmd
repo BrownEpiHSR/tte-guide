@@ -5,6 +5,15 @@
 #| include: false
 knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
 knitr::read_chunk(here::here('chapters', '_example-build.R'))
+# Simulation results quoted in "Comparing with the truth" (sim/mc_pilot.R, design pilot500_notrunc): the
+# untruncated run, outcome CIF risk difference at day 1080; pilot_z is the largest |bias| against
+# deadline_end in Monte Carlo SEs (zadj_end) over the null and protective scenarios.
+pilot <- read.csv(here::here('sim', 'results', 'pilot500_notrunc_summary.csv'))
+pilot <- pilot[pilot$run_id == 'notrunc' & pilot$outcome == 't_outcome', ]
+stopifnot(nrow(pilot) == 2, length(unique(pilot$n_rep)) == 1)
+pilot_n <- unique(pilot$n_rep)
+pilot_z <- max(abs(pilot$zadj_end))
+stopifnot(pilot_z < 2)
 ```
 
 This chapter runs the whole pipeline on the simulated data of @sec-sim-data, one step at a time, and ends by
@@ -34,6 +43,30 @@ Weighted cause-specific Poisson models give the rates of the outcome and of deat
 (@sec-cif). Uncertainty comes from a person-level Bayesian bootstrap, paired across the two arms
 (@sec-bootstrap).
 
+```{mermaid}
+%%| label: fig-workflow
+%%| fig-width: 6.3
+%%| fig-cap: "The steps of the pipeline and the function that does each. Steps 4 to 7 are done by f_estimate() for one strategy and outcome; the bootstrap repeats them in every replicate."
+%%{init: {"flowchart": {"rankSpacing": 25, "nodeSpacing": 30}}}%%
+flowchart TD
+  subgraph R1[" "]
+    direction LR
+    A["1. Data<br/>f_sim_gen()"] --> B["2. Clone<br/>f_clone()"] --> C["3. Panels<br/>f_grid()<br/>f_panel()"]
+  end
+  subgraph R2[" "]
+    direction LR
+    D["4. Censoring models<br/>f_ipcw_deadline()<br/>f_ipcw_pooled()"] --> E["5. Weights<br/>f_estimate()"] --> F["6. Rate models<br/>f_fit_glm()"]
+  end
+  subgraph R3[" "]
+    direction LR
+    G["7. Standardized CIF<br/>f_cif_std()"] --> H["8. Bootstrap<br/>f_bb_tab()<br/>f_run_bootstrap()"] --> I["9. Contrasts<br/>f_effect_draws()<br/>f_effect_summary()"]
+  end
+  R1 --> R2 --> R3
+  style R1 fill:none,stroke:none
+  style R2 fill:none,stroke:none
+  style R3 fill:none,stroke:none
+```
+
 The code needs R 4.1 or later and the CRAN packages `data.table`, `tibble`, `fastglm`, `here` and
 `knitr`, plus `splines` and `parallel`, which come with R.
 
@@ -52,8 +85,13 @@ The strategy table is the single definition of each strategy. `final_window` is 
 interval that ends at the deadline (@sec-panels). Later code reads the deadline and the window from this
 table rather than repeating the numbers.
 
-```{r strategies}
+```{r}
+#| label: strategies-table
+#| echo: false
 knitr::kable(strategies)
+```
+
+```{r strategies}
 g_dl  = strategies$grace[strategies$strategy == 'deadline']
 fw_dl = strategies$final_window[strategies$strategy == 'deadline']
 ```
@@ -93,8 +131,16 @@ interval is the **decision interval**, the only place where the deadline censori
 (@sec-weights).
 
 ```{r grid}
-knitr::kable(f_grid('deadline', grace = g_dl, final_window = fw_dl)[c(1:3, 8:11)],
-             caption = 'Selected rows of the deadline grid (row 1 is the (0,0) bookkeeping row)')
+grid_dl = f_grid('deadline', grace = g_dl, final_window = fw_dl)
+```
+
+```{r}
+#| label: grid-table
+#| echo: false
+knitr::kable(
+  grid_dl[c(1:3, 8:11)],
+  caption = 'Selected rows of the deadline grid (row 1 is the (0,0) bookkeeping row)'
+)
 ```
 
 `f_panel()` gives each clone one record per interval it entered, with the days of follow-up it contributed
@@ -104,7 +150,7 @@ with the clone's flags (@sec-panels).
 
 ```{r panel}
 #| results: hide
-pnl = f_panel(cl, f_grid('deadline', grace = g_dl, final_window = fw_dl), keep = c('L1', 'age'))
+pnl = f_panel(cl, grid_dl, keep = c('L1', 'age'))
 f_panel_checks(pnl, cl)
 ```
 
@@ -180,8 +226,16 @@ r1 = res[outcome == 't_outcome' & t_int_end == i_study$horizon & measure == 'cif
 cmp = data.frame(
   scenario = scenario,
   est_rd = r1$rd, ci_lo = r1$rd_lo, ci_hi = r1$rd_hi,
-  truth_rd_end = truth_rd[['end']], truth_rd_window = truth_rd[['window']], truth_rd_any = truth_rd[['any']],
-  covered_end = r1$rd_lo <= truth_rd[['end']] && truth_rd[['end']] <= r1$rd_hi)
+  truth_rd_end = truth_rd[['end']],
+  truth_rd_window = truth_rd[['window']],
+  truth_rd_any = truth_rd[['any']],
+  covered_end = r1$rd_lo <= truth_rd[['end']] && truth_rd[['end']] <= r1$rd_hi
+)
+```
+
+```{r}
+#| label: compare-table
+#| echo: false
 knitr::kable(cmp, digits = 4)
 ```
 
@@ -189,8 +243,9 @@ The estimate is compared with `truth_rd_end`, the true risk difference for the n
 that the pipeline targets. In this dataset the interval
 `r if (cmp$covered_end) "covers" else "does not cover"` it. One dataset can show a gross error but not a
 small bias, and it says nothing about how often the interval covers the truth: that takes many datasets.
-Over 500 simulated datasets of this kind the point estimate showed no detectable bias for `truth_rd_end`
-(|z| < 2 in the null and the protective scenario; @sec-estimands).
+Over `r pilot_n` simulated datasets of this kind, analysed as here with no cap on the weights, the point
+estimate showed no detectable bias for `truth_rd_end` (|z| at most `r sprintf('%.1f', pilot_z)` in the null
+and the protective scenario; @sec-estimands).
 
 The other two columns are not targets of this pipeline. `truth_rd_window` and `truth_rd_any` are larger in
 magnitude because under them late initiators start treatment earlier than day `r g_dl`. The gap between them

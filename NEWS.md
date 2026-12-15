@@ -6,6 +6,8 @@
   - Execution results frozen (`_freeze/`)
   - Monte Carlo pilots in `sim/`: point-estimate bias in S1 (null) and S2 (protective), R = 100 and R = 500
     per scenario, the latter with independent seeds and a no-IPCW comparison
+  - Simulation check of the untruncated default: the R = 500 pilot rerun without the weight cap on the same
+    datasets (`pilot500_notrunc`), paired with the capped run; the text quoting the pilot now cites this run
   - Site published with GitHub Pages (built by a GitHub Action); function links in code chunks work online
   - Licence (code MIT, text and figures CC BY 4.0) and `CITATION.cff` added
   - Function library checks and output (no change to estimates or analytic defaults):
@@ -19,6 +21,10 @@
       bounds were `NA` before)
   - Ch. 9 (simulated data) rewritten: the data-generating process, scenarios, the truth, and a naive comparison
     under S2 and S1
+  - Presentation pass on chapters 1-12 (no change to estimates or analytic defaults): code that only
+    formats output is hidden, tables and figures reworked for HTML and PDF, a workflow diagram in ch. 10,
+    smaller code font in the PDF. The three example files were reformatted to 98 columns, which changes the
+    cache key (new key `50b8067b7bb3`); the rebuilt cache is identical, object by object, to the previous one
   - Ch. 12 (reporting) rewritten: cohort and clone tables, risk curves, contrasts at the horizon, result
     sentence, small cells and a reporting checklist
   - `dplyr` no longer loaded by the function library (it was never used; estimates unchanged)

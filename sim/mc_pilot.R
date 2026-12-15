@@ -32,6 +32,12 @@ designs <- list(
   pilot500 = list(
     seed_base = c(S1_null = 5000L, S2_protective = 15000L),
     run_ids = c('primary', 'noipcw')
+  ),
+  # Same seed bases as pilot500, so repetition r simulates the same dataset: the untruncated run (the library
+  # default since task 024) is paired with pilot500's primary (trunc = 0.999) within repetition.
+  pilot500_notrunc = list(
+    seed_base = c(S1_null = 5000L, S2_protective = 15000L),
+    run_ids = 'notrunc'
   )
 )
 if (!design %in% names(designs)) {

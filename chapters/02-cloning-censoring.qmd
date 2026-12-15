@@ -15,8 +15,12 @@ differences in the rules change the estimand.
 
 Event times are measured in whole days from time zero, day 0. For person $i$:
 
+```{=latex}
+{\renewcommand{\tblfont}{\small}
+```
+
 | Symbol | Column | Meaning |
-|---|---|---|
+|-----------|--------------|------------------------------------------------------|
 | $t_i^{A}$ | `t_trt` | Day of treatment initiation; $\infty$ (`Inf`) if not observed to initiate |
 | $t_i^{Y}$ | `t_outcome` | Day of the outcome, if it occurred before death; otherwise $\infty$ |
 | $t_i^{M}$ | `t_death` | Day of death; otherwise $\infty$ |
@@ -25,6 +29,10 @@ Event times are measured in whole days from time zero, day 0. For person $i$:
 | $g$ | `grace` | Deadline of the deadline strategy (day 360) |
 | $a$ | `strategy` | Assigned strategy, `never` or `deadline` |
 | $\tilde T_i^{a}$ | `time` | Last day of follow-up of the clone of person $i$ in strategy $a$ |
+
+```{=latex}
+}
+```
 
 `Inf` is R's value for infinity and here means "did not happen". A missing value (`NA`) is never a valid
 event time: it means the data are incomplete, and the code stops so the value can be checked.
@@ -44,6 +52,11 @@ strategies <- tibble::tribble(
   'never'    , 'never'    , NA     , NA            ,
   'deadline' , 'deadline' , 360    , 120
 )
+```
+
+```{r}
+#| label: strategy-table-print
+#| echo: false
 knitr::kable(strategies)
 ```
 
@@ -114,10 +127,52 @@ clones <- data.table::rbindlist(list(
   never = f_clone(toy, outcome = 't_outcome', type = 'never'),
   deadline = f_clone(toy, outcome = 't_outcome', type = 'deadline', grace = 360)
 ), idcol = 'strategy')
+```
 
+```{r}
+#| label: toy-people-print
+#| echo: false
 knitr::kable(clones[order(id, strategy), .(
   id, strategy, t_trt, time, event, cens_death, cens_art, cens_end
 )])
+```
+
+```{r}
+#| label: fig-trajectories
+#| echo: false
+#| fig-cap: 'Follow-up of the clones of the six people, one panel per strategy. Each line runs from time zero to the end of the clone''s follow-up, which is an outcome (triangle), a death (cross), artificial censoring (bar) or the horizon (open circle). A diamond marks initiation when the clone is still followed on that day. The dotted line is the deadline, day 360.'
+#| fig-width: 7
+#| fig-height: 3.8
+#| fig-pos: 'H'
+ypos <- setNames(rev(seq_along(toy$id)), toy$id)
+cl_col <- c(outcome = '#D55E00', death = 'black', censor = '#0072B2', end = 'grey40')
+cl_pch <- c(outcome = 17, death = 4, censor = 124, end = 1)
+layout(matrix(c(1, 2, 3, 3), nrow = 2, byrow = TRUE), heights = c(4.4, 1))
+for (s in c('never', 'deadline')) {
+  cs <- clones[strategy == s]
+  par(mar = c(4, 2.5, 2, 0.5))
+  plot(NA, xlim = c(0, 1100), ylim = c(0.5, nrow(toy) + 0.5), xaxt = 'n', yaxt = 'n', bty = 'l',
+       xlab = 'Days since time zero', ylab = '', main = paste(s, 'clones'), cex.main = 1)
+  axis(1, at = c(0, 360, 720, 1080))
+  axis(2, at = ypos, labels = names(ypos), las = 1, tick = FALSE)
+  abline(v = 360, lty = 3)
+  segments(0, ypos[cs$id], cs$time, ypos[cs$id], lwd = 2, col = 'grey70')
+  end_type <- data.table::fcase(
+    cs$event == 1L, 'outcome',
+    cs$cens_death == 1L, 'death',
+    cs$cens_art == 1L, 'censor',
+    default = 'end'
+  )
+  points(cs$time, ypos[cs$id], pch = cl_pch[end_type], col = cl_col[end_type], lwd = 2, cex = 1.3)
+  ini <- cs[is.finite(t_trt) & t_trt < time]
+  points(ini$t_trt, ypos[ini$id], pch = 18, col = '#009E73', cex = 1.5)
+}
+par(mar = c(0, 0, 0, 0))
+plot.new()
+legend('center', ncol = 3, bty = 'n', cex = 0.9,
+       legend = c('Outcome', 'Death', 'Artificial censoring', 'Horizon', 'Initiation'),
+       pch = c(cl_pch[c('outcome', 'death', 'censor', 'end')], 18),
+       col = c(cl_col[c('outcome', 'death', 'censor', 'end')], '#009E73'), pt.lwd = 2)
 ```
 
 - **A** initiates on day 45. The never clone is censored on day 45. The deadline clone has followed its

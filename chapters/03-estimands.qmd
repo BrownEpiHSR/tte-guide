@@ -3,22 +3,14 @@
 ```{r}
 #| label: setup
 #| include: false
-# Simulation results quoted in "How far apart are the strategies?": S2 (protective), primary CCW run,
-# outcome CIF risk difference at day 1080 (sim/mc_pilot.R, design pilot500).
-mc = read.csv(here::here('sim', 'results', 'pilot500_summary.csv'))
-mc = mc[mc$scenario == 'S2_protective' & mc$run_id == 'primary' & mc$outcome == 't_outcome', ]
-stopifnot(nrow(mc) == 1)
-# The pilot500 runs capped the censoring weights at the 99.9th percentile (trunc = 0.999 in sim/mc_pilot.R).
-# The untruncated run (trunc = 1) exists only in the earlier pilot (design 'pilot', same datasets for both
-# runs): trunc_gap is the largest difference between the two runs' mean outcome risk differences, over both
-# scenarios.
-pl = read.csv(here::here('sim', 'results', 'pilot_summary.csv'))
-pl = pl[pl$outcome == 't_outcome' & pl$run_id %in% c('primary', 'notrunc'), ]
-pl_n = unique(pl$n_rep)
-pl = reshape(pl[, c('scenario', 'run_id', 'mean_rd')], idvar = 'scenario', timevar = 'run_id',
-             direction = 'wide')
-trunc_gap = max(abs(pl$mean_rd.notrunc - pl$mean_rd.primary))
-stopifnot(nrow(pl) == 2, length(pl_n) == 1, trunc_gap < 1e-4)
+# Simulation results quoted in "How far apart are the strategies?": S2 (protective), untruncated CCW run (the
+# default, trunc = 1), outcome CIF risk difference at day 1080 (sim/mc_pilot.R, design pilot500_notrunc), and
+# its paired comparison with the run capped at the 99.9th percentile on the same datasets (pilot500, primary).
+mc = read.csv(here::here('sim', 'results', 'pilot500_notrunc_summary.csv'))
+mc = mc[mc$scenario == 'S2_protective' & mc$run_id == 'notrunc' & mc$outcome == 't_outcome', ]
+pw = read.csv(here::here('sim', 'results', 'pilot500_notrunc_paired.csv'))
+pw = pw[pw$scenario == 'S2_protective' & pw$outcome == 't_outcome', ]
+stopifnot(nrow(mc) == 1, nrow(pw) == 1, pw$n_rep == mc$n_rep)
 ```
 
 A strategy such as "initiate treatment by day 360" seems complete. It is not. It says *whether* everyone
@@ -133,10 +125,12 @@ Over `r mc$n_rep` simulated datasets of 20,000 people, the mean CCW estimate was
 the natural-strategy truth. Its average distance from the other two truths was about
 `r round(abs(mc$zadj_window))` and `r round(abs(mc$zadj_any))` standard errors of that mean (allowing for
 simulation error in the truths). The pipeline recovers the strategy it implements, and that strategy is not
-interchangeable with the stochastic ones. These runs capped the censoring weights at the 99.9th percentile;
-the primary analysis in this book applies no cap (@sec-weights). In an earlier pilot of `r pl_n` datasets,
-the capped and uncapped runs gave mean estimates of the outcome risk difference that differed by at most
-`r sprintf('%.5f', trunc_gap)`.
+interchangeable with the stochastic ones. These runs applied no cap to the censoring weights, as in the
+primary analysis of this book (@sec-weights). Analysing the same datasets with the weights capped at the
+99.9th percentile, the library's previous default, changed the estimate of the outcome risk difference by
+`r sprintf('%.6f', pw$mean_diff)` on average (uncapped minus capped; paired
+$z = `r sprintf('%.1f', pw$z_diff)`$). The largest change in any one dataset was
+`r sprintf('%.4f', pw$max_abs_diff)`.
 
 Two cautions about this simulation. It favours the final-interval approximation: treatment acts at full
 strength immediately after initiation, so recent initiators are good stand-ins for initiation at day $g$.
