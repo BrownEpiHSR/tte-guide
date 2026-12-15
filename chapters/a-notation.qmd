@@ -33,10 +33,13 @@ zero (day 0). $\infty$ (`Inf` in code) means "did not happen".
 | $t_i^{M}$ | `t_death` | Day of death |
 | $t_i^{E}$ | `t_end` | Last day of available data |
 | $t_i^{C,a}$ | (`cens_art` day) | Day the clone in strategy $a$ is artificially censored |
-| $X_i^{a}$ | `time` | End of follow-up of the clone of person $i$ in strategy $a$ |
+| $\tilde T_i^{a}$ | `time` | End of follow-up of the clone of person $i$ in strategy $a$ |
 | $e_{ik}^{a}$ | `ptime` | Observed exposure (days) of that clone in interval $k$ |
 | $T_i^{A}$ | (simulation: `T_v`) | Natural (latent) initiation time, the day person $i$ would initiate without intervention |
 | $T_i^{*}$ | | Initiation time under a strategy |
+
+Note: $\tilde T_i^{a}$ (observed follow-up of a clone) and $T_i^{A}$ (latent initiation time) are different
+quantities.
 
 ## Models and weights
 

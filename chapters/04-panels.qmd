@@ -7,12 +7,14 @@ knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
 source(here::here('R', 'ccw_functions.R'))
 ```
 
-After cloning (@sec-cloning), each clone is one row: a follow-up time $X_i^{a}$ and one of four ways it ended.
-The models in the following chapters need more structure than that. Censoring weights change over
+After cloning (@sec-cloning), each clone is one row: a follow-up time $\tilde T_i^{a}$ and one of four ways it
+ended. The models in the following chapters need more structure than that. Censoring weights change over
 follow-up, outcome rates change with time since time zero, and time-updated covariates must be attached to
 the time at which they were measured. This chapter splits each clone's follow-up into **intervals** and
 explains the bookkeeping that makes the later chapters work: what an interval is, how much person-time a
-clone contributes to it, and why the deadline strategy uses one wide interval.
+clone contributes to it, and why the deadline strategy uses one wide interval. Daily intervals are tempting
+for simplicity, but they are computationally heavy and would make the last interval before the deadline a
+single day, on which initiation is rare.
 
 ## Intervals as inclusive day ranges
 
@@ -23,7 +25,7 @@ between strategies, as described below.) Three quantities describe an interval a
 
 $$
 w_k = u_k - l_k + 1, \qquad
-e_{ik}^{a} = \min\left(u_k,\ X_i^{a}\right) - \left(l_k - 1\right), \qquad
+e_{ik}^{a} = \min\left(u_k,\ \tilde T_i^{a}\right) - \left(l_k - 1\right), \qquad
 m_k = \frac{l_k + u_k}{2}.
 $$
 
@@ -34,7 +36,7 @@ $$
   The same arithmetic applies whether follow-up ended with an event or with censoring.
 - The **midpoint** $m_k$ locates the interval on the follow-up clock.
 
-A clone has a record for every interval it entered, that is, every interval with $l_k \le X_i^{a}$. The
+A clone has a record for every interval it entered, that is, every interval with $l_k \le \tilde T_i^{a}$. The
 record for the interval in which follow-up ended carries the end-of-follow-up flag (`int_event`, `int_death`,
 `int_art`, or `int_end`); all earlier records carry zeros. Exposure is counted in days because event dates
 are recorded in days. It is a statement about day-level follow-up, not a claim to know when within a day an
@@ -100,7 +102,7 @@ interval, and 24 thirty-day intervals after the deadline. The grids differ, but 
 ends that matter: day 360, every 30 days after it, and the horizon. Risks are always compared on the same
 follow-up day, never on the same interval index.
 
-## What the wide interval buys, and what it costs
+## The trade-off of wide intervals
 
 The wide interval is there for the deadline censoring model (@sec-weights). That model compares, among
 people still untreated at the start of the interval, those who initiate before the deadline with those who
@@ -164,7 +166,7 @@ until the outcome on day 500, in the interval 481 to 510, with 20 days of exposu
 Because every later step reads the panel, it is worth checking that the panel reproduces the clones
 exactly. `f_panel_checks()` verifies, for every clone with follow-up of at least one day, that
 
-- the exposures of its records sum to its follow-up time, $\sum_k e_{ik}^{a} = X_i^{a}$;
+- the exposures of its records sum to its follow-up time, $\sum_k e_{ik}^{a} = \tilde T_i^{a}$;
 - each of the four end-of-follow-up flags appears in its records exactly as often as on the clone (once or
   never);
 - the baseline bookkeeping rows carry no flags.

@@ -1,11 +1,13 @@
 # Target trials and why clone-censor-weight {#sec-why-ccw}
 
-Many questions in pharmacoepidemiology are about *when* to start a treatment, not only *whether* to start it.
+Many questions in pharmacoepidemiology are about *when* treatment starts, not only *whether* to start it.
 Should a newly admitted patient start a preventive drug within the first year, or not at all? Should a
-second-line therapy begin within 90 days of progression? Randomized trials of such questions are rare, so
-we try to answer them with routinely collected data. The questions sound simple, but they are among the
-easiest to get wrong in observational data. This chapter explains why, and why the clone-censor-weight
-(CCW) approach is one principled way to get them right.
+second-line therapy begin within 90 days of progression? Randomized trials of such questions are rare, so we
+try to answer them with routinely collected data. The questions sound simple, but the timing of initiation
+depends on many factors, some distant and some recent, and comparing people who initiated during a period
+with those who did not invites design errors such as immortal time bias, a self-inflicted injury of poor
+study design [@hernan2016jce]. This chapter explains why, and why the clone-censor-weight (CCW) approach is
+one principled way to get them right.
 
 ## The target trial
 
@@ -27,7 +29,7 @@ this book traces back to one of them.
 | Causal contrast | Intention-to-treat or per-protocol effect | The effect of following each strategy (the observational analogue of a per-protocol effect; see @sec-estimands) |
 | Analysis plan | Pre-specified | Clone, censor, weight; standardized cumulative incidence; paired Bayesian bootstrap |
 
-Writing the table forces three decisions that are often left implicit: what time zero is, what each strategy
+Writing the table forces three explicit decisions: what time zero is, what each strategy
 asks of a person over time, and which quantity is being compared. The rest of Part I is about the
 consequences of those decisions. Reporting should follow the TARGET guideline for observational studies
 that emulate a target trial [@cashin2025target].
@@ -60,9 +62,12 @@ group. Events in that period are attributed to the "untreated" group instead. Th
 often strongly [@suissa2008].
 
 **2. Start follow-up at day 360 (a landmark), classifying by treatment received by then.** This removes
-immortal time but changes the question. Outcomes in the first 360 days are discarded, people who died
-before day 360 are excluded, and the comparison is among those who survived to the landmark, conditional on
-their treatment history to that point. That is a valid answer to a different, narrower question.
+immortal time but changes the question. Outcomes in the first 360 days are discarded, people who died before
+day 360 are excluded, and the comparison is among those who survived to the landmark, conditional on their
+treatment history to that point. It answers a different, narrower question, and it is not free of bias:
+treatment by the landmark still depends on prognosis, so confounding must be adjusted for, and if treatment
+before the landmark affects survival to it, conditioning on survival can induce selection bias through
+unmeasured causes of survival and the outcome.
 
 **3. Treat initiation as a time-varying exposure in a survival model.** This compares treated and untreated
 person-time and yields a hazard ratio for *current* treatment. It does not compare the two strategies, and
@@ -76,17 +81,20 @@ above.
 
 ## The clone-censor-weight idea
 
-The approach was set out by @cain2010, who asked when to start antiretroviral therapy in people with HIV
-and compared regimes of the form "initiate treatment within $m$ months of the CD4 count first falling below
-a threshold". Their approach was to replicate each person once for every regime their data are
-consistent with, censoring each replicate when the data stop matching its regime, and inverse probability
-weighting; its technical appendix gives the identifying assumptions and the weights for such grace-period
-regimes. The same idea, later called clone-censor-weight, has since been applied to many questions about
-treatment timing [@hernan2018bmj; @maringe2020]. It resolves the ambiguity in three steps.
+Comparing treatment regimes by artificially censoring people when their data stop following a regime, and
+weighting those who remain, was described by @hernan2006dtr. @cain2010 applied it to the question of when to
+start antiretroviral therapy in people with HIV, comparing regimes of the form "initiate treatment within
+$m$ months of the CD4 count first falling below a threshold". @cain2010 replicated each person once for
+every regime their data are consistent with, censoring each replicate when the data stop matching its
+regime, and inverse probability weighting; their technical appendix gives the identifying assumptions and
+the weights for such grace-period regimes. The same idea, later called clone-censor-weight, has since been
+applied to many questions about treatment timing [@hernan2018bmj; @maringe2020]. It resolves the ambiguity
+in three steps.
 
 1. **Clone.** At time zero every eligible person is copied once per strategy. Each clone is assigned to
    one strategy, so both arms start with the same people, at the same time zero, with the same baseline
-   covariates, as they would after randomization.
+   covariates, so the arms are identical at baseline by construction. This is not randomization: who
+   initiates afterwards, and when, still depends on prognosis, which is what the weights address.
 2. **Censor.** Each clone is followed until its observed history becomes incompatible with its assigned
    strategy, and is then *artificially censored*. A clone in the never arm is censored when the person
    initiates; a clone in the deadline arm is censored at day $g$ if the person has not initiated by then.
@@ -116,8 +124,11 @@ CCW is not the only way to emulate a trial of treatment strategies with grace pe
   specify *when* within the grace period treatment starts (@sec-estimands), at the cost of modelling much
   more of the data.
 
-This book uses CCW because it keeps the whole cohort from time zero, needs models for treatment initiation
-and the outcome but not for how time-varying covariates evolve, and because each of its steps can be
-checked with diagnostics (@sec-diagnostics).
+This book uses CCW because it keeps the whole cohort from time zero and needs fewer models than the
+g-formula: models for initiation (for the weights) and for the outcome, in which time-varying covariates
+enter only as predictors. The g-formula must also model how those covariates evolve and simulate them.
+Some CCW assumptions can be checked with diagnostics, such as positivity, the behaviour of the weights and
+balance against the right target (@sec-diagnostics); others, above all no unmeasured confounding of
+initiation, cannot be checked from the data.
 @sec-cloning makes the cloning and censoring rules precise, and @sec-estimands shows that "initiate by day
 $g$" is less precise than it sounds.

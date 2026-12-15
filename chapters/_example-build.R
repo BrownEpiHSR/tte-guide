@@ -51,7 +51,7 @@ e_nv  = f_cache('fit_never_t_outcome',
 ## ---- bootstrap ----
 runs = tibble::tibble(
   run_id = 'primary', strategies = list(c('never', 'deadline')), outcomes = list(outcomes),
-  ipcw = TRUE, lag_wt = FALSE, trunc = 0.999, adj = TRUE, n_boot = B)
+  ipcw = TRUE, lag_wt = FALSE, trunc = 1, adj = TRUE, n_boot = B)
 
 ctx = f_make_ctx(std_pop = std_pop, runs = runs, strategies = strategies, panel_dir = panel_dir,
                  om_vars = c('L1', 'age'), ipw_vars = c('L1', 'age'))
@@ -80,12 +80,12 @@ res = f_cache('res', {
 })
 
 ## ---- trunc-sens ----
-# Point estimates of both arms under three truncation rules (the primary rule is 0.999; 1 = no cap).
+# Point estimates of both arms under three truncation rules (the primary rule is none, trunc = 1).
 pf_dl = file.path(panel_dir, 'panel_deadline_t_outcome.rds')
 spec_nv = list(strategy = 'never', type = 'never', grace = NA, outcome = 't_outcome')
 trunc_sens = f_cache('trunc_sensitivity', {
-  rules = c(0.99, 0.999, 1)
-  labels = c('99th percentile', '99.9th percentile (primary)', 'none')
+  rules = c(1, 0.999, 0.99)
+  labels = c('none (primary)', '99.9th percentile', '99th percentile')
   out = vector('list', length(rules))
   for (k in seq_along(rules)) {
     r_dl = f_estimate(pf_dl, spec_dl, om_vars = c('L1', 'age'), ipw_vars = c('L1', 'age'),

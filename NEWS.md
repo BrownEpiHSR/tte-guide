@@ -21,6 +21,11 @@
     under S2 and S1
   - Ch. 12 (reporting) rewritten: cohort and clone tables, risk curves, contrasts at the horizon, result
     sentence, small cells and a reporting checklist
+  - `dplyr` no longer loaded by the function library (it was never used; estimates unchanged)
+  - Notation: the clone's end of follow-up is now $\tilde T_i^{a}$ (was $X_i^{a}$) in ch. 2, ch. 4 and appendix A; no code change
+  - **Default changed:** censoring weights are no longer truncated (`f_estimate(trunc = 1)`, was `0.999`); truncation is a
+    sensitivity analysis. The worked example's primary horizon CIF risk difference moves from -0.0172 (-0.0260, -0.0099)
+    to -0.0171 (-0.0260, -0.0099). The Monte Carlo pilots in `sim/` set `trunc` explicitly and are unchanged
 
 ## Version 0.1 06/16/2026
   - Switch to BrownEpiHSR github

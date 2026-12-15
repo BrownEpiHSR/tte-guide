@@ -20,7 +20,6 @@
 # =============================================================================
 suppressPackageStartupMessages({
   library(data.table)
-  library(dplyr)
 })
 
 
@@ -491,8 +490,9 @@ f_panel_checks <- function(pnl, clones) {
 #                   Legacy form applies the through-interval weight to the same
 #                   interval (lag_wt = FALSE); lag_wt = TRUE is the sensitivity.
 #        natural  : none.
-#   2. Truncate weights at the `trunc` quantile of retained rows (re-estimated in
-#      every bootstrap replicate).
+#   2. Optionally truncate weights at the `trunc` quantile of retained rows
+#      (re-estimated in every bootstrap replicate). The default, trunc = 1, applies
+#      no cap; a cap is a sensitivity analysis (e.g. trunc = 0.999).
 #   3. Weighted Poisson/log rate models with offset log(ptime):
 #        primary outcome and death before the outcome.
 #        All-cause death panel: one model.
@@ -788,6 +788,8 @@ f_cif_std <- function(fit_d, fit_m, pop, om_vars, bb_pop, grid, tk, bk) {
 # ipw_vars: censoring-model covariates; used only if ipcw = TRUE
 # std_pop: data.table(id, om_vars) for ALL eligible people
 # bb_tab : NULL (point estimate) or data.table(id, bb)
+# trunc  : quantile of the retained rows' weights at which weights are capped. 1 (default) = no cap
+#          (the cap is the maximum); e.g. 0.999 = cap at the 99.9th percentile, a sensitivity analysis
 f_estimate <- function(
   file,
   spec,
@@ -797,7 +799,7 @@ f_estimate <- function(
   bb_tab = NULL,
   ipcw = TRUE,
   lag_wt = FALSE,
-  trunc = 0.999,
+  trunc = 1,
   tk = i_spline$tk,
   bk = i_spline$bk,
   keep_weights = FALSE,

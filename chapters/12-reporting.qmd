@@ -57,7 +57,9 @@ knitr::kable(tab1, caption = 'Baseline characteristics by initiation during the 
 
 Group 3 includes people who died or had the outcome before day `r g_dl` without initiating; the clones that
 are artificially censored at the deadline are the members of group 3 still alive, outcome-free and observed
-on that day. Group 2 is the group whose weights carry the deadline arm after day `r g_dl` (@sec-weights).
+on that day. Group 2 contains the recent initiators who carry the deadline arm's weights after day `r g_dl`
+(@sec-weights), but only those who are in the decision set: members of group 2 who had the outcome or died
+on or before day `r g_dl` do not carry them.
 In this simulation groups 1 and 2 are similar, and group 3, the non-initiators, has more people with
 `L1 = 1` and is older, as the data-generating process intends (@sec-sim-data).
 
@@ -218,14 +220,15 @@ particular:
 3. **The estimand.** The CIF with death competing as primary; any net-risk result labelled as a different
    estimand.
 4. **The models.** Interval grid (including the width of the final interval), outcome and death model
-   specification, covariates of each censoring model, and the truncation rule (@sec-weights).
+   specification, covariates of each censoring model, and the truncation rule, including none (@sec-weights).
 5. **Diagnostics.** Weight distribution and effective sample size, covariate balance against the correct
    target, positivity at the decision interval, model convergence flags, and the number of successful
    bootstrap replicates (@sec-diagnostics).
 6. **Inference.** The bootstrap scheme (person-level Bayesian bootstrap, paired across arms), number of
    replicates, interval type, and what was re-estimated in each replicate (@sec-bootstrap).
 7. **The cohort and clone tables** shown above, and the curves over the whole follow-up.
-8. **Sensitivity analyses**, at least for the truncation rule and the never-arm weight timing, and a
+8. **Sensitivity analyses**, at least for truncating the weights (the primary analysis does not) and the
+   never-arm weight timing, and a
    negative-control outcome or bias analysis where residual confounding is plausible (@sec-negative-controls,
    @sec-bias-analysis).
 9. **Reproducibility.** Software and package versions, random seeds, and a citable version of the code.

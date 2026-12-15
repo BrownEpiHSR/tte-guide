@@ -24,15 +24,18 @@ Event times are measured in whole days from time zero, day 0. For person $i$:
 | $H$ | `i_study$horizon` | Analysis horizon (day 1080 in the running example) |
 | $g$ | `grace` | Deadline of the deadline strategy (day 360) |
 | $a$ | `strategy` | Assigned strategy, `never` or `deadline` |
-| $X_i^{a}$ | `time` | Last day of follow-up of the clone of person $i$ in strategy $a$ |
+| $\tilde T_i^{a}$ | `time` | Last day of follow-up of the clone of person $i$ in strategy $a$ |
 
-`Inf` means "did not happen". A missing value (`NA`) is never a valid event time: it means the data are
-incomplete, and the code stops rather than guess.
+`Inf` is R's value for infinity and here means "did not happen". A missing value (`NA`) is never a valid
+event time: it means the data are incomplete, and the code stops so the value can be checked.
 
 ## The strategy table
 
 Each strategy is defined in one place, a table with one row per strategy. Every function that needs to
 know what a strategy means reads this table; nothing about a strategy is hard-coded elsewhere.
+Analyses often use further strategies for diagnostics and sensitivity analyses. It is good practice to define
+them all in the strategy table, even those not used in the main analysis, so the code stays general and no
+treatment rule is hard-coded.
 
 ```{r}
 #| label: strategy-table
@@ -44,17 +47,18 @@ strategies <- tibble::tribble(
 knitr::kable(strategies)
 ```
 
-`type` selects the censoring rule. `grace` is the deadline $g$. `final_window` is used later to build the
-person-time panel (@sec-panels): it is the width of the last interval before the deadline, in which recent
-initiators are compared with people who reach the deadline untreated (@sec-weights). It does not change
-who is censored or when.
+`type` selects the censoring rule. `grace` is the deadline $g$ for initiation. `final_window` (explained in
+@sec-estimands) is used to build the person-time panel (@sec-panels): it is the width of the last interval
+before the deadline, in which recent initiators are compared with people who reach the deadline untreated
+(@sec-weights). It does not change who is censored or when.
 
 ## Cloning
 
 At time zero each eligible person is copied once per strategy. Each clone keeps the person's identifier and
 baseline covariates and is assigned one strategy. Both arms therefore contain exactly the same people at
-time zero, with the same covariate distribution: the balance that randomization would give, obtained by
-construction.
+time zero, with the same covariate distribution: the balance that randomization would give *at time zero*,
+obtained by construction. After time zero, who initiates and when still depends on prognosis, which the
+weights address (@sec-weights).
 
 Clones of the same person are not independent. Before anyone deviates from a strategy, a person's two
 clones share the same follow-up and the same events. This dependence is not a problem for point estimation,
@@ -63,7 +67,8 @@ but it must be respected when estimating uncertainty (@sec-bootstrap).
 ## Artificial censoring rules
 
 A clone is followed until its observed history becomes incompatible with its strategy. The day this
-happens is the artificial censoring day, $t_i^{C,a}$.
+happens is the artificial censoring day, $t_i^{C,a}$. These event and censoring days are best built in the
+person-level data before any panel is made.
 
 - **never**: the clone deviates when the person initiates, so $t_i^{C,\text{never}} = t_i^{A}$.
 - **deadline**: a person who initiates on or before day $g$ never deviates. A person who has not
@@ -74,7 +79,7 @@ Follow-up of the clone ends at the first of the outcome, death, artificial censo
 the horizon:
 
 $$
-X_i^{a} = \min\{t_i^{Y},\ t_i^{M},\ t_i^{C,a},\ t_i^{E},\ H\}.
+\tilde T_i^{a} = \min\{t_i^{Y},\ t_i^{M},\ t_i^{C,a},\ t_i^{E},\ H\}.
 $$
 
 Each clone ends in exactly one way, recorded in four mutually exclusive flags: `event` (the outcome),
@@ -87,7 +92,7 @@ Two features of the deadline rule are worth stating explicitly.
    200 is still consistent with "initiate by day 360". Their follow-up, and any outcome or death before
    day $g$, counts in the deadline arm, exactly as it counts in the never arm.
 2. **The deadline arm censors at one moment.** All artificial censoring happens on day $g$, among people
-   still untreated, alive and outcome-free. This single decision is what the deadline weights model
+   still untreated, alive and outcome-free. This single decision point is what the deadline weights model
    (@sec-weights).
 
 ## Six people, two clones each
@@ -133,7 +138,7 @@ with the strategy.
 
 ## Why artificial censoring needs weights
 
-Artificial censoring depends on treatment decisions, and treatment decisions depend on prognosis. In the
+Artificial censoring follows from the decision to treat, which is subject to confounding by indication. In the
 never arm, the clones that remain at day 300 are people who had not initiated by then; if people at higher
 risk are less likely to initiate, the remaining never clones are increasingly high-risk. In the deadline
 arm, the people censored at day $g$ (those who did not initiate) can differ systematically from those who
@@ -146,13 +151,14 @@ grace-period regimes in the appendix of @cain2010 and developed in @sec-weights:
   whether a clone is artificially censored is independent of its future outcome.
 - **Positivity:** at every covariate pattern there is a nonzero probability of remaining uncensored. For the
   deadline arm this means that, among people still untreated late in the grace period, some do and some do
-  not initiate before the deadline.
+  not initiate before the deadline. This is not trivial: a common error is a grace period in which
+  initiation is too rare to estimate stably.
 
 ## Same-day ties
 
-Event times are recorded in days, so two things can happen on the same day: a person can initiate and have
-the outcome, or die on the day of the deadline. Within a day the order is unknown, and a rule is needed.
-The default (`tie_rule = 'event_first'`) resolves ties as
+Event times are most often recorded in days, so two things can happen on the same day: a person can initiate
+and have the outcome, or die on the day of the deadline. Within a day the order is unknown, and a rule is
+needed. The default (`tie_rule = 'event_first'`) resolves ties as
 
 $$
 \text{outcome} \succ \text{death} \succ \text{artificial censoring} \succ \text{administrative end}.

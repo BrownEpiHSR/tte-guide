@@ -8,6 +8,17 @@
 mc = read.csv(here::here('sim', 'results', 'pilot500_summary.csv'))
 mc = mc[mc$scenario == 'S2_protective' & mc$run_id == 'primary' & mc$outcome == 't_outcome', ]
 stopifnot(nrow(mc) == 1)
+# The pilot500 runs capped the censoring weights at the 99.9th percentile (trunc = 0.999 in sim/mc_pilot.R).
+# The untruncated run (trunc = 1) exists only in the earlier pilot (design 'pilot', same datasets for both
+# runs): trunc_gap is the largest difference between the two runs' mean outcome risk differences, over both
+# scenarios.
+pl = read.csv(here::here('sim', 'results', 'pilot_summary.csv'))
+pl = pl[pl$outcome == 't_outcome' & pl$run_id %in% c('primary', 'notrunc'), ]
+pl_n = unique(pl$n_rep)
+pl = reshape(pl[, c('scenario', 'run_id', 'mean_rd')], idvar = 'scenario', timevar = 'run_id',
+             direction = 'wide')
+trunc_gap = max(abs(pl$mean_rd.notrunc - pl$mean_rd.primary))
+stopifnot(nrow(pl) == 2, length(pl_n) == 1, trunc_gap < 1e-4)
 ```
 
 A strategy such as "initiate treatment by day 360" seems complete. It is not. It says *whether* everyone
@@ -50,8 +61,8 @@ versions in the table are the ones used in this book's simulations because they 
 for "initiate by day $g$": initiation concentrated late in the grace period, or spread across all of it.
 
 Because treatment that starts earlier has longer to act, a protective treatment whose effect does not depend
-on when it starts shows its smallest effect under the natural strategy and its largest under
-`deadline_any`.
+on when it starts within the grace period shows its smallest effect under the natural strategy and its
+largest under `deadline_any`.
 
 ## Which strategy does CCW estimate?
 
@@ -64,7 +75,7 @@ The standard CCW implementation (@sec-cloning) estimates the **natural grace-per
   recently stand in for them.
 
 A person who did not initiate is therefore represented as untreated through day $g$ and, from day $g + 1$,
-as if treated: the trajectory of someone who initiates *at* the deadline. Results should be described as
+as if treated, using the trajectory of someone who initiates *at* the deadline. Results should be described as
 the effect of "initiation by day $g$, with natural timing before the deadline and initiation at the
 deadline for anyone not yet treated", not as the effect of initiation spread over the grace period.
 
@@ -93,6 +104,8 @@ approximation, not an exact intervention on day $g$. It is adequate when the eff
 depend strongly on exactly when, within the final interval, it started, and when the covariates measured at
 the start of the final interval capture how recent initiators differ from those who reach the deadline
 untreated. A wider final interval gives more recent initiators but leans harder on that approximation.
+A narrower interval relies less on the approximation but has fewer initiators, so its weights are less
+precise; a wider one is a pragmatic compromise when initiation is sparse.
 
 **Exchangeability.** Because the natural rule depends on natural treatment values, its identification can
 require stronger no-unmeasured-confounding conditions than a stochastic strategy when treatment affects
@@ -116,10 +129,14 @@ simulated population. In the protective scenario (outcome hazard ratio 0.7 after
 risk differences at day 1,080 are about $`r sprintf('%.3f', mc$truth_end)`$ (natural, `deadline_end`), $`r sprintf('%.3f', mc$truth_window)`$ (`deadline_window`),
 and $`r sprintf('%.3f', mc$truth_any)`$ (`deadline_any`).
 
-Over `r mc$n_rep` simulated datasets of 20,000 people, the mean CCW estimate was within Monte Carlo error of the
-natural-strategy truth. Its average distance from the other two truths was about `r round(abs(mc$zadj_window))` and `r round(abs(mc$zadj_any))` standard errors
-of that mean (allowing for simulation error in the truths). The pipeline recovers the strategy it
-implements, and that strategy is not interchangeable with the stochastic ones.
+Over `r mc$n_rep` simulated datasets of 20,000 people, the mean CCW estimate was within Monte Carlo error of
+the natural-strategy truth. Its average distance from the other two truths was about
+`r round(abs(mc$zadj_window))` and `r round(abs(mc$zadj_any))` standard errors of that mean (allowing for
+simulation error in the truths). The pipeline recovers the strategy it implements, and that strategy is not
+interchangeable with the stochastic ones. These runs capped the censoring weights at the 99.9th percentile;
+the primary analysis in this book applies no cap (@sec-weights). In an earlier pilot of `r pl_n` datasets,
+the capped and uncapped runs gave mean estimates of the outcome risk difference that differed by at most
+`r sprintf('%.5f', trunc_gap)`.
 
 Two cautions about this simulation. It favours the final-interval approximation: treatment acts at full
 strength immediately after initiation, so recent initiators are good stand-ins for initiation at day $g$.
@@ -133,17 +150,18 @@ discussed in Part IV.
 
 ## Competing risks: whose risk?
 
-The second choice that defines the estimand is how death is treated. In applied work of the author, as in most
-studies of older or sicker populations, many people die before they could have had the outcome. This high-attrition scenario is common for many pharmacoepidemiology applications and so is a major focus of this work. Death is a
-**competing event**: after death, the outcome cannot occur.
+The second choice that defines the estimand is how death is treated. In many applications, particularly in
+older or sicker populations, many people die before they could have had the outcome. This high-attrition
+scenario is common for many pharmacoepidemiology applications and so is a major focus of this work. Death is
+a **competing event**: after death, the outcome cannot occur.
 
 Two quantities are commonly reported, and they answer different questions [@young2020].
 
-- **Cumulative incidence (CIF)**, $F_Y^{a}(t)$: the probability of having the outcome by day $t$ under
-  strategy $a$, in the world where people can die. This is what a patient or a health system experiences.
-  If a treatment reduces mortality, more people survive to be at risk of the outcome, and the CIF of the
-  outcome can rise even if the treatment has no effect on the outcome itself. The CIF contrast is a
-  *total* effect that includes this pathway.
+- **Cumulative incidence function (CIF)**, $F_Y^{a}(t)$: the probability of having the outcome by day $t$
+  under strategy $a$, in a world where people can die. This is what a patient or a health system
+  experiences. If a treatment reduces mortality, more people survive to be at risk of the outcome, and the
+  CIF of the outcome can rise even if the treatment has no effect on the outcome itself. The CIF contrast is
+  a *total* effect that includes this pathway.
 - **Net (death-censored) risk**, $F_Y^{a,\text{net}}(t)$: the probability of the outcome by day $t$ if
   death could be prevented. It is computed from the outcome rates alone, treating death like censoring.
   It describes a hypothetical world without death and requires additional, untestable assumptions to be

@@ -95,9 +95,10 @@ different estimand.
 
 At the horizon $H$, the risk difference is the deadline-strategy risk minus the never-strategy risk, the
 risk ratio is their quotient, and the relative risk reduction is one minus the risk ratio. These contrasts
-are computed for both the CIF and the net risk. For a contrast that reduces risk and whose interval for the
-risk difference excludes zero, the number needed to treat is $1/|\text{RD}|$, with risks expressed as
-proportions; a harmful contrast gives a number needed to harm in the same way.
+are computed for both the CIF and the net risk. We also report the number needed to treat (or harm), common
+in pharmacoepidemiology. For a contrast that reduces risk, the number needed to treat is $1/|\text{RD}|$,
+with risks expressed as proportions; a harmful contrast gives a number needed to harm in the same way. By
+convention it is reported only when the interval for the risk difference excludes zero.
 
 In every bootstrap replicate the contrasts are formed from that replicate's two standardized risks, so the
 intervals reflect the dependence between the arms (@sec-bootstrap).

@@ -20,7 +20,7 @@ knitr::read_chunk(here::here('chapters', '_example-build.R'))
 g_dl = strategies$grace[strategies$strategy == 'deadline']
 ```
 
-A CCW estimate passes through cloning, panels, two kinds of censoring model, truncation, two rate models,
+A CCW estimate passes through cloning, panels, two kinds of censoring model, two rate models,
 standardization and a bootstrap. Each step can fail quietly: a clone can lose a day of follow-up, a model can
 fail to converge, a handful of people can carry most of the weight. None of this shows in the final risk
 difference. This chapter checks the run of @sec-pipeline, in the order the problems would arise:
@@ -29,7 +29,7 @@ difference. This chapter checks the run of @sec-pipeline, in the order the probl
 2. the fits of the censoring and rate models;
 3. the distribution of the weights;
 4. positivity at the decision interval;
-5. how much the truncation rule matters;
+5. how much capping the weights would matter;
 6. whether the weights balance the covariates against the right target;
 7. the bootstrap replicates.
 
@@ -78,7 +78,7 @@ spline knot beyond the data) before going further.
 
 ```{r weights}
 knitr::kable(rbind(deadline = e$weights$ipcw, never = e_nv$weights$ipcw), digits = 3,
-             caption = 'Censoring weights across person-interval records (after truncation)')
+             caption = 'Censoring weights across person-interval records (untruncated)')
 ```
 
 The two arms have very different weights, by design (@sec-weights). In the deadline arm almost every record
@@ -120,8 +120,7 @@ knitr::kable(
   digits = 3, caption = 'Predicted probability of initiating in the final interval, decision set')
 c(n_decision_set = nrow(pr),
   share_p_init_below_0.05 = mean(pr$p_init < 0.05),
-  largest_untruncated_weight = max(1 / pr[y == 0L, p_init]),
-  cap = e$weights$cap,
+  largest_weight = max(1 / pr[y == 0L, p_init]),
   auc_decision_model = f_auc(pr$y, pr$q))
 ```
 
@@ -152,26 +151,33 @@ is realistic for them.
 
 ## Truncation
 
-Weights are capped at the 99.9th percentile of their distribution across the records of each fit
-(@sec-weights). That percentile is taken over all records, including those with weight one, so in the deadline
-arm the cap depends on how many records sit at one as well as on the tail of the weights. The cap and how many
-records it touched:
+The primary analysis does not truncate the weights (`trunc = 1`; @sec-weights). Very large weights are a
+positivity warning, and a cap would hide the warning without removing the problem, so the weights table and
+the positivity check above are where to look first. Capping is a sensitivity analysis instead. A percentile
+cap is taken over all records of a fit, including those with weight one, so in the deadline arm it depends
+on how many records sit at one as well as on the tail of the weights. Two common caps, and how many records
+and people they would touch:
 
 ```{r truncation}
 wp_nv = e_nv$weights$panel
-data.table::data.table(
-  strategy = c('deadline', 'never'),
-  cap = c(e$weights$cap, e_nv$weights$cap),
-  records = c(nrow(wp), nrow(wp_nv)),
-  records_above_1 = c(sum(wp$w_ipw > 1), sum(wp_nv$w_ipw > 1)),
-  records_at_cap = c(sum(wp$w_ipw >= e$weights$cap), sum(wp_nv$w_ipw >= e_nv$weights$cap)),
-  people_at_cap = c(data.table::uniqueN(wp[w_ipw >= e$weights$cap, id]),
-                    data.table::uniqueN(wp_nv[w_ipw >= e_nv$weights$cap, id])))
+arms = list(deadline = wp, never = wp_nv)
+cap_tab = list()
+for (a in names(arms)) {
+  w = arms[[a]]
+  for (q in c(0.99, 0.999)) {
+    cap = quantile(w$w_ipw, q, names = FALSE)
+    cap_tab[[length(cap_tab) + 1]] = data.table::data.table(
+      strategy = a, cap_at = sprintf('%gth percentile', 100 * q), cap = cap,
+      largest_weight = max(w$w_ipw), records_above_cap = sum(w$w_ipw > cap),
+      people_above_cap = data.table::uniqueN(w[w_ipw > cap, id]))
+  }
+}
+data.table::rbindlist(cap_tab)
 ```
 
-How much the rule matters is best seen by changing it. The point estimates below refit both arms with the cap
-at the 99th percentile, at the 99.9th (the primary analysis; it reproduces the estimate of @sec-pipeline), and
-with no cap:
+How much a cap matters is best seen by applying it. The point estimates below refit both arms with no cap
+(the primary analysis; it reproduces the estimate of @sec-pipeline), with the cap at the 99.9th percentile,
+and at the 99th:
 
 ```{r trunc-sens}
 ```

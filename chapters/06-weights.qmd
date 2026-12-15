@@ -17,14 +17,26 @@ stopifnot(length(z_s2) == 1, setequal(names(se_pct), c('S1_null', 'S2_protective
 noipcw_z <- round(abs(z_s2))
 se_lo <- se_pct[['S2_protective']]
 se_hi <- se_pct[['S1_null']]
+# The pilot500 runs capped the censoring weights at the 99.9th percentile (trunc = 0.999 in sim/mc_pilot.R).
+# The untruncated run (trunc = 1) exists only in the earlier pilot (design 'pilot', same datasets for both
+# runs): trunc_gap is the largest difference between the two runs' mean outcome risk differences, over both
+# scenarios.
+pl <- read.csv(here::here('sim', 'results', 'pilot_summary.csv'))
+pl <- pl[pl$outcome == 't_outcome' & pl$run_id %in% c('primary', 'notrunc'), ]
+pl_n <- unique(pl$n_rep)
+pl <- reshape(pl[, c('scenario', 'run_id', 'mean_rd')], idvar = 'scenario', timevar = 'run_id',
+              direction = 'wide')
+trunc_gap <- max(abs(pl$mean_rd.notrunc - pl$mean_rd.primary))
+stopifnot(nrow(pl) == 2, length(pl_n) == 1, trunc_gap < 1e-4)
 stopifnot(se_lo <= se_hi) # the sentence reads low to high: protective, then null
 ```
 
 Artificial censoring removes clones when their data stop matching their strategy (@sec-cloning). Who is
-censored depends on treatment decisions, and treatment decisions depend on prognosis, so the clones that
-remain are a selected group. Inverse-probability-of-censoring weights (IPCW) reweight them to stand in for
-the clones that were censored [@robins2000ipcw]. This chapter derives the weights for the two strategies,
-which are built very differently, and then covers timing, truncation, and what the weights assume.
+censored depends on treatment decisions, and treatment decisions depend on indication, prognosis, access and
+other factors, so the clones that remain are a selected group. Inverse-probability-of-censoring weights
+(IPCW) reweight them to stand in for the clones that were censored [@robins2000ipcw]. This chapter derives
+the weights for the two strategies, which are built very differently, and then covers timing, truncation,
+and what the weights assume.
 
 ## The idea in one line
 
@@ -94,12 +106,13 @@ variance. Here only recent initiators carry weights; earlier initiators keep wei
 the recent initiators by a marginal numerator would change the relative contribution of the two groups and
 so change what is estimated. The deadline weights are left unstabilized.
 
-**Why a wide final interval?** As @sec-estimands explained, the deadline strategy asks for initiation at
-day $g$, which almost nobody does exactly. The decision model uses everyone who initiated between days $s$
-and $g$ as stand-ins. The wider the interval, the more stand-ins and the more stable the model, but the
-more the approximation leans on two things: that the covariates measured at day $s - 1$ capture how recent
-initiators differ from those who reach the deadline untreated, and that it does not matter much when within
-the interval treatment started. Sensitivity to the width should be reported [@websterclark2025].
+**Why a wide final interval?** As @sec-estimands explained, the deadline strategy asks for initiation at day
+$g$. That would be an unusual trial to emulate, because almost no one initiates exactly then. The decision
+model uses everyone who initiated between days $s$ and $g$ as stand-ins. The wider the interval, the more
+stand-ins and the more stable the model, but the more the approximation leans on two things: that the
+covariates measured at day $s - 1$ capture how recent initiators differ from those who reach the deadline
+untreated, and that it does not matter much when within the interval treatment started. Sensitivity to the
+width should be reported [@websterclark2025].
 
 ## The never strategy: censoring over time
 
@@ -140,28 +153,30 @@ The deadline weights are always applied from the next interval, as described abo
 
 ## Truncation
 
-Large weights make estimates unstable. In each strategy-outcome fit, weights are capped at the 99.9th
-percentile of their distribution across the retained person-interval records:
-$\widetilde{W}_i^{a}(k) = \min\{W_i^{a}(k), c\}$, where $c$ is that percentile (`trunc = 0.999`). The cap is
-estimated from the data, so it is re-estimated in every bootstrap replicate along with the weights
-themselves (@sec-bootstrap).
+Large weights make estimates unstable. One response is to cap them, replacing $W_i^{a}(k)$ by
+$\widetilde{W}_i^{a}(k) = \min\{W_i^{a}(k), c\}$, which trades a little bias for less variance. The primary
+analysis in this book applies no cap (`trunc = 1`, so $\widetilde{W}_i^{a}(k) = W_i^{a}(k)$). Very large
+weights are a warning about positivity (@sec-diagnostics), and capping them would hide the warning without
+removing the problem. Truncation is instead a sensitivity analysis, and how much the estimate moves across
+rules is a diagnostic in its own right (@sec-diagnostics). The `trunc` argument sets $c$ to a percentile of
+the weights, for example `trunc = 0.999` for the 99.9th percentile. The cap is estimated from the data, so
+when used it is re-estimated in every bootstrap replicate along with the weights themselves
+(@sec-bootstrap).
 
-The percentile is unweighted and is taken over all retained records of the fit, including the many
-whose weight is exactly one: in the deadline arm, every record up to the deadline and every record of
-a clone that initiated before the final interval. The cap therefore depends on how many records sit at
-one as well as on the upper tail of the weights. If more than 99.9% of records had weight one, the cap
-would be one and the weights would be removed entirely. Other conventions are in use, such as taking
-the percentile among weights greater than one, weighting it by $b_i$, or truncating at a fixed value
-[@cole2008]. None is clearly best, and the choice should be reported and varied in a sensitivity
-analysis.
-
-Truncation trades a little bias for less variance; how much it changes the
-estimate is a diagnostic in its own right (@sec-diagnostics).
+When a percentile cap is used, the percentile is unweighted and is taken over all retained records of the
+fit, including the many whose weight is exactly one: in the deadline arm, every record up to the deadline
+and every record of a clone that initiated before the final interval. The cap therefore depends on how many
+records sit at one as well as on the upper tail of the weights. If more than 99.9% of records had weight
+one, a 99.9th-percentile cap would be one and the weights would be removed entirely. Other conventions are
+in use, such as taking the percentile among weights greater than one, weighting it by $b_i$, or truncating
+at a fixed value [@cole2008]. None is clearly best, and the choice should be reported and varied in a
+sensitivity analysis.
 
 The **analysis weight** that enters both cause-specific rate models is $b_i\, \widetilde{W}_i^{a}(k)$, the
-truncated censoring weight times the person-level bootstrap weight ($b_i = 1$ for the point estimate). Death
-is a competing event, not censoring for deviation, and is not weighted. Administrative end of follow-up is
-not weighted either: it is assumed to be unrelated to the outcome given the covariates in the model.
+censoring weight (capped, when a cap is used) times the person-level bootstrap weight ($b_i = 1$ for the
+point estimate). Death is a competing event, not censoring for deviation, and is not weighted.
+Administrative end of follow-up is not weighted either: it is assumed to be unrelated to the outcome given
+the covariates in the model.
 
 ## What the weights assume
 
@@ -172,7 +187,7 @@ The weights remove selection due to artificial censoring under three conditions.
   interval; for the never arm, $L_i(k)$ and initiation in each interval.
 - **Positivity.** Every covariate pattern in the decision set has a nonzero probability of initiating
   before the deadline (deadline arm) and of not initiating in each interval (never arm). Near-violations
-  show up as very large weights.
+  may show up as very large weights.
 - **Correct censoring models.** The cloglog models must describe how censoring depends on $L$ well enough;
   balance diagnostics check this indirectly (@sec-diagnostics).
 
@@ -193,6 +208,11 @@ with them (protective and null scenarios). At the sample size of the simulation 
 because bias does not shrink with sample size while variance does, the weighted estimator should have the
 smaller error in the large cohorts typical of claims data.
 
+These simulations capped the censoring weights at the 99.9th percentile, the library default at the time;
+the primary analysis in this book applies no cap. In an earlier pilot of `r pl_n` datasets, the capped and
+uncapped runs gave mean estimates of the outcome risk difference that differed by at most
+`r sprintf('%.5f', trunc_gap)`, so the cap is not what drives the comparisons above.
+
 ## Summary
 
 - Deadline arm: one binary cloglog model at the deadline, fitted to people untreated at the start of the
@@ -200,6 +220,6 @@ smaller error in the large cohorts typical of claims data.
   initiators, applied from day $g + 1$.
 - Never arm: pooled cloglog model for initiation with offset and time spline; stabilized cumulative weights;
   through-interval by default, lagged as a sensitivity analysis.
-- Weights are truncated at the 99.9th percentile within each fit, and everything is re-estimated in every
-  bootstrap replicate.
+- Weights are not truncated by default (`trunc = 1`); a percentile cap is a sensitivity analysis. Everything,
+  including the cap when one is used, is re-estimated in every bootstrap replicate.
 - The weights need no unmeasured confounding of censoring, positivity, and adequate censoring models.

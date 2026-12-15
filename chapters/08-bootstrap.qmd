@@ -1,9 +1,10 @@
 # Inference with the paired Bayesian bootstrap {#sec-bootstrap}
 
-The point estimate of @sec-cif is the end of a long chain: cloning, censoring models, weights, a truncation
-cap, two rate models per arm, and standardization. Every link adds uncertainty, and the clones of one
-person are not independent. This chapter explains why the usual model-based standard errors do not
-apply, how the paired Bayesian bootstrap handles all of these at once, and what it does and does not cover.
+The point estimate of @sec-cif is the end of a long chain: cloning, censoring models, weights (with a
+truncation cap, when one is used), two rate models per arm, and standardization. Every link adds
+uncertainty, and the clones of one person are not independent. This chapter explains why the usual
+model-based standard errors do not apply, how the paired Bayesian bootstrap handles all of these at once,
+and what it does and does not cover.
 
 ## Why model-based standard errors fail
 
@@ -13,8 +14,8 @@ reports.
 1. **Clones are dependent.** Each person contributes a clone to every strategy, and before anyone deviates
    the clones share the same follow-up and events. Treating the cloned dataset as independent observations
    overstates the information in it.
-2. **The weights are estimated.** The censoring weights come from fitted models, and their truncation cap
-   is a sample percentile. Treating them as known ignores that uncertainty.
+2. **The weights are estimated.** The censoring weights come from fitted models, and a truncation cap, when
+   one is used, is a sample percentile. Treating them as known ignores that uncertainty.
 3. **The estimand is a nonlinear function of several models.** The standardized risk combines two rate
    models through a nonlinear accumulation and an average over people; the contrast combines two such
    risks.
@@ -60,7 +61,7 @@ weights whichever worker runs it and in whatever order (@sec-computation).
 Everything that depends on the data, in order:
 
 1. the deadline decision model and the never-arm censoring models, fitted with the bootstrap weights;
-2. the censoring weights and their truncation cap;
+2. the censoring weights and, when used, their truncation cap;
 3. both cause-specific rate models in each arm, with analysis weights $b_i \widetilde W_i^{a}(k)$;
 4. the standardized risks, averaged over the cohort with weights $b_i$;
 5. the contrasts.
@@ -104,6 +105,6 @@ read as approximate.
 - The Bayesian bootstrap gives each person a Dirichlet weight; every person keeps a positive weight.
 - The same weight is used for a person everywhere in a replicate, which preserves dependence and pairs the
   arms and analyses.
-- Censoring models, weights, the truncation cap, rate models, standardization and contrasts are all
-  re-estimated in each replicate; panels are not.
+- Censoring models, weights, the truncation cap (when used), rate models, standardization and contrasts are
+  all re-estimated in each replicate; panels are not.
 - Percentile intervals need many replicates; seeds of the form `seed + b` make replicates reproducible.

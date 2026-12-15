@@ -34,7 +34,7 @@ Weighted cause-specific Poisson models give the rates of the outcome and of deat
 (@sec-cif). Uncertainty comes from a person-level Bayesian bootstrap, paired across the two arms
 (@sec-bootstrap).
 
-The code needs R 4.1 or later and the CRAN packages `data.table`, `dplyr`, `tibble`, `fastglm`, `here` and
+The code needs R 4.1 or later and the CRAN packages `data.table`, `tibble`, `fastglm`, `here` and
 `knitr`, plus `splines` and `parallel`, which come with R.
 
 ## Settings
@@ -122,8 +122,9 @@ file, which is what the estimator reads, so bootstrap workers never pass large o
    in the decision interval, fitted in the decision set; its predictions weight the recent initiators from
    day `r g_dl + 1` on. For `never`, a pooled complementary log-log model of initiation over follow-up,
    stabilized by a model in time only.
-2. **Truncation** of the weights at the 99.9th percentile, re-estimated in every bootstrap replicate. The
-   rule is a convention, and @sec-diagnostics shows how much it matters here.
+2. **Truncation** (optional). The primary analysis does not cap the weights (`trunc = 1`). A cap at a
+   percentile of the weights is a sensitivity analysis, re-estimated in every bootstrap replicate when used,
+   and @sec-diagnostics shows how much it matters here.
 3. **Cause-specific Poisson models** for the outcome and for death before the outcome, with an offset for
    `log(ptime)`, a spline in time and the baseline covariates (@sec-rate-models).
 4. **Standardization**: predicted rates for everyone in the cohort at time zero (`std_pop`), accumulated
@@ -137,7 +138,7 @@ values; `check = TRUE` enforces this.
 ```
 
 ```{r estimate-one-risk}
-e$risk[t_int_end == 1080, .(risk_cif, risk_net, risk_death, survival)]
+e$risk[t_int_end == i_study$horizon, .(risk_cif, risk_net, risk_death, survival)]
 ```
 
 ## Uncertainty
@@ -166,7 +167,7 @@ This example uses `r B` replicates so the book builds quickly; a reported analys
 ```
 
 ```{r contrasts-table}
-res[outcome == 't_outcome' & t_int_end == 1080 & measure == 'cif',
+res[outcome == 't_outcome' & t_int_end == i_study$horizon & measure == 'cif',
     .(ref = round(ref, 4), trt = round(trt, 4),
       rd = round(rd, 4), rd_lo = round(rd_lo, 4), rd_hi = round(rd_hi, 4),
       rr = round(rr, 3), rr_lo = round(rr_lo, 3), rr_hi = round(rr_hi, 3))]
@@ -175,7 +176,7 @@ res[outcome == 't_outcome' & t_int_end == 1080 & measure == 'cif',
 ## Does the pipeline recover the truth?
 
 ```{r compare}
-r1 = res[outcome == 't_outcome' & t_int_end == 1080 & measure == 'cif']
+r1 = res[outcome == 't_outcome' & t_int_end == i_study$horizon & measure == 'cif']
 cmp = data.frame(
   scenario = scenario,
   est_rd = r1$rd, ci_lo = r1$rd_lo, ci_hi = r1$rd_hi,
@@ -185,10 +186,11 @@ knitr::kable(cmp, digits = 4)
 ```
 
 The estimate is compared with `truth_rd_end`, the true risk difference for the natural grace-period strategy
-that the pipeline targets. In this dataset the interval `r if (cmp$covered_end) "covers" else "does not cover"`
-it. One dataset can show a gross error but not a small bias, and it says nothing about how often the interval
-covers the truth: that takes many datasets. Over 500 simulated datasets of this kind the pipeline was
-unbiased for `truth_rd_end` (@sec-estimands).
+that the pipeline targets. In this dataset the interval
+`r if (cmp$covered_end) "covers" else "does not cover"` it. One dataset can show a gross error but not a
+small bias, and it says nothing about how often the interval covers the truth: that takes many datasets.
+Over 500 simulated datasets of this kind the point estimate showed no detectable bias for `truth_rd_end`
+(|z| < 2 in the null and the protective scenario; @sec-estimands).
 
 The other two columns are not targets of this pipeline. `truth_rd_window` and `truth_rd_any` are larger in
 magnitude because under them late initiators start treatment earlier than day `r g_dl`. The gap between them
