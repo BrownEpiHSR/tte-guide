@@ -400,9 +400,9 @@ window.Quarto = {
 <p>Event times are measured in whole days from time zero, day 0. For person <span class="math inline">\(i\)</span>:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
+<col style="width: 13%">
+<col style="width: 17%">
+<col style="width: 68%">
 </colgroup>
 <thead><tr class="header">
 <th>Symbol</th>
@@ -449,25 +449,27 @@ window.Quarto = {
 </td>
 </tr>
 <tr class="even">
-<td><span class="math inline">\(X_i^{a}\)</span></td>
+<td><span class="math inline">\(\tilde T_i^{a}\)</span></td>
 <td><code>time</code></td>
 <td>Last day of follow-up of the clone of person <span class="math inline">\(i\)</span> in strategy <span class="math inline">\(a\)</span>
 </td>
 </tr>
 </tbody>
 </table>
-<p><code>Inf</code> means “did not happen”. A missing value (<code>NA</code>) is never a valid event time: it means the data are incomplete, and the code stops rather than guess.</p>
+<p><code>Inf</code> is R’s value for infinity and here means “did not happen”. A missing value (<code>NA</code>) is never a valid event time: it means the data are incomplete, and the code stops so the value can be checked.</p>
 </section><section id="the-strategy-table" class="level2" data-number="2.2"><h2 data-number="2.2" class="anchored" data-anchor-id="the-strategy-table">
 <span class="header-section-number">2.2</span> The strategy table</h2>
-<p>Each strategy is defined in one place, a table with one row per strategy. Every function that needs to know what a strategy means reads this table; nothing about a strategy is hard-coded elsewhere.</p>
+<p>Each strategy is defined in one place, a table with one row per strategy. Every function that needs to know what a strategy means reads this table; nothing about a strategy is hard-coded elsewhere. Analyses often use further strategies for diagnostics and sensitivity analyses. It is good practice to define them all in the strategy table, even those not used in the main analysis, so the code stays general and no treatment rule is hard-coded.</p>
 <div class="cell">
 <details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">strategies</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">strategy</span>  , <span class="op">~</span><span class="va">type</span>      , <span class="op">~</span><span class="va">grace</span> , <span class="op">~</span><span class="va">final_window</span> ,</span>
 <span>  <span class="st">'never'</span>    , <span class="st">'never'</span>    , <span class="cn">NA</span>     , <span class="cn">NA</span>            ,</span>
 <span>  <span class="st">'deadline'</span> , <span class="st">'deadline'</span> , <span class="fl">360</span>    , <span class="fl">120</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">strategies</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output-display">
+<span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <thead><tr class="header">
 <th style="text-align: left;">strategy</th>
@@ -492,14 +494,14 @@ window.Quarto = {
 </table>
 </div>
 </div>
-<p><code>type</code> selects the censoring rule. <code>grace</code> is the deadline <span class="math inline">\(g\)</span>. <code>final_window</code> is used later to build the person-time panel (<a href="04-panels.html" class="quarto-xref"><span>Chapter 4</span></a>): it is the width of the last interval before the deadline, in which recent initiators are compared with people who reach the deadline untreated (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>). It does not change who is censored or when.</p>
+<p><code>type</code> selects the censoring rule. <code>grace</code> is the deadline <span class="math inline">\(g\)</span> for initiation. <code>final_window</code> (explained in <a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>) is used to build the person-time panel (<a href="04-panels.html" class="quarto-xref"><span>Chapter 4</span></a>): it is the width of the last interval before the deadline, in which recent initiators are compared with people who reach the deadline untreated (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>). It does not change who is censored or when.</p>
 </section><section id="cloning" class="level2" data-number="2.3"><h2 data-number="2.3" class="anchored" data-anchor-id="cloning">
 <span class="header-section-number">2.3</span> Cloning</h2>
-<p>At time zero each eligible person is copied once per strategy. Each clone keeps the person’s identifier and baseline covariates and is assigned one strategy. Both arms therefore contain exactly the same people at time zero, with the same covariate distribution: the balance that randomization would give, obtained by construction.</p>
+<p>At time zero each eligible person is copied once per strategy. Each clone keeps the person’s identifier and baseline covariates and is assigned one strategy. Both arms therefore contain exactly the same people at time zero, with the same covariate distribution: the balance that randomization would give <em>at time zero</em>, obtained by construction. After time zero, who initiates and when still depends on prognosis, which the weights address (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>).</p>
 <p>Clones of the same person are not independent. Before anyone deviates from a strategy, a person’s two clones share the same follow-up and the same events. This dependence is not a problem for point estimation, but it must be respected when estimating uncertainty (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>).</p>
 </section><section id="artificial-censoring-rules" class="level2" data-number="2.4"><h2 data-number="2.4" class="anchored" data-anchor-id="artificial-censoring-rules">
 <span class="header-section-number">2.4</span> Artificial censoring rules</h2>
-<p>A clone is followed until its observed history becomes incompatible with its strategy. The day this happens is the artificial censoring day, <span class="math inline">\(t_i^{C,a}\)</span>.</p>
+<p>A clone is followed until its observed history becomes incompatible with its strategy. The day this happens is the artificial censoring day, <span class="math inline">\(t_i^{C,a}\)</span>. These event and censoring days are best built in the person-level data before any panel is made.</p>
 <ul>
 <li>
 <strong>never</strong>: the clone deviates when the person initiates, so <span class="math inline">\(t_i^{C,\text{never}} = t_i^{A}\)</span>.</li>
@@ -508,7 +510,7 @@ window.Quarto = {
 </ul>
 <p>Follow-up of the clone ends at the first of the outcome, death, artificial censoring, the end of data, or the horizon:</p>
 <p><span class="math display">\[
-X_i^{a} = \min\{t_i^{Y},\ t_i^{M},\ t_i^{C,a},\ t_i^{E},\ H\}.
+\tilde T_i^{a} = \min\{t_i^{Y},\ t_i^{M},\ t_i^{C,a},\ t_i^{E},\ H\}.
 \]</span></p>
 <p>Each clone ends in exactly one way, recorded in four mutually exclusive flags: <code>event</code> (the outcome), <code>cens_death</code> (death before the outcome, a competing event), <code>cens_art</code> (artificial censoring), and <code>cens_end</code> (end of data or the horizon). They sum to one for every clone, which the code checks.</p>
 <p>Two features of the deadline rule are worth stating explicitly.</p>
@@ -516,7 +518,7 @@ X_i^{a} = \min\{t_i^{Y},\ t_i^{M},\ t_i^{C,a},\ t_i^{E},\ H\}.
 <li>
 <strong>Nobody in the deadline arm is censored before day <span class="math inline">\(g\)</span>.</strong> A person who has not yet initiated on day 200 is still consistent with “initiate by day 360”. Their follow-up, and any outcome or death before day <span class="math inline">\(g\)</span>, counts in the deadline arm, exactly as it counts in the never arm.</li>
 <li>
-<strong>The deadline arm censors at one moment.</strong> All artificial censoring happens on day <span class="math inline">\(g\)</span>, among people still untreated, alive and outcome-free. This single decision is what the deadline weights model (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>).</li>
+<strong>The deadline arm censors at one moment.</strong> All artificial censoring happens on day <span class="math inline">\(g\)</span>, among people still untreated, alive and outcome-free. This single decision point is what the deadline weights model (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>).</li>
 </ol></section><section id="six-people-two-clones-each" class="level2" data-number="2.5"><h2 data-number="2.5" class="anchored" data-anchor-id="six-people-two-clones-each">
 <span class="header-section-number">2.5</span> Six people, two clones each</h2>
 <p>The table below follows six hypothetical people through both strategies, using the library function <code>f_clone()</code>. They are chosen to cover every case.</p>
@@ -532,12 +534,11 @@ X_i^{a} = \min\{t_i^{Y},\ t_i^{M},\ t_i^{C,a},\ t_i^{E},\ H\}.
 <span><span class="va">clones</span> <span class="op">&lt;-</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/rbindlist.html">rbindlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
 <span>  never <span class="op">=</span> <span class="fu">f_clone</span><span class="op">(</span><span class="va">toy</span>, outcome <span class="op">=</span> <span class="st">'t_outcome'</span>, type <span class="op">=</span> <span class="st">'never'</span><span class="op">)</span>,</span>
 <span>  deadline <span class="op">=</span> <span class="fu">f_clone</span><span class="op">(</span><span class="va">toy</span>, outcome <span class="op">=</span> <span class="st">'t_outcome'</span>, type <span class="op">=</span> <span class="st">'deadline'</span>, grace <span class="op">=</span> <span class="fl">360</span><span class="op">)</span></span>
-<span><span class="op">)</span>, idcol <span class="op">=</span> <span class="st">'strategy'</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">clones</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">strategy</span><span class="op">)</span>, <span class="fu">.</span><span class="op">(</span></span>
-<span>  <span class="va">id</span>, <span class="va">strategy</span>, <span class="va">t_trt</span>, <span class="va">time</span>, <span class="va">event</span>, <span class="va">cens_death</span>, <span class="va">cens_art</span>, <span class="va">cens_end</span></span>
-<span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output-display">
+<span><span class="op">)</span>, idcol <span class="op">=</span> <span class="st">'strategy'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <thead><tr class="header">
 <th style="text-align: left;">id</th>
@@ -674,6 +675,18 @@ X_i^{a} = \min\{t_i^{Y},\ t_i^{M},\ t_i^{C,a},\ t_i^{E},\ H\}.
 </table>
 </div>
 </div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-trajectories" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-trajectories-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02-cloning-censoring_files/figure-html/fig-trajectories-1.png" class="img-fluid figure-img" data-fig-pos="H" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-trajectories-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.1: Follow-up of the clones of the six people, one panel per strategy. Each line runs from time zero to the end of the clone’s follow-up, which is an outcome (triangle), a death (cross), artificial censoring (bar) or the horizon (open circle). A diamond marks initiation when the clone is still followed on that day. The dotted line is the deadline, day 360.
+</figcaption></figure>
+</div>
+</div>
+</div>
 <ul>
 <li>
 <strong>A</strong> initiates on day 45. The never clone is censored on day 45. The deadline clone has followed its strategy and is followed to the horizon.</li>
@@ -691,16 +704,16 @@ X_i^{a} = \min\{t_i^{Y},\ t_i^{M},\ t_i^{C,a},\ t_i^{E},\ H\}.
 <p>People C and D show why cloning avoids immortal time: events during the grace period are not assigned to whichever arm the person later turns out to follow; they count wherever the person was still consistent with the strategy.</p>
 </section><section id="why-artificial-censoring-needs-weights" class="level2" data-number="2.6"><h2 data-number="2.6" class="anchored" data-anchor-id="why-artificial-censoring-needs-weights">
 <span class="header-section-number">2.6</span> Why artificial censoring needs weights</h2>
-<p>Artificial censoring depends on treatment decisions, and treatment decisions depend on prognosis. In the never arm, the clones that remain at day 300 are people who had not initiated by then; if people at higher risk are less likely to initiate, the remaining never clones are increasingly high-risk. In the deadline arm, the people censored at day <span class="math inline">\(g\)</span> (those who did not initiate) can differ systematically from those who did. Ignoring this makes each arm’s risk an average over a selected population.</p>
+<p>Artificial censoring follows from the decision to treat, which is subject to confounding by indication. In the never arm, the clones that remain at day 300 are people who had not initiated by then; if people at higher risk are less likely to initiate, the remaining never clones are increasingly high-risk. In the deadline arm, the people censored at day <span class="math inline">\(g\)</span> (those who did not initiate) can differ systematically from those who did. Ignoring this makes each arm’s risk an average over a selected population.</p>
 <p>Inverse-probability-of-censoring weights correct for this under two conditions, stated formally for grace-period regimes in the appendix of <span class="citation" data-cites="cain2010">Cain et al. (<a href="references.html#ref-cain2010" role="doc-biblioref">2010</a>)</span> and developed in <a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>:</p>
 <ul>
 <li>
 <strong>No unmeasured confounding of censoring:</strong> given the measured covariates used in the censoring model, whether a clone is artificially censored is independent of its future outcome.</li>
 <li>
-<strong>Positivity:</strong> at every covariate pattern there is a nonzero probability of remaining uncensored. For the deadline arm this means that, among people still untreated late in the grace period, some do and some do not initiate before the deadline.</li>
+<strong>Positivity:</strong> at every covariate pattern there is a nonzero probability of remaining uncensored. For the deadline arm this means that, among people still untreated late in the grace period, some do and some do not initiate before the deadline. This is not trivial: a common error is a grace period in which initiation is too rare to estimate stably.</li>
 </ul></section><section id="same-day-ties" class="level2" data-number="2.7"><h2 data-number="2.7" class="anchored" data-anchor-id="same-day-ties">
 <span class="header-section-number">2.7</span> Same-day ties</h2>
-<p>Event times are recorded in days, so two things can happen on the same day: a person can initiate and have the outcome, or die on the day of the deadline. Within a day the order is unknown, and a rule is needed. The default (<code>tie_rule = 'event_first'</code>) resolves ties as</p>
+<p>Event times are most often recorded in days, so two things can happen on the same day: a person can initiate and have the outcome, or die on the day of the deadline. Within a day the order is unknown, and a rule is needed. The default (<code>tie_rule = 'event_first'</code>) resolves ties as</p>
 <p><span class="math display">\[
 \text{outcome} \succ \text{death} \succ \text{artificial censoring} \succ \text{administrative end}.
 \]</span></p>

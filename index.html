@@ -338,11 +338,11 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="welcome" class="level1 unnumbered">
 <h1 class="unnumbered">Welcome</h1>
-<p>This book is a guide for researchers who want to emulate a target trial using the <strong>clone-censor-weight (CCW)</strong> approach: cloning each person into every treatment strategy, artificially censoring clones when their observed treatment departs from the strategy, and correcting the resulting selection with inverse-probability-of-censoring weights.</p>
-<p>CCW is popular in pharmacoepidemiology because it handles strategies with grace periods, but its details are easy to get wrong. The book covers:</p>
+<p>This book is a guide for researchers who want to emulate a target trial using the <strong>clone-censor-weight (CCW)</strong> approach: cloning each person into every treatment strategy, artificially censoring clones when their observed treatment departs from the strategy, and correcting the resulting selection bias with inverse-probability-of-censoring weights.</p>
+<p>CCW is popular in pharmacoepidemiology for its flexibility: with cloning and grace periods it can handle static and dynamic treatment strategies, but its implementation is easy to get wrong. The book covers:</p>
 <ul>
 <li><strong>Concepts</strong>: what a CCW analysis estimates, including an often-overlooked ambiguity in “initiate by day <em>g</em>” strategies.</li>
-<li><strong>Statistical background</strong>: person-time panels, cause-specific rate models, censoring weights, standardized cumulative incidence with competing risks, and the paired Bayesian bootstrap.</li>
+<li><strong>Statistical background</strong>: person-time panels, cause-specific rate models, censoring weights, standardized cumulative incidence with competing risks, and the paired Bayesian bootstrap (one weight per person, shared by that person’s clones in both arms, so contrasts are formed within each replicate).</li>
 <li><strong>A worked example</strong> on simulated data where the true effect is known, with diagnostics.</li>
 <li><strong>Extensions</strong>: computation at scale, negative controls, and bias analysis.</li>
 </ul>

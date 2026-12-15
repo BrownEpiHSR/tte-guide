@@ -401,7 +401,7 @@ window.Quarto = {
 <p><span class="math display">\[
 \log \lambda_{cik}^{a} = \alpha_c^{a} + f_c^{a}(m_k) + Z_i^{\mathsf{T}} \beta_c^{a},
 \]</span></p>
-<p>where <span class="math inline">\(f_c^{a}\)</span> is a natural cubic spline in the interval midpoint. In the running example the spline has interior knots at days 180, 360 and 720 and boundary knots at days 0 and 1080 (<code>i_spline</code>). The rate is treated as constant within each interval, with its time component evaluated at the midpoint.</p>
+<p>where <span class="math inline">\(f_c^{a}\)</span> is a natural cubic spline in the interval midpoint. In the running example the spline has interior knots at days 180, 360 and 720 and boundary knots at days 0 and 1080 (<code>i_spline</code>). The rate is treated as constant within each interval, with its time component evaluated at the midpoint. The midpoint is a midpoint-rule approximation: when the rate changes smoothly within an interval, it has a smaller error than the start or the end. With short intervals the choice hardly matters; it matters most for the wide decision interval.</p>
 </section>
 <section id="why-poisson-regression-with-an-offset" class="level2" data-number="5.3">
 <h2 data-number="5.3" class="anchored" data-anchor-id="why-poisson-regression-with-an-offset"><span class="header-section-number">5.3</span> Why Poisson regression with an offset</h2>
@@ -439,7 +439,7 @@ window.Quarto = {
 <p>The model above is deliberately simple: a smooth function of time, plus covariate effects that are the same at every time (proportional rates). Two cautions follow.</p>
 <ul>
 <li><strong>Covariate effects can change over follow-up.</strong> In the deadline arm, the grace period mixes treated and not-yet-treated person-time, and the treated fraction depends on the covariates that drive initiation. If treatment works, the covariates’ association with the outcome rate then differs between the grace period and the time after it, which a single coefficient cannot capture. In our simulations this mild misspecification biased the estimate when the censoring weights were omitted, and the bias disappeared with weights (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>). More flexible specifications, such as covariate-by-period terms, are an option; whether they should be recommended alongside the weights is still being evaluated.</li>
-<li><strong>The spline must be flexible enough</strong> for the baseline rate. Knots placed at the deadline and at clinically meaningful times are a reasonable default; the result should not hinge on them.</li>
+<li><strong>The spline must be flexible enough</strong> for the baseline rate. Knots placed at the deadline and at clinically meaningful times are a reasonable default; sensitivity analyses should show that the results do not change much with them.</li>
 </ul>
 </section>
 <section id="summary" class="level2" data-number="5.8">

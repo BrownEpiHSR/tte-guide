@@ -76,6 +76,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -365,6 +394,7 @@ ul.task-list li input[type="checkbox"] {
 <li>Function library <code>R/ccw_functions.R</code> (generic identifiers); worked example ported from the standalone tutorial</li>
 <li>Execution results frozen (<code>_freeze/</code>)</li>
 <li>Monte Carlo pilots in <code>sim/</code>: point-estimate bias in S1 (null) and S2 (protective), R = 100 and R = 500 per scenario, the latter with independent seeds and a no-IPCW comparison</li>
+<li>Simulation check of the untruncated default: the R = 500 pilot rerun without the weight cap on the same datasets (<code>pilot500_notrunc</code>), paired with the capped run; the text quoting the pilot now cites this run</li>
 <li>Site published with GitHub Pages (built by a GitHub Action); function links in code chunks work online</li>
 <li>Licence (code MIT, text and figures CC BY 4.0) and <code>CITATION.cff</code> added</li>
 <li>Function library checks and output (no change to estimates or analytic defaults):
@@ -375,7 +405,12 @@ ul.task-list li input[type="checkbox"] {
 <li><code>f_effect_summary()</code>: the point NNT/NNH and its label are <code>NA</code> when the RD interval includes 0 (only the bounds were <code>NA</code> before)</li>
 </ul></li>
 <li>Ch. 9 (simulated data) rewritten: the data-generating process, scenarios, the truth, and a naive comparison under S2 and S1</li>
+<li>Presentation pass on chapters 1-12 (no change to estimates or analytic defaults): code that only formats output is hidden, tables and figures reworked for HTML and PDF, a workflow diagram in ch.&nbsp;10, smaller code font in the PDF. The three example files were reformatted to 98 columns, which changes the cache key (new key <code>50b8067b7bb3</code>); the rebuilt cache is identical, object by object, to the previous one</li>
+<li>The primary truncation rule is set in <code>i_study</code> (<code>trunc = 1</code>, value unchanged) and the example files use <code>&lt;-</code>; estimates identical (cache key <code>14a2c70eddcb</code>)</li>
 <li>Ch. 12 (reporting) rewritten: cohort and clone tables, risk curves, contrasts at the horizon, result sentence, small cells and a reporting checklist</li>
+<li><code>dplyr</code> no longer loaded by the function library (it was never used; estimates unchanged)</li>
+<li>Notation: the clone’s end of follow-up is now <span class="math inline">\(\tilde T_i^{a}\)</span> (was <span class="math inline">\(X_i^{a}\)</span>) in ch.&nbsp;2, ch.&nbsp;4 and appendix A; no code change</li>
+<li><strong>Default changed:</strong> censoring weights are no longer truncated (<code>f_estimate(trunc = 1)</code>, was <code>0.999</code>); truncation is a sensitivity analysis. The worked example’s primary horizon CIF risk difference moves from -0.0172 (-0.0260, -0.0099) to -0.0171 (-0.0260, -0.0099). The Monte Carlo pilots in <code>sim/</code> set <code>trunc</code> explicitly and are unchanged</li>
 </ul>
 </section>
 <section id="version-0.1-06162026" class="level2" data-number="C.3">

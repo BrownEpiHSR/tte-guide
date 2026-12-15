@@ -383,13 +383,13 @@ window.Quarto = {
 </header>
 
 
-<p>The point estimate of <a href="07-cif.html" class="quarto-xref"><span>Chapter 7</span></a> is the end of a long chain: cloning, censoring models, weights, a truncation cap, two rate models per arm, and standardization. Every link adds uncertainty, and the clones of one person are not independent. This chapter explains why the usual model-based standard errors do not apply, how the paired Bayesian bootstrap handles all of these at once, and what it does and does not cover.</p>
+<p>The point estimate of <a href="07-cif.html" class="quarto-xref"><span>Chapter 7</span></a> is the end of a long chain: cloning, censoring models, weights (with a truncation cap, when one is used), two rate models per arm, and standardization. Every link adds uncertainty, and the clones of one person are not independent. This chapter explains why the usual model-based standard errors do not apply, how the paired Bayesian bootstrap handles all of these at once, and what it does and does not cover.</p>
 <section id="why-model-based-standard-errors-fail" class="level2" data-number="8.1">
 <h2 data-number="8.1" class="anchored" data-anchor-id="why-model-based-standard-errors-fail"><span class="header-section-number">8.1</span> Why model-based standard errors fail</h2>
 <p>Three features of the pipeline break the assumptions behind the standard errors that regression software reports.</p>
 <ol type="1">
 <li><strong>Clones are dependent.</strong> Each person contributes a clone to every strategy, and before anyone deviates the clones share the same follow-up and events. Treating the cloned dataset as independent observations overstates the information in it.</li>
-<li><strong>The weights are estimated.</strong> The censoring weights come from fitted models, and their truncation cap is a sample percentile. Treating them as known ignores that uncertainty.</li>
+<li><strong>The weights are estimated.</strong> The censoring weights come from fitted models, and a truncation cap, when one is used, is a sample percentile. Treating them as known ignores that uncertainty.</li>
 <li><strong>The estimand is a nonlinear function of several models.</strong> The standardized risk combines two rate models through a nonlinear accumulation and an average over people; the contrast combines two such risks.</li>
 </ol>
 <p>A resampling method that repeats the <em>whole</em> chain, at the level of the person, addresses all three.</p>
@@ -417,7 +417,7 @@ b_i = N \frac{E_{i}}{\sum_{j=1}^{N} E_{j}},
 <p>Everything that depends on the data, in order:</p>
 <ol type="1">
 <li>the deadline decision model and the never-arm censoring models, fitted with the bootstrap weights;</li>
-<li>the censoring weights and their truncation cap;</li>
+<li>the censoring weights and, when used, their truncation cap;</li>
 <li>both cause-specific rate models in each arm, with analysis weights <span class="math inline">\(b_i \widetilde W_i^{a}(k)\)</span>;</li>
 <li>the standardized risks, averaged over the cohort with weights <span class="math inline">\(b_i\)</span>;</li>
 <li>the contrasts.</li>
@@ -446,7 +446,7 @@ b_i = N \frac{E_{i}}{\sum_{j=1}^{N} E_{j}},
 <li>Model-based standard errors ignore clone dependence, estimated weights and the nonlinear chain of models.</li>
 <li>The Bayesian bootstrap gives each person a Dirichlet weight; every person keeps a positive weight.</li>
 <li>The same weight is used for a person everywhere in a replicate, which preserves dependence and pairs the arms and analyses.</li>
-<li>Censoring models, weights, the truncation cap, rate models, standardization and contrasts are all re-estimated in each replicate; panels are not.</li>
+<li>Censoring models, weights, the truncation cap (when used), rate models, standardization and contrasts are all re-estimated in each replicate; panels are not.</li>
 <li>Percentile intervals need many replicates; seeds of the form <code>seed + b</code> make replicates reproducible.</li>
 </ul>
 

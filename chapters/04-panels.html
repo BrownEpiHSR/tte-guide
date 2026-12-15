@@ -352,7 +352,7 @@ window.Quarto = {
   <li><a href="#exposure-and-width-have-different-jobs" id="toc-exposure-and-width-have-different-jobs" class="nav-link" data-scroll-target="#exposure-and-width-have-different-jobs"><span class="header-section-number">4.2</span> Exposure and width have different jobs</a></li>
   <li><a href="#the-baseline-bookkeeping-row" id="toc-the-baseline-bookkeeping-row" class="nav-link" data-scroll-target="#the-baseline-bookkeeping-row"><span class="header-section-number">4.3</span> The baseline bookkeeping row</a></li>
   <li><a href="#equal-and-unequal-grids" id="toc-equal-and-unequal-grids" class="nav-link" data-scroll-target="#equal-and-unequal-grids"><span class="header-section-number">4.4</span> Equal and unequal grids</a></li>
-  <li><a href="#what-the-wide-interval-buys-and-what-it-costs" id="toc-what-the-wide-interval-buys-and-what-it-costs" class="nav-link" data-scroll-target="#what-the-wide-interval-buys-and-what-it-costs"><span class="header-section-number">4.5</span> What the wide interval buys, and what it costs</a></li>
+  <li><a href="#the-trade-off-of-wide-intervals" id="toc-the-trade-off-of-wide-intervals" class="nav-link" data-scroll-target="#the-trade-off-of-wide-intervals"><span class="header-section-number">4.5</span> The trade-off of wide intervals</a></li>
   <li><a href="#a-small-panel" id="toc-a-small-panel" class="nav-link" data-scroll-target="#a-small-panel"><span class="header-section-number">4.6</span> A small panel</a></li>
   <li><a href="#panel-invariants" id="toc-panel-invariants" class="nav-link" data-scroll-target="#panel-invariants"><span class="header-section-number">4.7</span> Panel invariants</a></li>
   <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">4.8</span> Summary</a></li>
@@ -374,13 +374,13 @@ window.Quarto = {
   
 
 
-</header><p>After cloning (<a href="02-cloning-censoring.html" class="quarto-xref"><span>Chapter 2</span></a>), each clone is one row: a follow-up time <span class="math inline">\(X_i^{a}\)</span> and one of four ways it ended. The models in the following chapters need more structure than that. Censoring weights change over follow-up, outcome rates change with time since time zero, and time-updated covariates must be attached to the time at which they were measured. This chapter splits each clone’s follow-up into <strong>intervals</strong> and explains the bookkeeping that makes the later chapters work: what an interval is, how much person-time a clone contributes to it, and why the deadline strategy uses one wide interval.</p>
+</header><p>After cloning (<a href="02-cloning-censoring.html" class="quarto-xref"><span>Chapter 2</span></a>), each clone is one row: a follow-up time <span class="math inline">\(\tilde T_i^{a}\)</span> and one of four ways it ended. The models in the following chapters need more structure than that. Censoring weights change over follow-up, outcome rates change with time since time zero, and time-updated covariates must be attached to the time at which they were measured. This chapter splits each clone’s follow-up into <strong>intervals</strong> and explains the bookkeeping that makes the later chapters work: what an interval is, how much person-time a clone contributes to it, and why the deadline strategy uses one wide interval. Daily intervals are tempting for simplicity, but they are computationally heavy and would make the last interval before the deadline a single day, on which initiation is rare.</p>
 <section id="intervals-as-inclusive-day-ranges" class="level2" data-number="4.1"><h2 data-number="4.1" class="anchored" data-anchor-id="intervals-as-inclusive-day-ranges">
 <span class="header-section-number">4.1</span> Intervals as inclusive day ranges</h2>
 <p>Follow-up is divided into intervals <span class="math inline">\(k = 1, 2, \ldots\)</span>. Interval <span class="math inline">\(k\)</span> covers the whole days <span class="math inline">\(l_k\)</span> through <span class="math inline">\(u_k\)</span>, inclusive: the first interval of the running example covers days 1 to 30, the second days 31 to 60, and so on. (The strategy index is suppressed on interval boundaries for readability; intervals can differ between strategies, as described below.) Three quantities describe an interval and a clone’s place in it:</p>
 <p><span class="math display">\[
 w_k = u_k - l_k + 1, \qquad
-e_{ik}^{a} = \min\left(u_k,\ X_i^{a}\right) - \left(l_k - 1\right), \qquad
+e_{ik}^{a} = \min\left(u_k,\ \tilde T_i^{a}\right) - \left(l_k - 1\right), \qquad
 m_k = \frac{l_k + u_k}{2}.
 \]</span></p>
 <ul>
@@ -388,7 +388,7 @@ m_k = \frac{l_k + u_k}{2}.
 <li>The <strong>observed exposure</strong> <span class="math inline">\(e_{ik}^{a}\)</span> is the number of days the clone actually contributed before its follow-up ended. A clone followed through day 90 contributes 30 days to the interval 61 to 90; a clone whose follow-up ends on day 75 contributes 15 days; one whose follow-up ends on day 61 contributes 1 day. The same arithmetic applies whether follow-up ended with an event or with censoring.</li>
 <li>The <strong>midpoint</strong> <span class="math inline">\(m_k\)</span> locates the interval on the follow-up clock.</li>
 </ul>
-<p>A clone has a record for every interval it entered, that is, every interval with <span class="math inline">\(l_k \le X_i^{a}\)</span>. The record for the interval in which follow-up ended carries the end-of-follow-up flag (<code>int_event</code>, <code>int_death</code>, <code>int_art</code>, or <code>int_end</code>); all earlier records carry zeros. Exposure is counted in days because event dates are recorded in days. It is a statement about day-level follow-up, not a claim to know when within a day an event happened.</p>
+<p>A clone has a record for every interval it entered, that is, every interval with <span class="math inline">\(l_k \le \tilde T_i^{a}\)</span>. The record for the interval in which follow-up ended carries the end-of-follow-up flag (<code>int_event</code>, <code>int_death</code>, <code>int_art</code>, or <code>int_end</code>); all earlier records carry zeros. Exposure is counted in days because event dates are recorded in days. It is a statement about day-level follow-up, not a claim to know when within a day an event happened.</p>
 <p>In code these are the columns <code>t_int_srt</code> (<span class="math inline">\(l_k\)</span>), <code>t_int_end</code> (<span class="math inline">\(u_k\)</span>), <code>ptime</code> (<span class="math inline">\(e_{ik}^{a}\)</span>), and <code>t_mid</code> (<span class="math inline">\(m_k\)</span>), built by <code>f_grid()</code> and <code>f_panel()</code>.</p>
 </section><section id="exposure-and-width-have-different-jobs" class="level2" data-number="4.2"><h2 data-number="4.2" class="anchored" data-anchor-id="exposure-and-width-have-different-jobs">
 <span class="header-section-number">4.2</span> Exposure and width have different jobs</h2>
@@ -414,183 +414,157 @@ m_k = \frac{l_k + u_k}{2}.
 <span>  final_window <span class="op">=</span> <span class="fl">120</span>,</span>
 <span>  interval <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>  horizon <span class="op">=</span> <span class="fl">1080</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
-<span>    <span class="va">g_never</span><span class="op">[</span><span class="va">is_baseline</span> <span class="op">==</span> <span class="cn">FALSE</span> <span class="op">&amp;</span> <span class="va">t_int_end</span> <span class="op">&lt;=</span> <span class="fl">450</span>,</span>
-<span>      <span class="fu">.</span><span class="op">(</span><span class="va">t_int_srt</span>, <span class="va">t_int_end</span>, width <span class="op">=</span> <span class="va">t_int_end</span> <span class="op">-</span> <span class="va">t_int_srt</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">]</span>,</span>
-<span>    <span class="va">g_deadline</span><span class="op">[</span><span class="va">is_baseline</span> <span class="op">==</span> <span class="cn">FALSE</span> <span class="op">&amp;</span> <span class="va">t_int_end</span> <span class="op">&lt;=</span> <span class="fl">450</span>,</span>
-<span>      <span class="fu">.</span><span class="op">(</span><span class="va">t_int_srt</span>, <span class="va">t_int_end</span>, width <span class="op">=</span> <span class="va">t_int_end</span> <span class="op">-</span> <span class="va">t_int_srt</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">]</span></span>
-<span>  <span class="op">)</span>,</span>
-<span>  caption <span class="op">=</span> <span class="st">'First intervals of each grid: never (left) and deadline (right)'</span></span>
 <span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output-display">
-<table class="kable_wrapper">
-<caption>
-First intervals of each grid: never (left) and deadline (right)
-</caption>
-<tbody><tr>
-<td>
-<table class="caption-top table table-sm table-striped small">
-<thead><tr class="header">
-<th style="text-align: right;">t_int_srt</th>
-<th style="text-align: right;">t_int_end</th>
-<th style="text-align: right;">width</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">30</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">31</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">61</td>
-<td style="text-align: right;">90</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">91</td>
-<td style="text-align: right;">120</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">121</td>
-<td style="text-align: right;">150</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">180</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">181</td>
-<td style="text-align: right;">210</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">240</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">241</td>
-<td style="text-align: right;">270</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">271</td>
-<td style="text-align: right;">300</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">301</td>
-<td style="text-align: right;">330</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">331</td>
-<td style="text-align: right;">360</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">361</td>
-<td style="text-align: right;">390</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">391</td>
-<td style="text-align: right;">420</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">421</td>
-<td style="text-align: right;">450</td>
-<td style="text-align: right;">30</td>
-</tr>
-</tbody>
-</table>
-</td>
-<td>
-<table class="caption-top table table-sm table-striped small">
-<thead><tr class="header">
-<th style="text-align: right;">t_int_srt</th>
-<th style="text-align: right;">t_int_end</th>
-<th style="text-align: right;">width</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">30</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">31</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">61</td>
-<td style="text-align: right;">90</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">91</td>
-<td style="text-align: right;">120</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">121</td>
-<td style="text-align: right;">150</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">151</td>
-<td style="text-align: right;">180</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">181</td>
-<td style="text-align: right;">210</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">211</td>
-<td style="text-align: right;">240</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">241</td>
-<td style="text-align: right;">360</td>
-<td style="text-align: right;">120</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">361</td>
-<td style="text-align: right;">390</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">391</td>
-<td style="text-align: right;">420</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">421</td>
-<td style="text-align: right;">450</td>
-<td style="text-align: right;">30</td>
-</tr>
-</tbody>
-</table>
-</td>
-</tr></tbody>
-</table>
+</details>
 </div>
+<table class="caption-top table">
+<caption>First intervals of each grid: never (left) and deadline (right)</caption>
+<colgroup>
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th colspan="3" style="text-align: center;">never</th>
+<th colspan="3" style="text-align: center;">deadline</th>
+</tr>
+<tr class="even">
+<th style="text-align: center;">Start</th>
+<th style="text-align: center;">End</th>
+<th style="text-align: center;">Width</th>
+<th style="text-align: center;">Start</th>
+<th style="text-align: center;">End</th>
+<th style="text-align: center;">Width</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">31</td>
+<td style="text-align: center;">60</td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;">31</td>
+<td style="text-align: center;">60</td>
+<td style="text-align: center;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">61</td>
+<td style="text-align: center;">90</td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;">61</td>
+<td style="text-align: center;">90</td>
+<td style="text-align: center;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">91</td>
+<td style="text-align: center;">120</td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;">91</td>
+<td style="text-align: center;">120</td>
+<td style="text-align: center;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">121</td>
+<td style="text-align: center;">150</td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;">121</td>
+<td style="text-align: center;">150</td>
+<td style="text-align: center;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">151</td>
+<td style="text-align: center;">180</td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;">151</td>
+<td style="text-align: center;">180</td>
+<td style="text-align: center;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">181</td>
+<td style="text-align: center;">210</td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;">181</td>
+<td style="text-align: center;">210</td>
+<td style="text-align: center;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">211</td>
+<td style="text-align: center;">240</td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;">211</td>
+<td style="text-align: center;">240</td>
+<td style="text-align: center;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">241</td>
+<td style="text-align: center;">270</td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;">241</td>
+<td style="text-align: center;">360</td>
+<td style="text-align: center;">120</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">271</td>
+<td style="text-align: center;">300</td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;">361</td>
+<td style="text-align: center;">390</td>
+<td style="text-align: center;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">301</td>
+<td style="text-align: center;">330</td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;">391</td>
+<td style="text-align: center;">420</td>
+<td style="text-align: center;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">331</td>
+<td style="text-align: center;">360</td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;">421</td>
+<td style="text-align: center;">450</td>
+<td style="text-align: center;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">361</td>
+<td style="text-align: center;">390</td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">391</td>
+<td style="text-align: center;">420</td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">421</td>
+<td style="text-align: center;">450</td>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
+<div class="cell">
 <details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># number of intervals to day 1080 (excluding the baseline row)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>never <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">g_never</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span>, deadline <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">g_deadline</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details><div class="cell-output cell-output-stdout">
@@ -599,8 +573,8 @@ First intervals of each grid: never (left) and deadline (right)
 </div>
 </div>
 <p>The never grid has 36 intervals and the deadline grid 33: eight 30-day intervals through day 240, the wide interval, and 24 thirty-day intervals after the deadline. The grids differ, but they share the interval ends that matter: day 360, every 30 days after it, and the horizon. Risks are always compared on the same follow-up day, never on the same interval index.</p>
-</section><section id="what-the-wide-interval-buys-and-what-it-costs" class="level2" data-number="4.5"><h2 data-number="4.5" class="anchored" data-anchor-id="what-the-wide-interval-buys-and-what-it-costs">
-<span class="header-section-number">4.5</span> What the wide interval buys, and what it costs</h2>
+</section><section id="the-trade-off-of-wide-intervals" class="level2" data-number="4.5"><h2 data-number="4.5" class="anchored" data-anchor-id="the-trade-off-of-wide-intervals">
+<span class="header-section-number">4.5</span> The trade-off of wide intervals</h2>
 <p>The wide interval is there for the deadline censoring model (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>). That model compares, among people still untreated at the start of the interval, those who initiate before the deadline with those who reach the deadline untreated. With a 30-day final interval, few people would initiate in it, and the model would rest on a small number of recent initiators. Widening the interval to 120 days gathers more of them. This is the practical form of the positivity approximation discussed in <a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>: recent initiators stand in for what initiation exactly at day <span class="math inline">\(g\)</span> would have done.</p>
 <p>The wide interval does <strong>not</strong> move the deadline, and it does not move events to the interval midpoint. Exposure inside it is still counted in days. What it costs is resolution and assumptions:</p>
 <ul>
@@ -631,10 +605,11 @@ First intervals of each grid: never (left) and deadline (right)
 <span></span>
 <span><span class="va">cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'t_int_srt'</span>, <span class="st">'t_int_end'</span>, <span class="st">'ptime'</span>, <span class="st">'int_event'</span>, <span class="st">'int_art'</span><span class="op">)</span></span>
 <span><span class="va">p_never</span> <span class="op">&lt;-</span> <span class="fu">f_panel</span><span class="op">(</span><span class="va">cl_never</span>, <span class="va">g_never</span><span class="op">)</span><span class="op">[</span><span class="va">is_baseline</span> <span class="op">==</span> <span class="cn">FALSE</span>, <span class="va">..cols</span><span class="op">]</span></span>
-<span><span class="va">p_deadline</span> <span class="op">&lt;-</span> <span class="fu">f_panel</span><span class="op">(</span><span class="va">cl_deadline</span>, <span class="va">g_deadline</span><span class="op">)</span><span class="op">[</span><span class="va">is_baseline</span> <span class="op">==</span> <span class="cn">FALSE</span>, <span class="va">..cols</span><span class="op">]</span></span>
-<span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">p_never</span><span class="op">[</span><span class="va">t_int_srt</span> <span class="op">&gt;=</span> <span class="fl">241</span><span class="op">]</span>, caption <span class="op">=</span> <span class="st">'Never clone of B, from day 241'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output-display">
+<span><span class="va">p_deadline</span> <span class="op">&lt;-</span> <span class="fu">f_panel</span><span class="op">(</span><span class="va">cl_deadline</span>, <span class="va">g_deadline</span><span class="op">)</span><span class="op">[</span><span class="va">is_baseline</span> <span class="op">==</span> <span class="cn">FALSE</span>, <span class="va">..cols</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <caption>Never clone of B, from day 241</caption>
 <thead><tr class="header">
@@ -662,8 +637,7 @@ First intervals of each grid: never (left) and deadline (right)
 </tbody>
 </table>
 </div>
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">p_deadline</span><span class="op">[</span><span class="va">t_int_srt</span> <span class="op">&gt;=</span> <span class="fl">241</span><span class="op">]</span>, caption <span class="op">=</span> <span class="st">'Deadline clone of B, from day 241'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><div class="cell-output-display">
+<div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <caption>Deadline clone of B, from day 241</caption>
 <thead><tr class="header">
@@ -725,7 +699,7 @@ First intervals of each grid: never (left) and deadline (right)
 <span class="header-section-number">4.7</span> Panel invariants</h2>
 <p>Because every later step reads the panel, it is worth checking that the panel reproduces the clones exactly. <code>f_panel_checks()</code> verifies, for every clone with follow-up of at least one day, that</p>
 <ul>
-<li>the exposures of its records sum to its follow-up time, <span class="math inline">\(\sum_k e_{ik}^{a} = X_i^{a}\)</span>;</li>
+<li>the exposures of its records sum to its follow-up time, <span class="math inline">\(\sum_k e_{ik}^{a} = \tilde T_i^{a}\)</span>;</li>
 <li>each of the four end-of-follow-up flags appears in its records exactly as often as on the clone (once or never);</li>
 <li>the baseline bookkeeping rows carry no flags.</li>
 </ul>
