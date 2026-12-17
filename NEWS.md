@@ -33,6 +33,8 @@
   - **Default changed:** censoring weights are no longer truncated (`f_estimate(trunc = 1)`, was `0.999`); truncation is a
     sensitivity analysis. The worked example's primary horizon CIF risk difference moves from -0.0172 (-0.0260, -0.0099)
     to -0.0171 (-0.0260, -0.0099). The Monte Carlo pilots in `sim/` set `trunc` explicitly and are unchanged
+  - Text: qualified claims on strategy ordering, the deadline approximation, stabilization, AUC, failed bootstrap
+    replicates and large-sample error (no code or estimate changes)
 
 ## Version 0.1 06/16/2026
   - Switch to BrownEpiHSR github

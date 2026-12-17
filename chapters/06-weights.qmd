@@ -144,8 +144,12 @@ $$
 W_i^{a}(k) = \prod_{j=1}^{k} \frac{1 - \hat q_{ij,\text{num}}^{a}}{1 - \hat q_{ij,\text{den}}^{a}}.
 $$
 
-Here stabilization is appropriate: every clone in the never arm is exposed to the same censoring process,
-and the numerator only rescales.
+The numerator contains no covariates, only time and each record's exposure, and makes the weights less
+variable. If it depended on time alone and the outcome model were correctly specified, it would not change
+what the weighted fit estimates, because the outcome model already allows for time. Here it also uses the
+observed exposure, which is shorter for a record that ends during the interval (with the outcome, death or
+initiation), so stabilized and unstabilized weights can give slightly different estimates even then.
+Comparing the two is a useful sensitivity check.
 
 ## Timing: through-interval or lagged
 
@@ -187,9 +191,10 @@ sensitivity analysis.
 
 The **analysis weight** that enters both cause-specific rate models is $b_i\, \widetilde{W}_i^{a}(k)$, the
 censoring weight (capped, when a cap is used) times the person-level bootstrap weight ($b_i = 1$ for the
-point estimate). Death is a competing event, not censoring for deviation, and is not weighted.
-Administrative end of follow-up is not weighted either: it is assumed to be unrelated to the outcome given
-the covariates in the model.
+point estimate). Death is a competing event, not a form of censoring: it gets no inverse-probability factor
+of its own, and death records enter the cause-specific death model with the same analysis weights as all
+other records. Administrative end of follow-up gets no factor of its own either: it is assumed to be
+unrelated to the outcome given the covariates in the model.
 
 ## What the weights assume
 
@@ -218,8 +223,10 @@ treatment probabilities do not depend on covariates.
 
 The weights also cost precision: in the same simulations the empirical standard error was `r se_lo`% to `r se_hi`% larger
 with them (protective and null scenarios). At the sample size of the simulation the unweighted estimator had the smaller mean squared error;
-because bias does not shrink with sample size while variance does, the weighted estimator should have the
-smaller error in the large cohorts typical of claims data.
+if the weighted estimator is consistent for the target, it should have the smaller error in the large
+cohorts typical of claims data, because the unweighted estimator's bias does not shrink with sample size
+while both variances do. The condition matters: if the weighted estimator has a bias of its own, from the
+approximation at the deadline or from inadequate models, that bias does not shrink either.
 
 The comparison with the no-weights run used the primary run with the weights capped at the 99.9th percentile,
 the library's previous default; the primary analysis in this book applies no cap. The untruncated run on the

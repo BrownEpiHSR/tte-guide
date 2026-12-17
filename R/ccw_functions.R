@@ -485,8 +485,9 @@ f_panel_checks <- function(pnl, clones) {
 #                   time spline/offset). Unstabilized. Weight starts on day g+1
 #                   (lagged cumulative product) and then stays fixed. Earlier
 #                   initiators keep weight 1.
-#        never    : pooled cloglog model with log(observed exposure) offset and
-#                   spline in interval midpoint; stabilized (time-only numerator).
+#        never    : pooled Poisson (piecewise-exponential) initiation model with
+#                   log(observed exposure) offset and spline in interval midpoint;
+#                   stabilized (numerator: spline and offset, no covariates).
 #                   Legacy form applies the through-interval weight to the same
 #                   interval (lag_wt = FALSE); lag_wt = TRUE is the sensitivity.
 #        natural  : none.
@@ -656,23 +657,39 @@ f_ipcw_deadline <- function(dta, g, ipw_vars, tk, bk) {
 }
 
 # ---- IPCW: "never treated" strategy ------------------------------------------------------
-f_ipcw_pooled <- function(dta, ipw_vars, tk, bk) {
+# Records are cut short by initiation, the outcome or death, so the initiation model is a Poisson rate with
+# offset log(ptime): the exact likelihood for piecewise-constant hazards. A binomial cloglog model with the same
+# offset treats an initiation record as "initiated by t" rather than "initiated at t" and overstates the rate by
+# about rate * width / 4; it is kept (family = 'cloglog') only for comparisons.
+f_ipcw_pooled <- function(dta, ipw_vars, tk, bk, family = c('poisson', 'cloglog')) {
+  family <- match.arg(family)
+  fam <- if (family == 'poisson') {
+    stats::poisson(link = 'log')
+  } else {
+    stats::binomial(link = 'cloglog')
+  }
   fit_den <- f_fit_glm(
     f_make_X(dta, tk, bk, ipw_vars),
     dta$int_art,
-    stats::binomial(link = 'cloglog'),
+    fam,
     dta$bb,
     log(dta$ptime)
   )
   fit_num <- f_fit_glm(
     f_make_X(dta, tk, bk, character(0)),
     dta$int_art,
-    stats::binomial(link = 'cloglog'),
+    fam,
     dta$bb,
     log(dta$ptime)
   )
-  dta[, p_den := 1 - fit_den$fitted.values]
-  dta[, p_num := 1 - fit_num$fitted.values]
+  # probability of not initiating over the record's observed exposure: exp(-rate * ptime) in both forms
+  if (family == 'poisson') {
+    dta[, p_den := exp(-fit_den$fitted.values)]
+    dta[, p_num := exp(-fit_num$fitted.values)]
+  } else {
+    dta[, p_den := 1 - fit_den$fitted.values]
+    dta[, p_num := 1 - fit_num$fitted.values]
+  }
   dta[, w_raw_end := cumprod(p_num) / cumprod(p_den), by = id]
   dta[,
     w_raw_start := data.table::shift(w_raw_end, 1L, fill = 1),

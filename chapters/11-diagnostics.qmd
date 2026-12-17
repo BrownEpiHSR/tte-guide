@@ -201,11 +201,13 @@ legend('topright', c('censored at the deadline', 'initiated in the final interva
 par(op)
 ```
 
-The area under the ROC curve of the decision model says how well the covariates predict who initiates late.
-A value near 0.5 means late initiation is nearly unrelated to the covariates, and the weights do little; a
-value near 1 means the groups barely overlap, and positivity is in doubt. Neither extreme is an error in
-itself, but the second calls for a look at who the near-certain non-initiators are and whether the strategy
-is realistic for them.
+The area under the ROC curve of the decision model measures discrimination: how well the covariates rank who
+initiates late. It is not a positivity diagnostic. A model with an AUC near 0.5 can still give everyone a
+small probability of initiating, and so large weights; a model with a high AUC need not produce
+probabilities near zero. Positivity is judged from the predicted probabilities themselves: the share near
+zero, the smallest values, the overlap in the figure above, and the largest weights (next section). A high
+AUC is still a prompt to look at who the near-certain non-initiators are and whether the strategy is
+realistic for them.
 
 ## Truncation
 
@@ -363,7 +365,9 @@ f_rep_counts(est)
 ```
 
 If some have fewer, read the log before summarizing: failures that cluster in one arm or one outcome are a
-sign of sparse data rather than bad luck, and dropping those replicates narrows the intervals.
+sign of sparse data rather than bad luck. Dropping replicates changes the bootstrap distribution and can move
+either end of the interval. Report how many failed and where, and treat failures that cluster as a data
+problem to fix, not to drop.
 
 ## When a check fails
 

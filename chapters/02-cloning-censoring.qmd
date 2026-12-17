@@ -65,8 +65,8 @@ before the deadline, in which recent initiators are compared with people who rea
 
 At time zero each eligible person is copied once per strategy. Each clone keeps the person's identifier and
 baseline covariates and is assigned one strategy. Both arms therefore contain exactly the same people at
-time zero, with the same covariate distribution: the balance that randomization would give *at time zero*,
-obtained by construction. After time zero, who initiates and when still depends on prognosis, which the
+time zero, with the same covariate distribution, by construction. This is balance at time zero only; it is
+not random assignment. After time zero, who initiates and when still depends on prognosis, which the
 weights address (@sec-weights).
 
 Clones of the same person are not independent. Before anyone deviates from a strategy, a person's two
@@ -222,7 +222,7 @@ analysis, and audited. `f_clone()` stores the number of ties of each kind in `at
 @sec-diagnostics shows how to check them. If ties are frequent, the choice of rule can change the estimate,
 and both versions should be reported.
 
-## Zero follow-up must be excluded at eligibility
+## Zero follow-up and events on day 0
 
 A clone whose follow-up ends on day 0 contributes no person-time. This is not harmless. A person who
 initiates on day 0 would be censored at day 0 in the never arm, and so drop out of that arm only, while
@@ -233,6 +233,10 @@ The fix belongs in the eligibility criteria, not in the analysis: people who ini
 die on or before the index date are not eligible, because the target trial would not have enrolled them.
 `f_clone()` stops with an error if any clone has zero follow-up, as a safety net
 (`i_study$allow_time0` overrides this but should not be needed).
+
+This is the convention for the design used in this book. A study that allows treatment to start at time
+zero, or whose data record only dates, needs to state in its protocol how eligibility, initiation and events
+on day 0 are ordered.
 
 ## Summary
 

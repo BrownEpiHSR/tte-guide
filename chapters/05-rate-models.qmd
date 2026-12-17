@@ -18,9 +18,9 @@ an outcome indicator of zero in its last record. No person-time after the outcom
 either model. Coefficients are estimated separately for each strategy and cause; nothing is shared between
 the two arms.
 
-When the outcome of interest is all-cause death itself, there is no competing event, follow-up continues
-after the primary outcome, and a single death-rate model is fitted. That analysis answers a different
-question from "death before the outcome" and its risks are reported separately.
+When the outcome of interest is all-cause death itself, there is no competing event and a single death-rate
+model is fitted. In that separate analysis, follow-up continues after a nonfatal primary outcome. It answers
+a different question from "death before the outcome" and its risks are reported separately.
 
 ## The model
 
@@ -95,8 +95,10 @@ The outcome models adjust for baseline covariates $Z_i$ only, measured at time z
 1. **Standardization.** Risks are predicted for every person in the baseline cohort and averaged
    (@sec-cif). That requires a model whose inputs are known for everyone at time zero.
 2. **Division of labour.** Time-varying confounding of *censoring* (who initiates, and when) is handled by
-   the censoring weights, which can use time-updated covariates. Adding post-baseline covariates to the
-   outcome model would adjust away part of the effect of the strategy itself.
+   the censoring weights, which can use time-updated covariates. In this regression-standardization
+   approach, adding post-baseline covariates that the strategy can affect to the outcome model, without also
+   modelling how they would evolve under each strategy as the g-formula does [@hernanrobins2020], would
+   adjust away part of the effect of the strategy itself.
 
 The baseline covariates in the outcome model need not be the same as those in the censoring models, but
 in practice they usually overlap heavily.

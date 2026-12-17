@@ -40,8 +40,9 @@ distribution; in large samples the Bayesian and nonparametric bootstraps behave 
 Continuous weights have a practical advantage here. In the nonparametric bootstrap about 37% of people get
 weight zero in each replicate. With rare events, or a decision set with few recent initiators, a replicate
 can then lack the people needed to fit a model, or a covariate level can disappear. With the Bayesian
-bootstrap every person keeps a positive weight in every replicate, so every model can be fitted on the same
-records.
+bootstrap every person keeps a positive weight in every replicate, so every model is fitted on the same
+records and no group drops out of a replicate. That removes one cause of failed fits. It does not guarantee
+that every model converges, or that a sparse group carries enough weight to be estimated well.
 
 ## Pairing: the same weight everywhere
 

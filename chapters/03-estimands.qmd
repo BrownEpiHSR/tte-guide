@@ -17,8 +17,8 @@ A strategy such as "initiate treatment by day 360" seems complete. It is not. It
 initiates by the deadline, but not *how* people who would not have initiated on their own come to be
 treated, or when. Different answers define different causal quantities, and they can differ by more than
 the statistical uncertainty of a typical study. This chapter uses the framework of @wanis2024grace to name
-the candidates, shows which one the standard CCW implementation estimates and what that requires of the
-data, and then turns to the second choice that defines the estimand: how death is handled.
+the candidates, shows which one the standard CCW implementation is designed to estimate and what that
+requires of the data, and then turns to the second choice that defines the estimand: how death is handled.
 
 ## Grace periods: natural and stochastic strategies
 
@@ -52,14 +52,17 @@ initiation chosen by the investigator, or probabilities that differ by measured 
 versions in the table are the ones used in this book's simulations because they are natural comparisons
 for "initiate by day $g$": initiation concentrated late in the grace period, or spread across all of it.
 
-Because treatment that starts earlier has longer to act, a protective treatment whose effect does not depend
-on when it starts within the grace period shows its smallest effect under the natural strategy and its
-largest under `deadline_any`.
+In the protective scenario of this book's simulations (@sec-sim-data), treatment acts from the day it starts
+and has the same effect whenever it starts. There, treatment that starts earlier has longer to act, so the
+effect is smallest under the natural strategy and largest under `deadline_any`. That ordering is not a
+general property. It can change when the effect takes time to appear or wanes, when treatment also affects
+death, or when the effect differs between people who start early and late.
 
 ## Which strategy does CCW estimate?
 
-The standard CCW implementation (@sec-cloning) estimates the **natural grace-period strategy**,
-`deadline_end`. The reason is in the mechanics.
+The standard CCW implementation (@sec-cloning) is designed to estimate the **natural grace-period
+strategy**, `deadline_end`, through an approximation at the deadline described below. Why it targets this
+strategy follows from the mechanics.
 
 - Before day $g$, no clone in the deadline arm is censored. People who have not yet initiated contribute
   their natural, untreated follow-up, and their outcomes and deaths count.
@@ -99,6 +102,15 @@ untreated. A wider final interval gives more recent initiators but leans harder 
 A narrower interval relies less on the approximation but has fewer initiators, so its weights are less
 precise; a wider one is a pragmatic compromise when initiation is sparse.
 
+There is a second reason for caution. By day $g$, recent initiators have been treated for up to
+`final_window` days. Treatment may already have changed their risk of the outcome or of death during the
+final interval, and with it who is still alive and event-free at the deadline. People who start on day $g$
+have had no such time. When treatment acts quickly or strongly within the final interval, the people used to
+represent deadline initiators can differ from them in ways the covariates do not capture. The simulations in
+this book with all confounders measured (S1 and S2, @sec-sim-data) found no detectable bias for
+`deadline_end`, but they do not stress this approximation: the effect starts at once and does not change over
+time, and treatment has no effect on death.
+
 **Exchangeability.** Because the natural rule depends on natural treatment values, its identification can
 require stronger no-unmeasured-confounding conditions than a stochastic strategy when treatment affects
 survival: @wanis2024grace show that an unmeasured common cause of treatment decisions at different times
@@ -124,9 +136,9 @@ and $`r sprintf('%.3f', mc$truth_any)`$ (`deadline_any`).
 Over `r mc$n_rep` simulated datasets of 20,000 people, the mean CCW estimate was within Monte Carlo error of
 the natural-strategy truth. Its average distance from the other two truths was about
 `r round(abs(mc$zadj_window))` and `r round(abs(mc$zadj_any))` standard errors of that mean (allowing for
-simulation error in the truths). The pipeline recovers the strategy it implements, and that strategy is not
-interchangeable with the stochastic ones. These runs applied no cap to the censoring weights, as in the
-primary analysis of this book (@sec-weights). Analysing the same datasets with the weights capped at the
+simulation error in the truths). In this scenario the pipeline recovers the strategy it targets, and that
+strategy is not interchangeable with the stochastic ones. These runs applied no cap to the censoring weights,
+as in the primary analysis of this book (@sec-weights). Analysing the same datasets with the weights capped at the
 99.9th percentile, the library's previous default, changed the estimate of the outcome risk difference by
 `r sprintf('%.6f', pw$mean_diff)` on average (uncapped minus capped; paired
 $z = `r sprintf('%.1f', pw$z_diff)`$). The largest change in any one dataset was
@@ -187,7 +199,8 @@ assignment and targets the effect of the treatment strategies themselves [@dahab
 - "Initiate by day $g$" is a grace-period strategy and needs a rule for how people still untreated come to
   be treated. Following @wanis2024grace, a *natural* strategy keeps natural timing and forces treatment at
   $g$; a *stochastic* strategy lets the investigator specify the timing.
-- Standard CCW estimates the natural strategy (`deadline_end`). Describe results accordingly.
+- Standard CCW targets the natural strategy (`deadline_end`), through an approximation at the deadline.
+  Describe results accordingly.
 - The natural strategy needs positivity at the deadline, which observational data rarely give exactly;
   borrowing recent initiators from a final interval is a working approximation with its own assumptions.
 - Natural and stochastic strategies can differ by several standard errors, and natural-strategy risks
