@@ -246,7 +246,7 @@ replicates are unstable in their second digit; a reported analysis should use at
 
 The sentence that reports the primary result should name the strategies as they were defined, including
 what happens to people still untreated at the deadline, and should name the competing event. For the
-natural grace-period strategy estimated here (@sec-estimands), a faithful version is:
+natural grace-period strategy targeted here (@sec-estimands), a faithful version is:
 
 > Under a strategy in which everyone starts treatment by day `r g_dl`, at the time they naturally would or
 > on day `r g_dl` if not before, the standardized `r i_study$horizon`-day risk of the outcome, with death as

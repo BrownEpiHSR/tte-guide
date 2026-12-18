@@ -4,9 +4,11 @@
 #| label: setup
 #| include: false
 # Simulation results quoted in "How far apart are the strategies?": S2 (protective), untruncated CCW run (the
-# default, trunc = 1), outcome CIF risk difference at day 1080 (sim/mc_pilot.R, design pilot500_notrunc), and
-# its paired comparison with the run capped at the 99.9th percentile on the same datasets (pilot500, primary).
-mc = read.csv(here::here('sim', 'results', 'pilot500_notrunc_summary.csv'))
+# default, trunc = 1) with the Poisson never-arm censoring model (the default), outcome CIF risk difference at
+# day 1080 (sim/mc_pilot.R, design pilot500_poisson); and the paired comparison of the untruncated run
+# (pilot500_notrunc, cloglog never-arm model) with the run capped at the 99.9th percentile on the same datasets
+# (pilot500, primary).
+mc = read.csv(here::here('sim', 'results', 'pilot500_poisson_summary.csv'))
 mc = mc[mc$scenario == 'S2_protective' & mc$run_id == 'notrunc' & mc$outcome == 't_outcome', ]
 pw = read.csv(here::here('sim', 'results', 'pilot500_notrunc_paired.csv'))
 pw = pw[pw$scenario == 'S2_protective' & pw$outcome == 't_outcome', ]

@@ -166,8 +166,8 @@ file, which is what the estimator reads, so bootstrap workers never pass large o
 
 1. **Censoring weights** (@sec-weights). For `deadline`, one complementary log-log model of not initiating
    in the decision interval, fitted in the decision set; its predictions weight the recent initiators from
-   day `r g_dl + 1` on. For `never`, a pooled complementary log-log model of initiation over follow-up,
-   stabilized by a model in time only.
+   day `r g_dl + 1` on. For `never`, a pooled Poisson rate model of initiation over follow-up,
+   stabilized by a model with the time spline and the exposure offset but no covariates.
 2. **Truncation** (optional). The primary analysis does not cap the weights (`trunc = 1`). A cap at a
    percentile of the weights is a sensitivity analysis, re-estimated in every bootstrap replicate when used,
    and @sec-diagnostics shows how much it matters here.

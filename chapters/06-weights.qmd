@@ -130,13 +130,19 @@ width should be reported [@websterclark2025].
 
 In the never arm a clone is censored whenever the person initiates, which can happen in any interval. The
 censoring model is therefore a model for the **rate** of initiation over time, fitted to all records of the
-never panel: a pooled binomial model with a complementary log-log link, a log-exposure offset, and a
+never panel: a pooled Poisson rate model for initiation with a log-exposure offset and a
 natural cubic spline in the interval midpoint, for the indicator that the record ends with artificial
-censoring (`int_art`).
+censoring (`int_art`). A record that ends in initiation has its exposure cut at that day, as records ending
+in the outcome or death are, so the Poisson form is exact for rates that are constant within an interval. A
+binomial complementary log-log model with the same offset overstates the rate by about the rate times the
+interval width divided by four (@sec-rate-models).
 
 - The **denominator** model includes the baseline and time-updated covariates $L_i(k)$ available at the
-  start of each interval, giving the predicted deviation probability $\hat q_{ik,\text{den}}^{a}$.
-- The **numerator** model includes only the time spline and the offset, giving $\hat q_{ik,\text{num}}^{a}$.
+  start of each interval, giving the predicted initiation rate $\hat\lambda_{ik,\text{den}}^{a}$ and the
+  predicted probability of deviating over the record's exposure $e_{ik}^{a}$,
+  $\hat q_{ik,\text{den}}^{a} = 1 - \exp(-\hat\lambda_{ik,\text{den}}^{a}\, e_{ik}^{a})$.
+- The **numerator** model includes only the time spline and the offset, giving $\hat\lambda_{ik,\text{num}}^{a}$
+  and, in the same way, $\hat q_{ik,\text{num}}^{a}$.
 
 The stabilized weight through interval $k$ is
 
@@ -206,7 +212,7 @@ The weights remove selection due to artificial censoring under three conditions.
 - **Positivity.** Every covariate pattern in the decision set has a nonzero probability of initiating
   before the deadline (deadline arm) and of not initiating in each interval (never arm). Near-violations
   may show up as very large weights.
-- **Correct censoring models.** The cloglog models must describe how censoring depends on $L$ well enough;
+- **Correct censoring models.** The censoring models must describe how censoring depends on $L$ well enough;
   balance diagnostics check this indirectly (@sec-diagnostics).
 
 ## Weights help even when confounding is baseline only
@@ -240,7 +246,7 @@ risk difference was at most `r sprintf('%.5f', cap_diff)` in absolute value ($|z
 - Deadline arm: one binary cloglog model at the deadline, fitted to people untreated at the start of the
   final interval and available at the deadline; unstabilized weight $1/(1 - \hat q_i)$ for recent
   initiators, applied from day $g + 1$.
-- Never arm: pooled cloglog model for initiation with offset and time spline; stabilized cumulative weights;
+- Never arm: pooled Poisson rate model for initiation with offset and time spline; stabilized cumulative weights;
   through-interval by default, lagged as a sensitivity analysis.
 - Weights are not truncated by default (`trunc = 1`); a percentile cap is a sensitivity analysis. Everything,
   including the cap when one is used, is re-estimated in every bootstrap replicate.

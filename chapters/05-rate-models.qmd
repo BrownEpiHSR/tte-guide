@@ -73,8 +73,8 @@ This identity is why the complementary log-log link is natural for grouped survi
 [@prentice1978]. It does not make a Bernoulli model for "event in this interval" identical to the
 likelihood above when exposure is cut short at the event or censoring day. Our records keep that
 event-truncated person-time, so the Poisson form with the observed-exposure offset is the one that matches
-the data. The censoring model for the never strategy (@sec-weights) uses the complementary log-log link with
-a log-exposure offset, which is close to, but not the same as, this rate model.
+the data. The censoring model for the never strategy (@sec-weights) is a rate model of the same form, for
+initiation, because its records are cut short in the same way.
 
 ## Weights in the fit
 

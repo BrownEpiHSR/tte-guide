@@ -38,6 +38,13 @@ designs <- list(
   pilot500_notrunc = list(
     seed_base = c(S1_null = 5000L, S2_protective = 15000L),
     run_ids = 'notrunc'
+  ),
+  # Same seed bases and run as pilot500_notrunc, but run after the never-arm censoring model became a Poisson
+  # rate model (pilot500_notrunc used the binomial cloglog model). The model family is the library default at
+  # run time, not a run setting; repetition r is paired with pilot500_notrunc in sim/mc_pilot_poisson_paired.R.
+  pilot500_poisson = list(
+    seed_base = c(S1_null = 5000L, S2_protective = 15000L),
+    run_ids = 'notrunc'
   )
 )
 if (!design %in% names(designs)) {
