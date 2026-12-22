@@ -18,6 +18,11 @@ an outcome indicator of zero in its last record. No person-time after the outcom
 either model. Coefficients are estimated separately for each strategy and cause; nothing is shared between
 the two arms.
 
+Fitting one model per cause follows from the likelihood. With competing events it factorizes into one term
+per cause, so each cause's rate can be estimated with the other event treated as censoring, without assuming
+that the two causes are independent [@kipourou2019; @andersen2012competing]. This applies to the rates only:
+the risk of the outcome depends on both rates (@sec-cif).
+
 When the outcome of interest is all-cause death itself, there is no competing event and a single death-rate
 model is fitted. In that separate analysis, follow-up continues after a nonfatal primary outcome. It answers
 a different question from "death before the outcome" and its risks are reported separately.
@@ -83,6 +88,9 @@ artificial-censoring weight from @sec-weights times the person-level bootstrap w
 @sec-bootstrap (equal to one for the point estimate). With weights the Poisson "likelihood" is a weighted
 estimating equation, and the standard errors the software reports are not valid. We never use them:
 uncertainty comes from the bootstrap, in which the weights and the models are re-estimated together.
+The equivalence between the Poisson and piecewise-exponential likelihoods described above is established for
+unweighted data. We use the same form with estimated weights that change over time, a step for which we have
+not found a published proof; the simulations in this book check it only in simple settings (@sec-sim-data).
 
 Models are fitted with `fastglm`, which is much faster than `glm()` on panels with millions of records
 (@sec-computation). Each fit records whether it converged, whether the design matrix had full rank, and

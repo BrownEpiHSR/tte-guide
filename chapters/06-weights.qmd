@@ -133,9 +133,10 @@ censoring model is therefore a model for the **rate** of initiation over time, f
 never panel: a pooled Poisson rate model for initiation with a log-exposure offset and a
 natural cubic spline in the interval midpoint, for the indicator that the record ends with artificial
 censoring (`int_art`). A record that ends in initiation has its exposure cut at that day, as records ending
-in the outcome or death are, so the Poisson form is exact for rates that are constant within an interval. A
-binomial complementary log-log model with the same offset overstates the rate by about the rate times the
-interval width divided by four (@sec-rate-models).
+in the outcome or death are. The Poisson form suits such records: when rates are constant within an interval,
+it gives the likelihood for exact follow-up times [@holford1980; @laird1981] (@sec-rate-models). A binomial
+complementary log-log model is designed for grouped times and presumes that censoring happens at the ends of
+intervals [@prentice1978]; here outcomes and deaths can cut a record short on any day.
 
 - The **denominator** model includes the baseline and time-updated covariates $L_i(k)$ available at the
   start of each interval, giving the predicted initiation rate $\hat\lambda_{ik,\text{den}}^{a}$ and the
@@ -151,11 +152,12 @@ W_i^{a}(k) = \prod_{j=1}^{k} \frac{1 - \hat q_{ij,\text{num}}^{a}}{1 - \hat q_{i
 $$
 
 The numerator contains no covariates, only time and each record's exposure, and makes the weights less
-variable. If it depended on time alone and the outcome model were correctly specified, it would not change
-what the weighted fit estimates, because the outcome model already allows for time. Here it also uses the
-observed exposure, which is shorter for a record that ends during the interval (with the outcome, death or
-initiation), so stabilized and unstabilized weights can give slightly different estimates even then.
-Comparing the two is a useful sensitivity check.
+variable. In discrete time, a numerator that depends only on the strategy, time and the baseline covariates in
+the outcome model does not change what a correctly specified weighted model estimates
+[@cain2010; @hernanrobins2020]. Ours does not strictly meet that condition: it also uses the observed exposure,
+which is shorter for a record that ends during the interval (with the outcome, death or initiation). Stabilized
+and unstabilized weights can therefore give slightly different estimates, and we have not found a published
+result that covers this case. Comparing the two is a useful sensitivity check.
 
 ## Timing: through-interval or lagged
 

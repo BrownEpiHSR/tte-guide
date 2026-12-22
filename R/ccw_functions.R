@@ -658,9 +658,8 @@ f_ipcw_deadline <- function(dta, g, ipw_vars, tk, bk) {
 
 # ---- IPCW: "never treated" strategy ------------------------------------------------------
 # Records are cut short by initiation, the outcome or death, so the initiation model is a Poisson rate with
-# offset log(ptime): the exact likelihood for piecewise-constant hazards. A binomial cloglog model with the same
-# offset treats an initiation record as "initiated by t" rather than "initiated at t" and overstates the rate by
-# about rate * width / 4; it is kept (family = 'cloglog') only for comparisons.
+# offset log(ptime): the exact likelihood for piecewise-constant hazards. A binomial cloglog model is
+# designed for grouped times, with censoring at interval ends; it is kept (family = 'cloglog') only for comparisons.
 f_ipcw_pooled <- function(dta, ipw_vars, tk, bk, family = c('poisson', 'cloglog')) {
   family <- match.arg(family)
   fam <- if (family == 'poisson') {
