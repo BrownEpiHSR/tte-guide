@@ -44,6 +44,19 @@ jobs:
           ))
         shell: Rscript {0}
 
+      # The PDF needs headless Chrome to draw the mermaid diagram in chapter 10. Quarto waits only 15 seconds for
+      # Chrome to start, and the first start on a fresh runner can take longer. Starting it once here loads it
+      # from disk, so the start during the render is fast. A failure here only warns; the render decides.
+      - name: Warm up headless Chrome
+        run: |
+          for i in 1 2 3; do
+            if time timeout 90 google-chrome --headless --no-sandbox --disable-gpu \
+                --user-data-dir="$(mktemp -d)" --dump-dom about:blank > /dev/null 2>&1; then
+              exit 0
+            fi
+          done
+          echo "::warning::Chrome did not start cleanly during warm-up"
+
       - name: Render and publish to GitHub Pages
         uses: quarto-dev/quarto-actions/publish@v2
         with:
