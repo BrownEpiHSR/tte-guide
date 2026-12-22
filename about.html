@@ -413,6 +413,7 @@ window.Quarto = {
 <li><strong>Default changed:</strong> censoring weights are no longer truncated (<code>f_estimate(trunc = 1)</code>, was <code>0.999</code>); truncation is a sensitivity analysis. The worked example’s primary horizon CIF risk difference moves from -0.0172 (-0.0260, -0.0099) to -0.0171 (-0.0260, -0.0099). The Monte Carlo pilots in <code>sim/</code> set <code>trunc</code> explicitly and are unchanged</li>
 <li>Text: qualified claims on strategy ordering, the deadline approximation, stabilization, AUC, failed bootstrap replicates and large-sample error (no code or estimate changes)</li>
 <li>Text: ch.&nbsp;5 justifies one rate model per cause; ch.&nbsp;5-6 now separate published results from unproved steps in the never-arm model and weights (no code or estimate changes)</li>
+<li>Text: ch.&nbsp;8 cites the theory for the person-level Bayesian bootstrap and states what it does not cover (no code or estimate changes)</li>
 <li><strong>Default changed:</strong> Never-arm censoring model: Poisson rate model with offset log(ptime) replaces the binomial cloglog model (analytic default change; exact likelihood for exposure cut short at initiation; S1/S2 check in <code>sim/results/pilot500_poisson</code>). <code>f_ipcw_pooled(family = 'cloglog')</code> keeps the old model for comparisons. The worked example’s primary horizon CIF risk difference is unchanged at -0.0171 (-0.0260, -0.0099) (cache key <code>e0ac85c23e7a</code>); the deadline-arm model is unchanged</li>
 </ul>
 </section>

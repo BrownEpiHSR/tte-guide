@@ -354,10 +354,11 @@ window.Quarto = {
   <li><a href="#why-model-based-standard-errors-fail" id="toc-why-model-based-standard-errors-fail" class="nav-link active" data-scroll-target="#why-model-based-standard-errors-fail"><span class="header-section-number">8.1</span> Why model-based standard errors fail</a></li>
   <li><a href="#the-bayesian-bootstrap" id="toc-the-bayesian-bootstrap" class="nav-link" data-scroll-target="#the-bayesian-bootstrap"><span class="header-section-number">8.2</span> The Bayesian bootstrap</a></li>
   <li><a href="#pairing-the-same-weight-everywhere" id="toc-pairing-the-same-weight-everywhere" class="nav-link" data-scroll-target="#pairing-the-same-weight-everywhere"><span class="header-section-number">8.3</span> Pairing: the same weight everywhere</a></li>
-  <li><a href="#what-is-re-estimated-in-each-replicate" id="toc-what-is-re-estimated-in-each-replicate" class="nav-link" data-scroll-target="#what-is-re-estimated-in-each-replicate"><span class="header-section-number">8.4</span> What is re-estimated in each replicate</a></li>
-  <li><a href="#intervals-and-number-of-replicates" id="toc-intervals-and-number-of-replicates" class="nav-link" data-scroll-target="#intervals-and-number-of-replicates"><span class="header-section-number">8.5</span> Intervals and number of replicates</a></li>
-  <li><a href="#what-the-bootstrap-does-not-cover" id="toc-what-the-bootstrap-does-not-cover" class="nav-link" data-scroll-target="#what-the-bootstrap-does-not-cover"><span class="header-section-number">8.6</span> What the bootstrap does not cover</a></li>
-  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">8.7</span> Summary</a></li>
+  <li><a href="#what-theory-supports-and-what-it-does-not" id="toc-what-theory-supports-and-what-it-does-not" class="nav-link" data-scroll-target="#what-theory-supports-and-what-it-does-not"><span class="header-section-number">8.4</span> What theory supports, and what it does not</a></li>
+  <li><a href="#what-is-re-estimated-in-each-replicate" id="toc-what-is-re-estimated-in-each-replicate" class="nav-link" data-scroll-target="#what-is-re-estimated-in-each-replicate"><span class="header-section-number">8.5</span> What is re-estimated in each replicate</a></li>
+  <li><a href="#intervals-and-number-of-replicates" id="toc-intervals-and-number-of-replicates" class="nav-link" data-scroll-target="#intervals-and-number-of-replicates"><span class="header-section-number">8.6</span> Intervals and number of replicates</a></li>
+  <li><a href="#what-the-bootstrap-does-not-cover" id="toc-what-the-bootstrap-does-not-cover" class="nav-link" data-scroll-target="#what-the-bootstrap-does-not-cover"><span class="header-section-number">8.7</span> What the bootstrap does not cover</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">8.8</span> Summary</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/08-bootstrap.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -400,7 +401,7 @@ window.Quarto = {
 <p><span class="math display">\[
 b_i = N \frac{E_{i}}{\sum_{j=1}^{N} E_{j}},
 \]</span></p>
-<p>so the weights follow a Dirichlet distribution scaled to sum to <span class="math inline">\(N\)</span>. Under a noninformative prior on the distribution of the data, the distribution of an estimate across replicates approximates its posterior distribution; in large samples the Bayesian and nonparametric bootstraps behave alike.</p>
+<p>so the weights follow a Dirichlet distribution scaled to sum to <span class="math inline">\(N\)</span>. Under a noninformative prior on the distribution of the data, the distribution of an estimate across replicates approximates its posterior distribution. Both the Bayesian and the nonparametric bootstrap belong to a wider class of random-weight bootstraps that share the same large-sample theory (see below).</p>
 <p>Continuous weights have a practical advantage here. In the nonparametric bootstrap about 37% of people get weight zero in each replicate. With rare events, or a decision set with few recent initiators, a replicate can then lack the people needed to fit a model, or a covariate level can disappear. With the Bayesian bootstrap every person keeps a positive weight in every replicate, so every model is fitted on the same records and no group drops out of a replicate. That removes one cause of failed fits. It does not guarantee that every model converges, or that a sparse group carries enough weight to be estimated well.</p>
 </section>
 <section id="pairing-the-same-weight-everywhere" class="level2" data-number="8.3">
@@ -412,8 +413,14 @@ b_i = N \frac{E_{i}}{\sum_{j=1}^{N} E_{j}},
 </ul>
 <p><code>f_bb_tab()</code> generates the weights with <code>set.seed(seed + b)</code> for replicate <span class="math inline">\(b\)</span>, so replicate <span class="math inline">\(b\)</span> has the same weights whichever worker runs it and in whatever order (<a href="13-computation.html" class="quarto-xref"><span>Chapter 13</span></a>).</p>
 </section>
-<section id="what-is-re-estimated-in-each-replicate" class="level2" data-number="8.4">
-<h2 data-number="8.4" class="anchored" data-anchor-id="what-is-re-estimated-in-each-replicate"><span class="header-section-number">8.4</span> What is re-estimated in each replicate</h2>
+<section id="what-theory-supports-and-what-it-does-not" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="what-theory-supports-and-what-it-does-not"><span class="header-section-number">8.4</span> What theory supports, and what it does not</h2>
+<p><span class="citation" data-cites="cheng2013clusterbootstrap">Cheng et al. (<a href="references.html#ref-cheng2013clusterbootstrap" role="doc-biblioref">2013</a>)</span> study regression on independent clusters of correlated records. They prove that giving each cluster one random weight, including the exponential weights used here, reproduces the large-sample distribution of the regression coefficients, and that percentile intervals then have the correct large-sample coverage. In our setting a cluster is a person, with all of that person’s clones and records.</p>
+<p>Their result does not cover our whole procedure. It does not deal with inverse-probability weights that are themselves estimated from the data, or with a standardized risk computed from several fitted models. We apply the same principle to the full chain, by giving each person one weight and re-estimating everything, but we have not found a published proof for that combination.</p>
+<p>The theory also describes large samples. In simulations of sequential trial emulation, another design in which one person can contribute to several emulated trials, <span class="citation" data-cites="limozin2025inference">Limozin et al. (<a href="references.html#ref-limozin2025inference" role="doc-biblioref">2025</a>)</span> found that nonparametric bootstrap intervals could fall below their nominal coverage, most of all when events were uncommon. They did not study the Bayesian bootstrap. With few events or few recent initiators, treat the intervals with caution.</p>
+</section>
+<section id="what-is-re-estimated-in-each-replicate" class="level2" data-number="8.5">
+<h2 data-number="8.5" class="anchored" data-anchor-id="what-is-re-estimated-in-each-replicate"><span class="header-section-number">8.5</span> What is re-estimated in each replicate</h2>
 <p>Everything that depends on the data, in order:</p>
 <ol type="1">
 <li>the deadline decision model and the never-arm censoring models, fitted with the bootstrap weights;</li>
@@ -425,13 +432,13 @@ b_i = N \frac{E_{i}}{\sum_{j=1}^{N} E_{j}},
 <p>The cloning and the panels do not change: they are deterministic functions of the data and the strategy definitions, so they are built once and reused. Skipping any of steps 1 to 4 inside the replicates would treat an estimated quantity as known and make the intervals too narrow.</p>
 <p>If a model fails to fit inside a replicate, that replicate is dropped for the affected strategy and outcome, and therefore from contrasts that use them, and the failure is logged. <code>f_rep_counts()</code> reports how many replicates each estimate rests on; check it before reporting intervals (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>).</p>
 </section>
-<section id="intervals-and-number-of-replicates" class="level2" data-number="8.5">
-<h2 data-number="8.5" class="anchored" data-anchor-id="intervals-and-number-of-replicates"><span class="header-section-number">8.5</span> Intervals and number of replicates</h2>
+<section id="intervals-and-number-of-replicates" class="level2" data-number="8.6">
+<h2 data-number="8.6" class="anchored" data-anchor-id="intervals-and-number-of-replicates"><span class="header-section-number">8.6</span> Intervals and number of replicates</h2>
 <p>The interval for a risk or a contrast is formed from the 2.5th and 97.5th percentiles of its distribution across replicates. Percentile endpoints are tail quantities and need many replicates to be stable: 2,000 is a reasonable number for a primary analysis and 500 for sensitivity analyses. The worked example uses 100 to keep the book quick to build, which is enough to show the mechanics but not for reporting.</p>
 <p>Each replicate repeats every model fit, so the bootstrap dominates computing time. Replicates are independent and run in parallel, with a checkpoint file per replicate so an interrupted run resumes where it stopped (<a href="13-computation.html" class="quarto-xref"><span>Chapter 13</span></a>).</p>
 </section>
-<section id="what-the-bootstrap-does-not-cover" class="level2" data-number="8.6">
-<h2 data-number="8.6" class="anchored" data-anchor-id="what-the-bootstrap-does-not-cover"><span class="header-section-number">8.6</span> What the bootstrap does not cover</h2>
+<section id="what-the-bootstrap-does-not-cover" class="level2" data-number="8.7">
+<h2 data-number="8.7" class="anchored" data-anchor-id="what-the-bootstrap-does-not-cover"><span class="header-section-number">8.7</span> What the bootstrap does not cover</h2>
 <p>The bootstrap reflects sampling variability given the analysis plan. It does not account for:</p>
 <ul>
 <li>choices made after looking at the data (knots, covariate sets, interval widths), unless those choices are repeated inside each replicate;</li>
@@ -440,18 +447,25 @@ b_i = N \frac{E_{i}}{\sum_{j=1}^{N} E_{j}},
 </ul>
 <p>Whether the intervals have their nominal 95% coverage in realistic settings is one of the questions of the simulation study planned for this book (<a href="09-sim-data.html" class="quarto-xref"><span>Chapter 9</span></a>). Until that study is complete, the intervals should be read as approximate.</p>
 </section>
-<section id="summary" class="level2" data-number="8.7">
-<h2 data-number="8.7" class="anchored" data-anchor-id="summary"><span class="header-section-number">8.7</span> Summary</h2>
+<section id="summary" class="level2" data-number="8.8">
+<h2 data-number="8.8" class="anchored" data-anchor-id="summary"><span class="header-section-number">8.8</span> Summary</h2>
 <ul>
 <li>Model-based standard errors ignore clone dependence, estimated weights and the nonlinear chain of models.</li>
 <li>The Bayesian bootstrap gives each person a Dirichlet weight; every person keeps a positive weight.</li>
 <li>The same weight is used for a person everywhere in a replicate, which preserves dependence and pairs the arms and analyses.</li>
 <li>Censoring models, weights, the truncation cap (when used), rate models, standardization and contrasts are all re-estimated in each replicate; panels are not.</li>
+<li>Published theory supports one random weight per person for regression coefficients in large samples; its use for estimated weights and standardized risks is our extension, to be checked by simulation.</li>
 <li>Percentile intervals need many replicates; seeds of the form <code>seed + b</code> make replicates reproducible.</li>
 </ul>
 
 
 <div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-cheng2013clusterbootstrap" class="csl-entry" role="listitem">
+Cheng, Guang, Zhuqing Yu, and Jianhua Z. Huang. 2013. <span>“<span class="nocase">The cluster bootstrap consistency in generalized estimating equations</span>.”</span> <em>Journal of Multivariate Analysis</em> 115: 33–47. <a href="https://doi.org/10.1016/j.jmva.2012.09.003">https://doi.org/10.1016/j.jmva.2012.09.003</a>.
+</div>
+<div id="ref-limozin2025inference" class="csl-entry" role="listitem">
+Limozin, Juliette M., Shaun R. Seaman, and Li Su. 2025. <span>“<span class="nocase">Inference procedures in sequential trial emulation with survival outcomes: Comparing confidence intervals based on the sandwich variance estimator, bootstrap and jackknife</span>.”</span> <em>Statistical Methods in Medical Research</em> 34 (10): 2011–33. <a href="https://doi.org/10.1177/09622802251356594">https://doi.org/10.1177/09622802251356594</a>.
+</div>
 <div id="ref-rubin1981" class="csl-entry" role="listitem">
 Rubin, Donald B. 1981. <span>“The Bayesian Bootstrap.”</span> <em>The Annals of Statistics</em> 9 (1): 130–34. <a href="https://www.jstor.org/stable/2240875">https://www.jstor.org/stable/2240875</a>.
 </div>
