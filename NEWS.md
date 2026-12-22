@@ -37,6 +37,8 @@
     replicates and large-sample error (no code or estimate changes)
   - Text: ch. 5 justifies one rate model per cause; ch. 5-6 now separate published results from unproved steps in the
     never-arm model and weights (no code or estimate changes)
+  - Text: ch. 8 cites the theory for the person-level Bayesian bootstrap and states what it does not cover (no code or
+    estimate changes)
   - **Default changed:** Never-arm censoring model: Poisson rate model with offset log(ptime) replaces the
     binomial cloglog model (analytic default change; exact likelihood for exposure cut short at initiation;
     S1/S2 check in `sim/results/pilot500_poisson`). `f_ipcw_pooled(family = 'cloglog')` keeps the old model for

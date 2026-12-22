@@ -35,7 +35,8 @@ $$
 
 so the weights follow a Dirichlet distribution scaled to sum to $N$. Under a noninformative prior on the
 distribution of the data, the distribution of an estimate across replicates approximates its posterior
-distribution; in large samples the Bayesian and nonparametric bootstraps behave alike.
+distribution. Both the Bayesian and the nonparametric bootstrap belong to a wider class of random-weight
+bootstraps that share the same large-sample theory (see below).
 
 Continuous weights have a practical advantage here. In the nonparametric bootstrap about 37% of people get
 weight zero in each replicate. With rare events, or a decision set with few recent initiators, a replicate
@@ -56,6 +57,23 @@ strategy, every outcome analysis and every sensitivity run. Two consequences:
 
 `f_bb_tab()` generates the weights with `set.seed(seed + b)` for replicate $b$, so replicate $b$ has the same
 weights whichever worker runs it and in whatever order (@sec-computation).
+
+## What theory supports, and what it does not
+
+@cheng2013clusterbootstrap study regression on independent clusters of correlated records. They prove that
+giving each cluster one random weight, including the exponential weights used here, reproduces the
+large-sample distribution of the regression coefficients, and that percentile intervals then have the correct
+large-sample coverage. In our setting a cluster is a person, with all of that person's clones and records.
+
+Their result does not cover our whole procedure. It does not deal with inverse-probability weights that are
+themselves estimated from the data, or with a standardized risk computed from several fitted models. We apply
+the same principle to the full chain, by giving each person one weight and re-estimating everything, but we
+have not found a published proof for that combination.
+
+The theory also describes large samples. In simulations of sequential trial emulation, another design in which
+one person can contribute to several emulated trials, @limozin2025inference found that nonparametric bootstrap
+intervals could fall below their nominal coverage, most of all when events were uncommon. They did not study
+the Bayesian bootstrap. With few events or few recent initiators, treat the intervals with caution.
 
 ## What is re-estimated in each replicate
 
@@ -108,4 +126,6 @@ read as approximate.
   arms and analyses.
 - Censoring models, weights, the truncation cap (when used), rate models, standardization and contrasts are
   all re-estimated in each replicate; panels are not.
+- Published theory supports one random weight per person for regression coefficients in large samples; its use
+  for estimated weights and standardized risks is our extension, to be checked by simulation.
 - Percentile intervals need many replicates; seeds of the form `seed + b` make replicates reproducible.
