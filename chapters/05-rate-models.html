@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -64,10 +64,10 @@ div.csl-indent {
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-19a935bc03e72c8f42764f9001ed8a5f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-0ae8ebcae01ea02cf18ea78b0702a0fd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -393,7 +393,8 @@ window.Quarto = {
 <li>one for death before the outcome (<span class="math inline">\(c = M\)</span>).</li>
 </ul>
 <p>A clone that dies without the outcome contributes its exposure to both models, a death indicator of one and an outcome indicator of zero in its last record. No person-time after the outcome or after death enters either model. Coefficients are estimated separately for each strategy and cause; nothing is shared between the two arms.</p>
-<p>When the outcome of interest is all-cause death itself, there is no competing event, follow-up continues after the primary outcome, and a single death-rate model is fitted. That analysis answers a different question from “death before the outcome” and its risks are reported separately.</p>
+<p>Fitting one model per cause follows from the likelihood. With competing events it factorizes into one term per cause, so each cause’s rate can be estimated with the other event treated as censoring, without assuming that the two causes are independent <span class="citation" data-cites="kipourou2019 andersen2012competing">(<a href="references.html#ref-kipourou2019" role="doc-biblioref">Kipourou et al. 2019</a>; <a href="references.html#ref-andersen2012competing" role="doc-biblioref">Andersen et al. 2012</a>)</span>. This applies to the rates only: the risk of the outcome depends on both rates (<a href="07-cif.html" class="quarto-xref"><span>Chapter 7</span></a>).</p>
+<p>When the outcome of interest is all-cause death itself, there is no competing event and a single death-rate model is fitted. In that separate analysis, follow-up continues after a nonfatal primary outcome. It answers a different question from “death before the outcome” and its risks are reported separately.</p>
 </section>
 <section id="the-model" class="level2" data-number="5.2">
 <h2 data-number="5.2" class="anchored" data-anchor-id="the-model"><span class="header-section-number">5.2</span> The model</h2>
@@ -418,11 +419,11 @@ window.Quarto = {
 <p><span class="math display">\[
 \log\{-\log(1 - p)\} = \log \lambda + \log w.
 \]</span></p>
-<p>This identity is why the complementary log-log link is natural for grouped survival data <span class="citation" data-cites="prentice1978">(<a href="references.html#ref-prentice1978" role="doc-biblioref">Prentice and Gloeckler 1978</a>)</span>. It does not make a Bernoulli model for “event in this interval” identical to the likelihood above when exposure is cut short at the event or censoring day. Our records keep that event-truncated person-time, so the Poisson form with the observed-exposure offset is the one that matches the data. The censoring model for the never strategy (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>) uses the complementary log-log link with a log-exposure offset, which is close to, but not the same as, this rate model.</p>
+<p>This identity is why the complementary log-log link is natural for grouped survival data <span class="citation" data-cites="prentice1978">(<a href="references.html#ref-prentice1978" role="doc-biblioref">Prentice and Gloeckler 1978</a>)</span>. It does not make a Bernoulli model for “event in this interval” identical to the likelihood above when exposure is cut short at the event or censoring day. Our records keep that event-truncated person-time, so the Poisson form with the observed-exposure offset is the one that matches the data. The censoring model for the never strategy (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>) is a rate model of the same form, for initiation, because its records are cut short in the same way.</p>
 </section>
 <section id="weights-in-the-fit" class="level2" data-number="5.5">
 <h2 data-number="5.5" class="anchored" data-anchor-id="weights-in-the-fit"><span class="header-section-number">5.5</span> Weights in the fit</h2>
-<p>Each record enters both models with the analysis weight <span class="math inline">\(b_i \widetilde{W}_i^{a}(k)\)</span>: the truncated artificial-censoring weight from <a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a> times the person-level bootstrap weight from <a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a> (equal to one for the point estimate). With weights the Poisson “likelihood” is a weighted estimating equation, and the standard errors the software reports are not valid. We never use them: uncertainty comes from the bootstrap, in which the weights and the models are re-estimated together.</p>
+<p>Each record enters both models with the analysis weight <span class="math inline">\(b_i \widetilde{W}_i^{a}(k)\)</span>: the truncated artificial-censoring weight from <a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a> times the person-level bootstrap weight from <a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a> (equal to one for the point estimate). With weights the Poisson “likelihood” is a weighted estimating equation, and the standard errors the software reports are not valid. We never use them: uncertainty comes from the bootstrap, in which the weights and the models are re-estimated together. The equivalence between the Poisson and piecewise-exponential likelihoods described above is established for unweighted data. We use the same form with estimated weights that change over time, a step for which we have not found a published proof; the simulations in this book check it only in simple settings (<a href="09-sim-data.html" class="quarto-xref"><span>Chapter 9</span></a>).</p>
 <p>Models are fitted with <code>fastglm</code>, which is much faster than <code>glm()</code> on panels with millions of records (<a href="13-computation.html" class="quarto-xref"><span>Chapter 13</span></a>). Each fit records whether it converged, whether the design matrix had full rank, and which terms, if any, were aliased; <a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a> shows these flags.</p>
 </section>
 <section id="why-baseline-covariates-only" class="level2" data-number="5.6">
@@ -430,7 +431,7 @@ window.Quarto = {
 <p>The outcome models adjust for baseline covariates <span class="math inline">\(Z_i\)</span> only, measured at time zero. Two reasons:</p>
 <ol type="1">
 <li><strong>Standardization.</strong> Risks are predicted for every person in the baseline cohort and averaged (<a href="07-cif.html" class="quarto-xref"><span>Chapter 7</span></a>). That requires a model whose inputs are known for everyone at time zero.</li>
-<li><strong>Division of labour.</strong> Time-varying confounding of <em>censoring</em> (who initiates, and when) is handled by the censoring weights, which can use time-updated covariates. Adding post-baseline covariates to the outcome model would adjust away part of the effect of the strategy itself.</li>
+<li><strong>Division of labour.</strong> Time-varying confounding of <em>censoring</em> (who initiates, and when) is handled by the censoring weights, which can use time-updated covariates. In this regression-standardization approach, adding post-baseline covariates that the strategy can affect to the outcome model, without also modelling how they would evolve under each strategy as the g-formula does <span class="citation" data-cites="hernanrobins2020">(<a href="references.html#ref-hernanrobins2020" role="doc-biblioref">Hernán and Robins 2020</a>)</span>, would adjust away part of the effect of the strategy itself.</li>
 </ol>
 <p>The baseline covariates in the outcome model need not be the same as those in the censoring models, but in practice they usually overlap heavily.</p>
 </section>
@@ -454,8 +455,17 @@ window.Quarto = {
 
 
 <div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-andersen2012competing" class="csl-entry" role="listitem">
+Andersen, Per Kragh, Ronald B Geskus, Theo de Witte, and Hein Putter. 2012. <span>“<span class="nocase">Competing risks in epidemiology: possibilities and pitfalls</span>.”</span> <em>International Journal of Epidemiology</em> 41 (3): 861–70. <a href="https://doi.org/10.1093/ije/dyr213">https://doi.org/10.1093/ije/dyr213</a>.
+</div>
+<div id="ref-hernanrobins2020" class="csl-entry" role="listitem">
+Hernán, Miguel A., and James M. Robins. 2020. <em>Causal Inference: What If</em>. Chapman &amp; Hall/CRC. <a href="https://miguelhernan.org/whatifbook">https://miguelhernan.org/whatifbook</a>.
+</div>
 <div id="ref-holford1980" class="csl-entry" role="listitem">
 Holford, Theodore R. 1980. <span>“The Analysis of Rates and of Survivorship Using Log-Linear Models.”</span> <em>Biometrics</em> 36 (2): 299–305. <a href="https://doi.org/10.2307/2529982">https://doi.org/10.2307/2529982</a>.
+</div>
+<div id="ref-kipourou2019" class="csl-entry" role="listitem">
+Kipourou, Dimitra-Kleio, Hadrien Charvat, Bernard Rachet, and Aurélien Belot. 2019. <span>“Estimation of the Adjusted Cause-Specific Cumulative Probability Using Flexible Regression Models for the Cause-Specific Hazards.”</span> <em>Statistics in Medicine</em> 38 (20): 3896–910. <a href="https://doi.org/10.1002/sim.8209">https://doi.org/10.1002/sim.8209</a>.
 </div>
 <div id="ref-laird1981" class="csl-entry" role="listitem">
 Laird, Nan, and Donald Olivier. 1981. <span>“Covariance Analysis of Censored Survival Data Using Log-Linear Analysis Techniques.”</span> <em>Journal of the American Statistical Association</em> 76 (374): 231–40. <a href="https://doi.org/10.1080/01621459.1981.10477634">https://doi.org/10.1080/01621459.1981.10477634</a>.

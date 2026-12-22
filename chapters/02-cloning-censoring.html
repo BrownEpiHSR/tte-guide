@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 <meta charset="UTF-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>2&nbsp; Strategies, cloning and artificial censoring – Trial by Emulation</title>
 <style>
@@ -94,10 +94,10 @@ div.csl-indent {
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-19a935bc03e72c8f42764f9001ed8a5f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+<link href="../site_libs/bootstrap/bootstrap-0ae8ebcae01ea02cf18ea78b0702a0fd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
   "collapse-after": 3,
@@ -374,7 +374,7 @@ window.Quarto = {
   <li><a href="#six-people-two-clones-each" id="toc-six-people-two-clones-each" class="nav-link" data-scroll-target="#six-people-two-clones-each"><span class="header-section-number">2.5</span> Six people, two clones each</a></li>
   <li><a href="#why-artificial-censoring-needs-weights" id="toc-why-artificial-censoring-needs-weights" class="nav-link" data-scroll-target="#why-artificial-censoring-needs-weights"><span class="header-section-number">2.6</span> Why artificial censoring needs weights</a></li>
   <li><a href="#same-day-ties" id="toc-same-day-ties" class="nav-link" data-scroll-target="#same-day-ties"><span class="header-section-number">2.7</span> Same-day ties</a></li>
-  <li><a href="#zero-follow-up-must-be-excluded-at-eligibility" id="toc-zero-follow-up-must-be-excluded-at-eligibility" class="nav-link" data-scroll-target="#zero-follow-up-must-be-excluded-at-eligibility"><span class="header-section-number">2.8</span> Zero follow-up must be excluded at eligibility</a></li>
+  <li><a href="#zero-follow-up-and-events-on-day-0" id="toc-zero-follow-up-and-events-on-day-0" class="nav-link" data-scroll-target="#zero-follow-up-and-events-on-day-0"><span class="header-section-number">2.8</span> Zero follow-up and events on day 0</a></li>
   <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">2.9</span> Summary</a></li>
   </ul><div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/02-cloning-censoring.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -497,7 +497,7 @@ window.Quarto = {
 <p><code>type</code> selects the censoring rule. <code>grace</code> is the deadline <span class="math inline">\(g\)</span> for initiation. <code>final_window</code> (explained in <a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>) is used to build the person-time panel (<a href="04-panels.html" class="quarto-xref"><span>Chapter 4</span></a>): it is the width of the last interval before the deadline, in which recent initiators are compared with people who reach the deadline untreated (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>). It does not change who is censored or when.</p>
 </section><section id="cloning" class="level2" data-number="2.3"><h2 data-number="2.3" class="anchored" data-anchor-id="cloning">
 <span class="header-section-number">2.3</span> Cloning</h2>
-<p>At time zero each eligible person is copied once per strategy. Each clone keeps the person’s identifier and baseline covariates and is assigned one strategy. Both arms therefore contain exactly the same people at time zero, with the same covariate distribution: the balance that randomization would give <em>at time zero</em>, obtained by construction. After time zero, who initiates and when still depends on prognosis, which the weights address (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>).</p>
+<p>At time zero each eligible person is copied once per strategy. Each clone keeps the person’s identifier and baseline covariates and is assigned one strategy. Both arms therefore contain exactly the same people at time zero, with the same covariate distribution, by construction. This is balance at time zero only; it is not random assignment. After time zero, who initiates and when still depends on prognosis, which the weights address (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>).</p>
 <p>Clones of the same person are not independent. Before anyone deviates from a strategy, a person’s two clones share the same follow-up and the same events. This dependence is not a problem for point estimation, but it must be respected when estimating uncertainty (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>).</p>
 </section><section id="artificial-censoring-rules" class="level2" data-number="2.4"><h2 data-number="2.4" class="anchored" data-anchor-id="artificial-censoring-rules">
 <span class="header-section-number">2.4</span> Artificial censoring rules</h2>
@@ -718,10 +718,11 @@ Figure&nbsp;2.1: Follow-up of the clones of the six people, one panel per strate
 \text{outcome} \succ \text{death} \succ \text{artificial censoring} \succ \text{administrative end}.
 \]</span></p>
 <p>An outcome on the day of initiation therefore counts in the never arm, and a death on day <span class="math inline">\(g\)</span> counts in the deadline arm rather than being censored. The alternative (<code>'art_first'</code>) censors first. Neither rule is right in every application; what matters is that the rule is stated, applied identically in every arm and analysis, and audited. <code>f_clone()</code> stores the number of ties of each kind in <code>attr(., 'tie_diag')</code>, and <a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a> shows how to check them. If ties are frequent, the choice of rule can change the estimate, and both versions should be reported.</p>
-</section><section id="zero-follow-up-must-be-excluded-at-eligibility" class="level2" data-number="2.8"><h2 data-number="2.8" class="anchored" data-anchor-id="zero-follow-up-must-be-excluded-at-eligibility">
-<span class="header-section-number">2.8</span> Zero follow-up must be excluded at eligibility</h2>
+</section><section id="zero-follow-up-and-events-on-day-0" class="level2" data-number="2.8"><h2 data-number="2.8" class="anchored" data-anchor-id="zero-follow-up-and-events-on-day-0">
+<span class="header-section-number">2.8</span> Zero follow-up and events on day 0</h2>
 <p>A clone whose follow-up ends on day 0 contributes no person-time. This is not harmless. A person who initiates on day 0 would be censored at day 0 in the never arm, and so drop out of that arm only, while remaining in the deadline arm. The two arms would then no longer start with the same people, which is the point of cloning.</p>
 <p>The fix belongs in the eligibility criteria, not in the analysis: people who initiate, have the outcome, or die on or before the index date are not eligible, because the target trial would not have enrolled them. <code>f_clone()</code> stops with an error if any clone has zero follow-up, as a safety net (<code>i_study$allow_time0</code> overrides this but should not be needed).</p>
+<p>This is the convention for the design used in this book. A study that allows treatment to start at time zero, or whose data record only dates, needs to state in its protocol how eligibility, initiation and events on day 0 are ordered.</p>
 </section><section id="summary" class="level2" data-number="2.9"><h2 data-number="2.9" class="anchored" data-anchor-id="summary">
 <span class="header-section-number">2.9</span> Summary</h2>
 <ul>

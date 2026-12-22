@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -64,10 +64,10 @@ div.csl-indent {
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-19a935bc03e72c8f42764f9001ed8a5f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-0ae8ebcae01ea02cf18ea78b0702a0fd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -401,7 +401,7 @@ window.Quarto = {
 b_i = N \frac{E_{i}}{\sum_{j=1}^{N} E_{j}},
 \]</span></p>
 <p>so the weights follow a Dirichlet distribution scaled to sum to <span class="math inline">\(N\)</span>. Under a noninformative prior on the distribution of the data, the distribution of an estimate across replicates approximates its posterior distribution; in large samples the Bayesian and nonparametric bootstraps behave alike.</p>
-<p>Continuous weights have a practical advantage here. In the nonparametric bootstrap about 37% of people get weight zero in each replicate. With rare events, or a decision set with few recent initiators, a replicate can then lack the people needed to fit a model, or a covariate level can disappear. With the Bayesian bootstrap every person keeps a positive weight in every replicate, so every model can be fitted on the same records.</p>
+<p>Continuous weights have a practical advantage here. In the nonparametric bootstrap about 37% of people get weight zero in each replicate. With rare events, or a decision set with few recent initiators, a replicate can then lack the people needed to fit a model, or a covariate level can disappear. With the Bayesian bootstrap every person keeps a positive weight in every replicate, so every model is fitted on the same records and no group drops out of a replicate. That removes one cause of failed fits. It does not guarantee that every model converges, or that a sparse group carries enough weight to be estimated well.</p>
 </section>
 <section id="pairing-the-same-weight-everywhere" class="level2" data-number="8.3">
 <h2 data-number="8.3" class="anchored" data-anchor-id="pairing-the-same-weight-everywhere"><span class="header-section-number">8.3</span> Pairing: the same weight everywhere</h2>

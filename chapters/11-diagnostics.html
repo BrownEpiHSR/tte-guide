@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 <meta charset="UTF-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>11&nbsp; Diagnostics – Trial by Emulation</title>
 <style>
@@ -75,10 +75,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-19a935bc03e72c8f42764f9001ed8a5f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+<link href="../site_libs/bootstrap/bootstrap-0ae8ebcae01ea02cf18ea78b0702a0fd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
   "collapse-after": 3,
@@ -548,16 +548,16 @@ window.Quarto = {
 <tr class="even">
 <td style="text-align: left;">never</td>
 <td style="text-align: right;">274,726</td>
-<td style="text-align: right;">1.019</td>
-<td style="text-align: right;">0.184</td>
-<td style="text-align: right;">0.467</td>
-<td style="text-align: right;">0.685</td>
-<td style="text-align: right;">0.943</td>
+<td style="text-align: right;">1.017</td>
+<td style="text-align: right;">0.179</td>
+<td style="text-align: right;">0.473</td>
+<td style="text-align: right;">0.689</td>
+<td style="text-align: right;">0.944</td>
 <td style="text-align: right;">0.997</td>
-<td style="text-align: right;">1.055</td>
-<td style="text-align: right;">1.699</td>
-<td style="text-align: right;">9.211</td>
-<td style="text-align: right;">266,023</td>
+<td style="text-align: right;">1.053</td>
+<td style="text-align: right;">1.679</td>
+<td style="text-align: right;">8.675</td>
+<td style="text-align: right;">266,485</td>
 <td style="text-align: right;">0</td>
 </tr>
 </tbody>
@@ -693,7 +693,7 @@ Figure&nbsp;11.1: Predicted probability of initiating in the final interval, by 
 </div>
 </div>
 </div>
-<p>The area under the ROC curve of the decision model says how well the covariates predict who initiates late. A value near 0.5 means late initiation is nearly unrelated to the covariates, and the weights do little; a value near 1 means the groups barely overlap, and positivity is in doubt. Neither extreme is an error in itself, but the second calls for a look at who the near-certain non-initiators are and whether the strategy is realistic for them.</p>
+<p>The area under the ROC curve of the decision model measures discrimination: how well the covariates rank who initiates late. It is not a positivity diagnostic. A model with an AUC near 0.5 can still give everyone a small probability of initiating, and so large weights; a model with a high AUC need not produce probabilities near zero. Positivity is judged from the predicted probabilities themselves: the share near zero, the smallest values, the overlap in the figure above, and the largest weights (next section). A high AUC is still a prompt to look at who the near-certain non-initiators are and whether the strategy is realistic for them.</p>
 </section><section id="truncation" class="level2" data-number="11.5"><h2 data-number="11.5" class="anchored" data-anchor-id="truncation">
 <span class="header-section-number">11.5</span> Truncation</h2>
 <p>The primary analysis does not truncate the weights (<code>trunc = 1</code>; <a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>). Very large weights are a positivity warning, and a cap would hide the warning without removing the problem, so the weights table and the positivity check above are where to look first. Capping is a sensitivity analysis instead. A percentile cap is taken over all records of a fit, including those with weight one, so in the deadline arm it depends on how many records sit at one as well as on the tail of the weights. Two common caps, and how many records and people they would touch:</p>
@@ -757,16 +757,16 @@ Figure&nbsp;11.1: Predicted probability of initiating in the final interval, by 
 <tr class="odd">
 <td style="text-align: left;">never</td>
 <td style="text-align: left;">99th percentile</td>
-<td style="text-align: right;">1.70</td>
-<td style="text-align: right;">9.21</td>
+<td style="text-align: right;">1.68</td>
+<td style="text-align: right;">8.68</td>
 <td style="text-align: right;">2,748</td>
 <td style="text-align: right;">327</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">never</td>
 <td style="text-align: left;">99.9th percentile</td>
-<td style="text-align: right;">2.54</td>
-<td style="text-align: right;">9.21</td>
+<td style="text-align: right;">2.48</td>
+<td style="text-align: right;">8.68</td>
 <td style="text-align: right;">275</td>
 <td style="text-align: right;">48</td>
 </tr>
@@ -976,7 +976,7 @@ Figure&nbsp;11.1: Predicted probability of initiating in the final interval, by 
 4: primary deadline   t_death   100</code></pre>
 </div>
 </div>
-<p>If some have fewer, read the log before summarizing: failures that cluster in one arm or one outcome are a sign of sparse data rather than bad luck, and dropping those replicates narrows the intervals.</p>
+<p>If some have fewer, read the log before summarizing: failures that cluster in one arm or one outcome are a sign of sparse data rather than bad luck. Dropping replicates changes the bootstrap distribution and can move either end of the interval. Report how many failed and where, and treat failures that cluster as a data problem to fix, not to drop.</p>
 </section><section id="when-a-check-fails" class="level2" data-number="11.8"><h2 data-number="11.8" class="anchored" data-anchor-id="when-a-check-fails">
 <span class="header-section-number">11.8</span> When a check fails</h2>
 <table class="caption-top table">
