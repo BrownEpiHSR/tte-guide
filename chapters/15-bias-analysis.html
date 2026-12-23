@@ -398,8 +398,8 @@ window.Quarto = {
   
 
 
-</header><p>Every estimate in this book rests on an assumption that the data cannot check: that the measured covariates explain why some people start treatment and others do not. If something unmeasured affects both starting and the outcome, the analysis is biased, even when every step is done correctly.</p>
-<p>This chapter shows what that bias looks like when we know the truth, how to judge how much confounding a result could withstand, and how an outcome that treatment should not affect can give a warning. None of these tools removes the bias.</p>
+</header><p>The methodological approach in this guidebook still is subject to the assumption of no unmeasured confounding for valid inference in practical application. If something unmeasured affects both treatment and the outcome, the analysis is biased, even when every step is done correctly.</p>
+<p>This chapter shows what that bias looks like with a known truth (simulation), how to judge how much confounding a result could withstand, and how an outcome that treatment should not affect can give a warning. None of these tools removes the bias in practice, it is an intellectual exercise for the benefit of those reading and interpreting the results of studies. The central rhetorical question being asked is: “How much unmeasured confounding would need to be present to invalidate these results?”</p>
 <section id="what-the-bias-looks-like" class="level2" data-number="15.1"><h2 data-number="15.1" class="anchored" data-anchor-id="what-the-bias-looks-like">
 <span class="header-section-number">15.1</span> What the bias looks like</h2>
 <p>Scenario S3 (<a href="09-sim-data.html" class="quarto-xref"><span>Chapter 9</span></a>) has a treatment with no effect on the outcome or on death. It also has a hidden variable <span class="math inline">\(V\)</span>, which the analyst never sees. People with a higher <span class="math inline">\(V\)</span> start treatment less often, and have the outcome and die more often. Per standard deviation of <span class="math inline">\(V\)</span>, the rate of starting is multiplied by 0.61, the outcome hazard by 1.49 and the death hazard by 1.65.</p>
@@ -444,7 +444,7 @@ window.Quarto = {
 <strong>Balance does not warn you.</strong> A balance table shows only the covariates that were measured (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>).</li>
 </ul></section><section id="how-strong-does-the-confounder-have-to-be" class="level2" data-number="15.2"><h2 data-number="15.2" class="anchored" data-anchor-id="how-strong-does-the-confounder-have-to-be">
 <span class="header-section-number">15.2</span> How strong does the confounder have to be?</h2>
-<p>The figure repeats the analysis for hidden variables of different strengths. Treatment still has no effect, so any distance from zero is bias.</p>
+<p>A hidden variable <span class="math inline">\(V\)</span> confounds the result through two links: its effect on <em>starting treatment</em>, and its effect on <em>the outcome</em>. We repeated the simulation for all combinations of four strengths of each. <span class="math inline">\(V\)</span> also affects death, and we made that effect stronger together with its effect on the outcome. Treatment never has an effect, so the correct risk difference is always zero and anything else is bias.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-bias-grid" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H">
@@ -452,13 +452,22 @@ window.Quarto = {
 <img src="15-bias-analysis_files/figure-html/fig-bias-grid-1.png" class="img-fluid figure-img" data-fig-pos="H" width="720">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bias-grid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;15.1: Bias from a hidden confounder when treatment has no effect. Each point is the mean risk difference over 50 simulated datasets of 20,000 people; bars are 95% Monte Carlo intervals. Each line is one strength of the link between the confounder and starting treatment, given as the rate ratio per standard deviation. The dashed line on the left is the real effect in the worked example (S2). The vertical scales differ.
+Figure&nbsp;15.1: False effect created by a hidden confounder. Treatment has no effect, so every point should be at zero. Moving right, the confounder has a stronger effect on the outcome (left panel) or on death (right panel). The four lines are four strengths of its effect on starting treatment. The circled points are scenario S3. The dashed line is the size of the real effect in the worked example (S2), for comparison. Each point is the mean of 50 simulated datasets of 20,000 people; bars are 95% Monte Carlo intervals. The vertical scales differ.
 </figcaption></figure>
 </div>
 </div>
 </div>
-<p>A hidden variable causes bias only when it affects <em>both</em> starting treatment and the outcome. When either link is missing, the estimates stay near zero. When both are present, the bias grows with each. In this simulation, the strongest combination gave a false effect larger than the real effect in the worked example.</p>
-<p>The bias in the outcome is smaller than the bias in death. The simulation gives <span class="math inline">\(V\)</span> a somewhat larger effect on death, and death is much more common than the outcome. Competing death probably plays a part too; the negative controls in <a href="14-negative-controls.html" class="quarto-xref"><span>Chapter 14</span></a> point the same way. If people in the deadline arm wrongly appear to live longer, they also appear to have more time to have the outcome, which would hide part of the bias.</p>
+<p>To read the figure, start with the circled point in the left panel, which is scenario S3. Each standard deviation of <span class="math inline">\(V\)</span> multiplies the rate of starting treatment by 0.61 (the “moderate” line) and the outcome hazard by 1.49 (the horizontal axis). Together they create a false risk difference of about -0.012.</p>
+<p>Three things stand out:</p>
+<ul>
+<li>
+<strong>Both links are needed.</strong> On the dotted line, <span class="math inline">\(V\)</span> does not affect starting treatment. At the left edge of each panel, it does not affect the outcome or death. In both cases the bias is close to zero.</li>
+<li>
+<strong>The bias grows with each link.</strong> It gets larger to the right along a line, and from one line to the next.</li>
+<li>
+<strong>It can be as large as a real effect.</strong> The strongest combination gave a false effect larger than the real effect in the worked example.</li>
+</ul>
+<p>The bias in the outcome is smaller than the bias in death. The simulation gives <span class="math inline">\(V\)</span> a somewhat larger effect on death, and death is much more common than the outcome. Competing death probably plays a part too; the negative-control outcomes in <a href="14-negative-controls.html" class="quarto-xref"><span>Chapter 14</span></a> point the same way. If people in the deadline arm wrongly appear to live longer, they also appear to have more time to have the outcome, which would hide part of the bias.</p>
 </section><section id="the-e-value" class="level2" data-number="15.3"><h2 data-number="15.3" class="anchored" data-anchor-id="the-e-value">
 <span class="header-section-number">15.3</span> The E-value</h2>
 <p>In a real study, nobody knows how strong the hidden confounding is. The E-value turns the question round: how strong would it <em>have to be</em> to explain the result <span class="citation" data-cites="vanderweele2017evalue">(<a href="references.html#ref-vanderweele2017evalue" role="doc-biblioref">VanderWeele and Ding 2017</a>)</span>?</p>
@@ -520,7 +529,7 @@ E = \text{RR} + \sqrt{\text{RR}\,(\text{RR} - 1)},
 <strong>Remember what it leaves out.</strong> It covers unmeasured confounding only. It says nothing about selection, measurement error or a wrong model.</li>
 </ul></section><section id="what-is-not-established" class="level3" data-number="15.3.2"><h3 data-number="15.3.2" class="anchored" data-anchor-id="what-is-not-established">
 <span class="header-section-number">15.3.2</span> What is not established</h3>
-<p>The E-value was developed for comparing treated with untreated people. Here it is applied to two <em>strategies</em> that differ in whether and when people start, with death as a competing event. We have not found a published justification for that use. We offer it as a rough guide, for two reasons:</p>
+<p>The E-value was developed for comparing treated with untreated people. Here it is applied to two <em>strategies</em> that differ in whether and when people start, with death as a competing event, we are not aware of specific justification for that use. However, since the E-value can come from relative risk ratios which are easily derived from the cumulative incidences we feel this is defensible. Two considerations:</p>
 <ul>
 <li>“The confounder’s link with treatment” has no single meaning when treatment can start on any day of the grace period.</li>
 <li>Everyone follows both strategies for part of the early period, which pulls the risk ratio at the horizon toward one (<a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>). The E-value is pulled down with it.</li>

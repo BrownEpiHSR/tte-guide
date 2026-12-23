@@ -57,7 +57,26 @@ div.sourceCode
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../site_libs/quarto-nav/headroom.min.js"></script>
@@ -349,12 +368,15 @@ window.Quarto = {
    
   <ul>
 <li><a href="#where-the-size-comes-from" id="toc-where-the-size-comes-from" class="nav-link active" data-scroll-target="#where-the-size-comes-from"><span class="header-section-number">13.1</span> Where the size comes from</a></li>
-  <li><a href="#how-the-code-keeps-this-manageable" id="toc-how-the-code-keeps-this-manageable" class="nav-link" data-scroll-target="#how-the-code-keeps-this-manageable"><span class="header-section-number">13.2</span> How the code keeps this manageable</a></li>
-  <li><a href="#how-many-workers" id="toc-how-many-workers" class="nav-link" data-scroll-target="#how-many-workers"><span class="header-section-number">13.3</span> How many workers?</a></li>
-  <li><a href="#memory" id="toc-memory" class="nav-link" data-scroll-target="#memory"><span class="header-section-number">13.4</span> Memory</a></li>
-  <li><a href="#planning-a-run" id="toc-planning-a-run" class="nav-link" data-scroll-target="#planning-a-run"><span class="header-section-number">13.5</span> Planning a run</a></li>
-  <li><a href="#two-cautions-about-checkpoints" id="toc-two-cautions-about-checkpoints" class="nav-link" data-scroll-target="#two-cautions-about-checkpoints"><span class="header-section-number">13.6</span> Two cautions about checkpoints</a></li>
-  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">13.7</span> Summary</a></li>
+  <li><a href="#weight-people-instead-of-copying-them" id="toc-weight-people-instead-of-copying-them" class="nav-link" data-scroll-target="#weight-people-instead-of-copying-them"><span class="header-section-number">13.2</span> Weight people instead of copying them</a></li>
+  <li><a href="#how-the-code-keeps-this-manageable" id="toc-how-the-code-keeps-this-manageable" class="nav-link" data-scroll-target="#how-the-code-keeps-this-manageable"><span class="header-section-number">13.3</span> How the code keeps this manageable</a></li>
+  <li><a href="#sec-parallel-seeds" id="toc-sec-parallel-seeds" class="nav-link" data-scroll-target="#sec-parallel-seeds"><span class="header-section-number">13.4</span> Random seeds in parallel runs</a></li>
+  <li><a href="#how-many-workers" id="toc-how-many-workers" class="nav-link" data-scroll-target="#how-many-workers"><span class="header-section-number">13.5</span> How many workers?</a></li>
+  <li><a href="#memory" id="toc-memory" class="nav-link" data-scroll-target="#memory"><span class="header-section-number">13.6</span> Memory</a></li>
+  <li><a href="#planning-a-run" id="toc-planning-a-run" class="nav-link" data-scroll-target="#planning-a-run"><span class="header-section-number">13.7</span> Planning a run</a></li>
+  <li><a href="#sec-enough-replicates" id="toc-sec-enough-replicates" class="nav-link" data-scroll-target="#sec-enough-replicates"><span class="header-section-number">13.8</span> Have you run enough replicates?</a></li>
+  <li><a href="#two-cautions-about-checkpoints" id="toc-two-cautions-about-checkpoints" class="nav-link" data-scroll-target="#two-cautions-about-checkpoints"><span class="header-section-number">13.9</span> Two cautions about checkpoints</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">13.10</span> Summary</a></li>
   </ul><div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/13-computation.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
@@ -373,15 +395,15 @@ window.Quarto = {
   
 
 
-</header><p>A single clone-censor-weight estimate takes seconds. A study needs thousands of them, because every model is fitted again in every bootstrap replicate (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>), often for several outcomes and sensitivity analyses. This chapter shows where the time and memory go, how the code in this book keeps both under control, and how to plan a long run before starting it.</p>
+</header><p>Even if a single clone-censor-weight estimate takes seconds, a study will need thousands of point estimates for uncertainty intervals. Every model is fitted again in every bootstrap replicate (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>), often for several outcomes and sensitivity analyses. This chapter is meant to help guide an efficient workflow for this process. The example code and careful planning from the study start can lead to significant reductions in computational resources (time and memory use).</p>
 <p>The timings come from one laptop (Snapdragon X Elite, 12 cores, 32 GB of memory, R 4.6.1) and one simulated example (<a href="09-sim-data.html" class="quarto-xref"><span>Chapter 9</span></a>) with two baseline covariates. Yours will differ. The pattern is more useful than the numbers.</p>
 <section id="where-the-size-comes-from" class="level2" data-number="13.1"><h2 data-number="13.1" class="anchored" data-anchor-id="where-the-size-comes-from">
 <span class="header-section-number">13.1</span> Where the size comes from</h2>
-<p>Cloning and splitting time multiply the data. Each person contributes one clone per strategy, each clone has one record for every interval it enters, and each outcome has its own panel, because follow-up ends at different times for different outcomes (<a href="04-panels.html" class="quarto-xref"><span>Chapter 4</span></a>). In the example, 20,000 people become 1.1 million records across two strategies and two outcomes: the outcome of interest and all-cause death.</p>
+<p>Cloning and splitting time inflate the size of the dataset. Each person contributes one clone per strategy, each clone has one record for every interval it enters, and each outcome has its own panel, because follow-up ends at different times for different outcomes (<a href="04-panels.html" class="quarto-xref"><span>Chapter 4</span></a>). In the example, 20,000 people become 1.1 million records across two strategies and two outcomes: the outcome of interest and all-cause death.</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
-<caption>Size, time and memory for two strategies and two outcomes, one process</caption>
+<caption>Size, time (seconds) and memory for two strategies and two outcomes, one process</caption>
 <colgroup>
 <col style="width: 8%">
 <col style="width: 14%">
@@ -427,25 +449,112 @@ window.Quarto = {
 </table>
 </div>
 </div>
-<p>Time grew in step with the number of people: 10 times as many people took 10 times as long per replicate. These are mostly single timings, so small differences between them mean little. The table gives a simple way to plan: time one replicate on your own data, then multiply.</p>
-</section><section id="how-the-code-keeps-this-manageable" class="level2" data-number="13.2"><h2 data-number="13.2" class="anchored" data-anchor-id="how-the-code-keeps-this-manageable">
-<span class="header-section-number">13.2</span> How the code keeps this manageable</h2>
+<p>Time grows in step with the number of people. The table gives a simple way to plan: time one replicate on your own data, then multiply.</p>
+</section><section id="weight-people-instead-of-copying-them" class="level2" data-number="13.2"><h2 data-number="13.2" class="anchored" data-anchor-id="weight-people-instead-of-copying-them">
+<span class="header-section-number">13.2</span> Weight people instead of copying them</h2>
+<p>Many of us first learned the bootstrap as resampling: draw <span class="math inline">\(N\)</span> people with replacement, build a new dataset from them, and repeat the analysis. Copying records is not necessary. A person who is drawn twice counts twice, and a person who is not drawn counts zero times. So the original dataset with a <em>weight</em> for each person gives the same estimate as the resampled dataset:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 8%">
+<col style="width: 19%">
+<col style="width: 33%">
+<col style="width: 38%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Person</th>
+<th style="text-align: left;">Resampled dataset</th>
+<th style="text-align: right;">Ordinary bootstrap as a weight</th>
+<th style="text-align: right;">Bayesian bootstrap weight (example)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">one copy</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">not included</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">two copies</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D</td>
+<td style="text-align: left;">one copy</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.2</td>
+</tr>
+</tbody>
+</table>
+<p>In a test with 100,000 people, models fitted to copied records and to counts used as weights gave the same coefficients to at least ten decimal places. The Bayesian bootstrap used in this book goes one step further and replaces the counts with continuous weights, so nobody is left out of a replicate (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>).</p>
+<p>This matters more here than in a simple analysis, because each person has many records. Weighting has three advantages:</p>
+<ul>
+<li>
+<strong>Nothing is rebuilt.</strong> If people were resampled before cloning, every replicate would have to clone and split time again. In the example, that would add about 38% to the time of each replicate.</li>
+<li>
+<strong>It needs less memory.</strong> In the test, one strategy’s panel had 1.3 million records. Copying them took 171 MB in each replicate. The weights took 10 MB. Every worker running in parallel needs its own copy.</li>
+<li>
+<strong>It avoids a common mistake.</strong> In a resampled dataset, a person drawn twice needs two different identifiers. Otherwise a step that groups records by person treats the two copies as one.</li>
+</ul>
+<p>Do not expect the models themselves to fit faster. In the test, attaching the weights took 0.02 seconds and copying the records 0.09 seconds, but fitting one model took about 2 seconds either way. The gain in speed comes from not rebuilding the panels. It would be larger with slower tools for copying or splitting.</p>
+</section><section id="how-the-code-keeps-this-manageable" class="level2" data-number="13.3"><h2 data-number="13.3" class="anchored" data-anchor-id="how-the-code-keeps-this-manageable">
+<span class="header-section-number">13.3</span> How the code keeps this manageable</h2>
 <p>Five choices in the library matter most. None of them changes the analysis.</p>
 <p><strong>Panels are built once and kept on disk.</strong> Cloning and splitting do not depend on the bootstrap weights, so <code>f_prepare_panels()</code> builds each panel once and saves it. A replicate reads the panel, attaches its own weights and fits the models.</p>
-<p><strong>Models are fitted with a fast routine.</strong> The library uses <code>fastglm</code>. On the largest outcome model at 100,000 people (1.3 million records) it was 1.5 to 1.7 times as fast as R’s own <code><a href="https://rdrr.io/r/stats/glm.html">glm.fit()</a></code>, and the coefficients agreed to at least ten decimal places. That is a useful gain, but a modest one. Running replicates in parallel saves more.</p>
+<p><strong>Models are fitted with a fast routine.</strong> The library uses <code>fastglm</code> as an alternative to <code>glm</code>. <code>parglm</code> is also an option. On the largest outcome model at 100,000 people (1.3 million records) it was 1.5 to 1.7 times as fast as R’s own <code><a href="https://rdrr.io/r/stats/glm.html">glm.fit()</a></code>, and the coefficients agreed to at least ten decimal places. Both routines repeat a weighted least-squares fit until the estimates settle. <code>fastglm</code> does this in compiled C++ code, and we ask it to use a method (Cholesky) that works on a small table with one row and column per model term. <code><a href="https://rdrr.io/r/stats/glm.html">glm.fit()</a></code> uses a method (QR) that works on the full table of records, which takes more arithmetic but copes better with covariates that are nearly collinear. For that reason the library records whether each fit converged and whether any term was dropped (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). The gain in speed is useful, but modest. Running replicates in parallel saves more.</p>
 <p><strong>Replicates run in parallel.</strong> Replicates do not depend on each other, so <code>f_run_bootstrap()</code> shares them among several R processes (“workers”). Each worker reads the panels from disk itself, so these large tables are never copied between processes. Each worker is also limited to one <code>data.table</code> thread, so that the workers do not compete for the same cores.</p>
-<p><strong>The random seed belongs to the replicate.</strong> Replicate <span class="math inline">\(b\)</span> always uses <code>set.seed(seed + b)</code>. It gives the same result whichever worker runs it, in whatever order. In the benchmark, one replicate was identical with one and with four workers.</p>
+<p><strong>The random seed belongs to the replicate.</strong> Replicate <span class="math inline">\(b\)</span> always uses <code>set.seed(seed + b)</code>. It gives the same result whichever worker runs it, in whatever order. In the benchmark, one replicate was identical with one and with four workers. The next section explains what can go wrong otherwise.</p>
 <p><strong>Every replicate is saved as soon as it finishes.</strong> Each one writes its own small file, called a checkpoint. If the computer restarts, run the same call again and only the missing replicates are computed.</p>
-<p>In code, a complete bootstrap is short. The first call is the slow one, and it is safe to interrupt and repeat:</p>
+<p>Put together, the whole bootstrap does the following. This is an outline, not code for any particular language:</p>
+<pre class="text"><code>build the panels once and save them to disk
+
+for each replicate b = 1, 2, ..., B          (shared among the workers, in any order)
+    if the file for replicate b already exists, skip it
+    set the random seed to (base seed + b)
+    draw one random weight per person, and scale the weights to average 1
+    for each strategy
+        read the saved panel
+        give every record the weight of its person
+        fit the censoring models using these weights, and calculate the censoring weights
+        fit the outcome and death models using (person weight x censoring weight)
+        calculate the risk, averaged over people using the same person weights
+    save the risks in the file for replicate b
+
+read all the files
+within each replicate, compare the strategies (risk difference, risk ratio)
+the interval runs from the 2.5th to the 97.5th percentile of those comparisons</code></pre>
+<p>In the book’s library, <code>f_run_bootstrap()</code> does everything inside the loop, and <code>f_read_ckpt()</code> reads the files back. The first call is the slow one, and it is safe to interrupt and repeat:</p>
 <div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">f_run_bootstrap</span><span class="op">(</span><span class="va">ctx</span>, B <span class="op">=</span> <span class="fl">1000</span>, <span class="va">ckpt_dir</span>, <span class="va">fun_file</span>, workers <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">f_run_bootstrap</span><span class="op">(</span><span class="va">ctx</span>, B <span class="op">=</span> <span class="fl">1000</span>, <span class="va">ckpt_dir</span>, <span class="va">fun_file</span>, workers <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span>
 <span><span class="va">est_boot</span> <span class="op">&lt;-</span> <span class="fu">f_read_ckpt</span><span class="op">(</span><span class="va">ckpt_dir</span>, <span class="st">'primary'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p><code>ctx</code> holds the settings, the list of runs, the baseline cohort and the location of the panels. <code>f_make_ctx()</code> builds it (<a href="10-worked-example.html" class="quarto-xref"><span>Chapter 10</span></a>), and its <code>runs</code> table must allow at least <code>B</code> replicates (<code>n_boot</code>).</p>
-</section><section id="how-many-workers" class="level2" data-number="13.3"><h2 data-number="13.3" class="anchored" data-anchor-id="how-many-workers">
-<span class="header-section-number">13.3</span> How many workers?</h2>
-<p>It is tempting to use every core. In our benchmark that was a mistake:</p>
+</section><section id="sec-parallel-seeds" class="level2" data-number="13.4"><h2 data-number="13.4" class="anchored" data-anchor-id="sec-parallel-seeds">
+<span class="header-section-number">13.4</span> Random seeds in parallel runs</h2>
+<p>A seed makes random numbers reproducible. In parallel runs it can also go wrong without any error message:</p>
+<ul>
+<li>
+<strong>The same seed on every worker.</strong> Each worker then draws the same weights. With eight workers, 1,000 replicates could contain as few as 125 different ones. The interval looks normal, but it is much less precise than it claims.</li>
+<li>
+<strong>A seed set only in the main session.</strong> Separate worker processes do not see it, so the results cannot be reproduced.</li>
+<li>
+<strong>One seed per worker.</strong> The replicates differ, but which replicate gets which random numbers depends on the number of workers and on which one is free first. A run that was interrupted cannot be continued exactly.</li>
+<li>
+<strong>Base seeds that are close together.</strong> With our scheme, base seeds 100 and 101 share all but one replicate. Two runs that should be independent need base seeds further apart than the number of replicates.</li>
+</ul>
+<p>We avoid the first three by setting the seed inside the replicate, as <code>seed + b</code>. The seed is never set per worker. The last one is up to the user.</p>
+<p>Our scheme has one theoretical weakness. Different seeds do not <em>guarantee</em> separate sequences of random numbers, and <span class="citation" data-cites="morris2019simulation">Morris et al. (<a href="references.html#ref-morris2019simulation" role="doc-biblioref">2019</a>)</span> advise using separate random-number <em>streams</em> for work done in parallel. R offers these through <code><a href="https://rdrr.io/r/parallel/RngStream.html">parallel::nextRNGStream()</a></code>. We looked for signs of trouble in 10 sets of 1,000 replicates. No weights were repeated, and the replicates were no more correlated than chance would produce. If you need the guarantee, give each <em>replicate</em> its own stream, not each worker.</p>
+</section><section id="how-many-workers" class="level2" data-number="13.5"><h2 data-number="13.5" class="anchored" data-anchor-id="how-many-workers">
+<span class="header-section-number">13.5</span> How many workers?</h2>
+<p>It is tempting to use every core but that is generally a bad idea:</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -503,15 +612,15 @@ window.Quarto = {
 </table>
 </div>
 </div>
-<p>The best result was with 8 workers, 3.6 times as fast as one. With 11, one fewer than the number of cores, it was slower again. We did not establish why. Processes that work through large tables often compete for memory rather than for cores, and laptops can limit their power use, but we tested neither explanation.</p>
+<p>The best result was with 8 workers, 3.6 times as fast as one. With 11, one fewer than the number of cores, it was slower again. Processes that work through large tables often compete for memory rather than for cores, and computers may limit their power use.</p>
 <p>The practical advice is to measure. Run 20 to 50 replicates with 4, 6 and 8 workers, and keep the fastest. Use enough replicates to give every worker several, or the last few to finish will distort the comparison. Use a separate, empty checkpoint folder for each test, because finished replicates are skipped.</p>
-</section><section id="memory" class="level2" data-number="13.4"><h2 data-number="13.4" class="anchored" data-anchor-id="memory">
-<span class="header-section-number">13.4</span> Memory</h2>
+</section><section id="memory" class="level2" data-number="13.6"><h2 data-number="13.6" class="anchored" data-anchor-id="memory">
+<span class="header-section-number">13.6</span> Memory</h2>
 <p>Each worker holds one panel at a time in its own memory, along with the tables needed to fit the models. The total therefore grows with the number of people <em>times</em> the number of workers. At 200,000 people, one process peaked at 3.1 GB, so eight workers could need about 25 GB. When memory runs out, a computer slows down sharply or stops the job.</p>
 <p>If memory is the limit, use fewer workers. It costs time but does not change the result.</p>
-</section><section id="planning-a-run" class="level2" data-number="13.5"><h2 data-number="13.5" class="anchored" data-anchor-id="planning-a-run">
-<span class="header-section-number">13.5</span> Planning a run</h2>
-<p>Multiply the number of replicates by the time per replicate <em>with the number of workers you will use</em>. In the example, 1,000 replicates of 20,000 people with 8 workers would take about 22 minutes. At 200,000 people the same run would take about 4 hours, if the extra workers help as much there as they do in the smaller example, which we did not test.</p>
+</section><section id="planning-a-run" class="level2" data-number="13.7"><h2 data-number="13.7" class="anchored" data-anchor-id="planning-a-run">
+<span class="header-section-number">13.7</span> Planning a run</h2>
+<p>Multiply the number of replicates by the time per replicate <em>with the number of workers you will use</em>. In the example, 1,000 replicates of 20,000 people with 8 workers would take about 22 minutes. At 200,000 people the same run could take approximately 4 hours. These relative comparisons of timing, memory use and computation will vary for each user, particularly those deploying the methods on a cloud server or computing cluster. However, the basic idea of testing and efficiently planning out an analysis still holds.</p>
 <p>Before a long run:</p>
 <ol type="1">
 <li>Run the point estimate and all the diagnostics (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). A bootstrap of a wrong analysis is wasted time.</li>
@@ -526,23 +635,206 @@ window.Quarto = {
 <li>
 <strong>Use a computing cluster.</strong> Because the seed belongs to the replicate, separate jobs can each run different replicates with <code>f_run_rep(b, ctx, ckpt_dir)</code> and write to the same folder. Create that folder before the jobs start, because <code>f_run_rep()</code> does not create it.</li>
 </ul>
-<p>Other changes save time by changing the analysis: wider intervals, fewer spline knots, or a random sample of the cohort. These may be reasonable, but they are design decisions. Report them, and do not make them only because a run is slow.</p>
-</section><section id="two-cautions-about-checkpoints" class="level2" data-number="13.6"><h2 data-number="13.6" class="anchored" data-anchor-id="two-cautions-about-checkpoints">
-<span class="header-section-number">13.6</span> Two cautions about checkpoints</h2>
-<p><strong>An old checkpoint looks the same as a new one.</strong> The code skips a replicate if its file exists. It does not check that the file came from the current data, settings or code. After any change, use a new, empty folder. The worked example does this automatically: the folder name is built from its settings and code (<code>f_cache_key()</code>), so a change to either starts a new folder. A change to the data file or to a package version would not.</p>
+<p>Other changes save time by changing the analysis: wider intervals, fewer spline knots, or a random sample of the cohort. These may be reasonable, but they are design decisions. Report them, and do not make them only because a run is slow. Also, it is good practice to target a large number of bootstraps for the main analysis to reduce Monte Carlo error, but for sensitivity and other less important analyses a much smaller sample is defensible (e.g.&nbsp;2000 for main analysis, 500 for sensitivity).</p>
+</section><section id="sec-enough-replicates" class="level2" data-number="13.8"><h2 data-number="13.8" class="anchored" data-anchor-id="sec-enough-replicates">
+<span class="header-section-number">13.8</span> Have you run enough replicates?</h2>
+<p>Another set of random weights would give a slightly different interval. This is Monte Carlo error. It comes from the computer, not from the data, and more replicates reduce it. They do <em>not</em> make the confidence interval systematically narrower, or remove bias.</p>
+<p>No single number of replicates suits every analysis <span class="citation" data-cites="koehler2009mcerror">(<a href="references.html#ref-koehler2009mcerror" role="doc-biblioref">Koehler et al. 2009</a>)</span>. The practical question is whether Monte Carlo error could change the conclusion. Suppose the 95% interval for a risk ratio is 1.3 to 1.9. Could another set of random weights have given an interval that includes 1? If that is very unlikely, there are enough replicates for that conclusion, even if the ends would still move a little.</p>
+<p>This can be calculated by counting. A 95% percentile interval excludes 1 when fewer than 2.5% of the replicates lie on the other side of 1. So count the replicates on the other side, and ask: if the true share were 2.5%, right on the boundary, how likely would a count this low be? If the answer is less than 1 in 10,000, Monte Carlo error is not a believable explanation for the interval excluding 1. The same reasoning works the other way, for an interval that includes 1.</p>
+<div class="cell">
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># rr: the bootstrap risk ratios, one per replicate</span></span>
+<span><span class="va">B</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">rr</span><span class="op">)</span></span>
+<span><span class="va">beyond</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">rr</span> <span class="op">&gt;</span> <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">rr</span> <span class="op">&lt;</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>                      <span class="co"># replicates on the other side of 1</span></span>
+<span><span class="va">p_low</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html">pbinom</a></span><span class="op">(</span><span class="va">beyond</span>, <span class="va">B</span>, <span class="fl">0.025</span><span class="op">)</span>                            <span class="co"># chance of so few, if exactly on the boundary</span></span>
+<span><span class="va">p_high</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html">pbinom</a></span><span class="op">(</span><span class="va">beyond</span> <span class="op">-</span> <span class="fl">1</span>, <span class="va">B</span>, <span class="fl">0.025</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>   <span class="co"># chance of so many</span></span>
+<span><span class="va">p_low</span> <span class="op">&lt;</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">10000</span>                                            <span class="co"># TRUE: excludes 1, and more replicates will not change that</span></span>
+<span><span class="va">p_high</span> <span class="op">&lt;</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">10000</span>                                           <span class="co"># TRUE: includes 1, and more replicates will not change that</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The table gives the same rule as counts. The last column shows what it means for an interval about as wide as 1.3 to 1.9.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Number of replicates on the other side of 1 that settles the conclusion. Between the two counts, run more.</caption>
+<colgroup>
+<col style="width: 15%">
+<col style="width: 24%">
+<col style="width: 24%">
+<col style="width: 35%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: right;">Replicates</th>
+<th style="text-align: right;">Stop: excludes 1</th>
+<th style="text-align: right;">Stop: includes 1</th>
+<th style="text-align: right;">Lower end needed to stop</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">1 or fewer</td>
+<td style="text-align: right;">28 or more</td>
+<td style="text-align: right;">1.09</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">8 or fewer</td>
+<td style="text-align: right;">46 or more</td>
+<td style="text-align: right;">1.04</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2,000</td>
+<td style="text-align: right;">25 or fewer</td>
+<td style="text-align: right;">79 or more</td>
+<td style="text-align: right;">1.03</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4,000</td>
+<td style="text-align: right;">64 or fewer</td>
+<td style="text-align: right;">140 or more</td>
+<td style="text-align: right;">1.02</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">8,000</td>
+<td style="text-align: right;">149 or fewer</td>
+<td style="text-align: right;">255 or more</td>
+<td style="text-align: right;">1.01</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>An interval of 1.3 to 1.9 is far beyond what is needed. If the bootstrap distribution is roughly normal on the log scale, only about 2 in a million replicates would fall below 1, and 500 replicates are plenty. An interval of 1.02 to 1.49 has the same width on that scale, but would usually need 4,000 or more.</p>
+<p>This leads to a simple stopping rule. Decide it before the run, for the primary contrast:</p>
+<ol type="1">
+<li>Run 500 replicates and count those on the other side of the null value.</li>
+<li>Stop if the count settles the conclusion, in <em>either</em> direction.</li>
+<li>Otherwise double the number of replicates and check again, up to a maximum fixed in advance, such as 8,000.</li>
+<li>If the conclusion is still not settled at the maximum, report the interval and say that it is borderline. Do not search for a seed or a number of replicates that settles it.</li>
+</ol>
+<p>The rule adapts a procedure that <span class="citation" data-cites="davidson2000howmany">Davidson and MacKinnon (<a href="references.html#ref-davidson2000howmany" role="doc-biblioref">2000</a>)</span> proposed for bootstrap <em>tests</em>. It doubles the number of replicates until the p-value is clearly above or below 0.05, with a strict cut-off, so that few conclusions are wrong. Applying it to a percentile interval is our own step. We have not found it published.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>The stopping rule compared with a fixed number of replicates and with peeking (exact calculation). “Wrong” means a different conclusion from endless replicates.</caption>
+<colgroup>
+<col style="width: 13%">
+<col style="width: 15%">
+<col style="width: 17%">
+<col style="width: 11%">
+<col style="width: 10%">
+<col style="width: 11%">
+<col style="width: 18%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: right;">True share beyond 1</th>
+<th style="text-align: center;">Interval excludes 1?</th>
+<th style="text-align: right;">Rule: average replicates</th>
+<th style="text-align: right;">Rule: borderline</th>
+<th style="text-align: right;">Wrong with 500</th>
+<th style="text-align: right;">Wrong with 2,000</th>
+<th style="text-align: right;">Peeking: says “excludes 1”</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.5%</td>
+<td style="text-align: center;">yes</td>
+<td style="text-align: right;">920</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1.0%</td>
+<td style="text-align: center;">yes</td>
+<td style="text-align: right;">1,860</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">0.2%</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1.5%</td>
+<td style="text-align: center;">yes</td>
+<td style="text-align: right;">4,600</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">4.1%</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2.0%</td>
+<td style="text-align: center;">yes</td>
+<td style="text-align: right;">7,820</td>
+<td style="text-align: right;">79%</td>
+<td style="text-align: right;">20.7%</td>
+<td style="text-align: right;">6.8%</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3.0%</td>
+<td style="text-align: center;">no</td>
+<td style="text-align: right;">7,790</td>
+<td style="text-align: right;">82%</td>
+<td style="text-align: right;">26.4%</td>
+<td style="text-align: right;">8.1%</td>
+<td style="text-align: right;">42%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4.0%</td>
+<td style="text-align: center;">no</td>
+<td style="text-align: right;">2,810</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">3.6%</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">5%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5.0%</td>
+<td style="text-align: center;">no</td>
+<td style="text-align: right;">1,130</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">0.3%</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">0%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The cut-off is 1 in 10,000 because the results are checked up to five times. With it, the chance that the whole procedure settles on the wrong conclusion is below 1 in 1,000, whatever the true share is. Clear results stop early. Results close to the boundary use all the replicates and are often called borderline, which is a fair description of them.</p>
+<p>The last column shows why the rule has to work in both directions. “Peeking” means checking every 100 replicates and stopping as soon as the interval excludes 1. When the true share was 3%, so that the interval should <em>include</em> 1, peeking still ended with an interval that excluded it in 42% of runs.</p>
+<p>Remember what this rule does not do. It looks only at Monte Carlo error, so a settled conclusion can still be biased or wrong. Whether an interval excludes 1 is also only one part of a result: its width matters too.</p>
+</section><section id="two-cautions-about-checkpoints" class="level2" data-number="13.9"><h2 data-number="13.9" class="anchored" data-anchor-id="two-cautions-about-checkpoints">
+<span class="header-section-number">13.9</span> Two cautions about checkpoints</h2>
+<p>This workflow is set up presuming that bootstrapping will take a long time, and so replicates are saved and analysis can start again where it was left off (checkpoints). This would be unnecessarily complicated if the estimation step took only a few minutes to complete. However, the complexity of the checkpoint can lead to some issues:</p>
+<p><strong>An old checkpoint looks the same as a new one.</strong> In the workflow set-up here, the code skips a replicate if its file exists. It does not check that the file came from the current data, settings or code. So, after changes/updates to the estimation procedure, use a new, empty folder. The worked example does this automatically: the folder name is built from its settings and code (<code>f_cache_key()</code>), so a change to either starts a new folder. A change to the data file or to a package version would not.</p>
 <p><strong>A partly failed replicate counts as finished.</strong> If a model fails in one arm, the other results of that replicate are still saved, and running the call again does not retry the failure. Check <code>f_rep_counts()</code> at the end, and read the log (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). To retry a replicate, delete its file. The seed is fixed, so the same data and code will usually fail in the same way: look for the cause first.</p>
-</section><section id="summary" class="level2" data-number="13.7"><h2 data-number="13.7" class="anchored" data-anchor-id="summary">
-<span class="header-section-number">13.7</span> Summary</h2>
+</section><section id="summary" class="level2" data-number="13.10"><h2 data-number="13.10" class="anchored" data-anchor-id="summary">
+<span class="header-section-number">13.10</span> Summary</h2>
 <ul>
 <li>Time and memory grow with the number of people, strategies and outcomes. Time then grows with the number of replicates.</li>
 <li>Panels are built once. Only the weights and models are computed again in each replicate.</li>
 <li>Parallel replicates give the largest saving, but more workers are not always faster. Measure on your own machine.</li>
 <li>Memory use is roughly the peak for one process times the number of workers.</li>
-<li>Seeds tied to the replicate make results independent of the number of workers.</li>
+<li>Giving each person a weight replaces resampling: the panels are never rebuilt or copied.</li>
+<li>Seeds tied to the replicate make results independent of the number of workers. Never give every worker the same seed.</li>
+<li>Run enough replicates that Monte Carlo error could not plausibly change the conclusion. Use a rule fixed in advance that can stop in either direction.</li>
 <li>Checkpoints make long runs safe to interrupt, provided that a changed analysis starts in an empty folder.</li>
 </ul>
 
 
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-davidson2000howmany" class="csl-entry" role="listitem">
+Davidson, Russell, and James G. MacKinnon. 2000. <span>“<span class="nocase">Bootstrap tests: how many bootstraps?</span>”</span> <em>Econometric Reviews</em> 19 (1): 55–68. <a href="https://doi.org/10.1080/07474930008800459">https://doi.org/10.1080/07474930008800459</a>.
+</div>
+<div id="ref-koehler2009mcerror" class="csl-entry" role="listitem">
+Koehler, Elizabeth, Elizabeth Brown, and Sebastien J.-P. A. Haneuse. 2009. <span>“<span class="nocase">On the Assessment of Monte Carlo Error in Simulation-Based Statistical Analyses</span>.”</span> <em>The American Statistician</em> 63 (2): 155–62. <a href="https://doi.org/10.1198/tast.2009.0030">https://doi.org/10.1198/tast.2009.0030</a>.
+</div>
+<div id="ref-morris2019simulation" class="csl-entry" role="listitem">
+Morris, Tim P., Ian R. White, and Michael J. Crowther. 2019. <span>“<span class="nocase">Using simulation studies to evaluate statistical methods</span>.”</span> <em>Statistics in Medicine</em> 38 (11): 2074–102. <a href="https://doi.org/10.1002/sim.8086">https://doi.org/10.1002/sim.8086</a>.
+</div>
+</div>
 </section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

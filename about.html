@@ -425,6 +425,10 @@ window.Quarto = {
 <li><code>f_sim_gen()</code> can add negative-control outcomes (<code>nco =</code>); without them its output is unchanged (worked example identical, cache key <code>6a0222a839b9</code>). New <code>sim/nco_demo.R</code>: empirical calibration with ten simulated negative controls</li>
 <li>Fixed <code>f_ec_fit()</code>: it could stop before the best fit and still report convergence, which can make calibrated intervals too narrow. No published result used the old version (worked example identical, cache key <code>124aae772925</code>)</li>
 <li>New chapter: ch.&nbsp;14 (negative-control outcomes and empirical calibration), with a check of controls against known confounders (<code>sim/nco_adjust.R</code>); ch.&nbsp;15, ch.&nbsp;16 and appendix B updated to match (no estimate changes)</li>
+<li>Ch. 13 additions: why <code>fastglm</code> is faster, weights instead of resampled datasets, an outline of the bootstrap, seeds in parallel runs, and a rule for when to stop adding replicates (advice only; no function, default or estimate changes)</li>
+<li>New <code>sim/boot_checks.R</code>: the checks behind these additions (weights against copied records, the seed rule, the stopping rule)</li>
+<li>Ch. 14 says “NCO” throughout, and explains the check with a measured confounder with a worked example and a figure; ch.&nbsp;8, ch.&nbsp;15 and ch.&nbsp;16 use the same term (no estimate changes)</li>
+<li>Ch. 15: the figure on confounder strength is redrawn with a legend and scenario S3 marked, and explained in the text (same results)</li>
 </ul>
 </section>
 <section id="version-0.1-06162026" class="level2" data-number="C.3">

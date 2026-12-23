@@ -368,19 +368,24 @@ window.Quarto = {
    
   <ul>
 <li>
-<a href="#one-negative-control-a-warning" id="toc-one-negative-control-a-warning" class="nav-link active" data-scroll-target="#one-negative-control-a-warning"><span class="header-section-number">14.1</span> One negative control: a warning</a>
+<a href="#one-nco-a-warning" id="toc-one-nco-a-warning" class="nav-link active" data-scroll-target="#one-nco-a-warning"><span class="header-section-number">14.1</span> One NCO: a warning</a>
   <ul class="collapse">
-<li><a href="#choosing-a-control" id="toc-choosing-a-control" class="nav-link" data-scroll-target="#choosing-a-control"><span class="header-section-number">14.1.1</span> Choosing a control</a></li>
+<li><a href="#choosing-an-nco" id="toc-choosing-an-nco" class="nav-link" data-scroll-target="#choosing-an-nco"><span class="header-section-number">14.1.1</span> Choosing an NCO</a></li>
   <li><a href="#reading-the-result" id="toc-reading-the-result" class="nav-link" data-scroll-target="#reading-the-result"><span class="header-section-number">14.1.2</span> Reading the result</a></li>
   </ul>
 </li>
-  <li><a href="#several-negative-controls" id="toc-several-negative-controls" class="nav-link" data-scroll-target="#several-negative-controls"><span class="header-section-number">14.2</span> Several negative controls</a></li>
-  <li><a href="#a-check-with-known-confounders" id="toc-a-check-with-known-confounders" class="nav-link" data-scroll-target="#a-check-with-known-confounders"><span class="header-section-number">14.3</span> A check with known confounders</a></li>
+  <li><a href="#several-ncos" id="toc-several-ncos" class="nav-link" data-scroll-target="#several-ncos"><span class="header-section-number">14.2</span> Several NCOs</a></li>
   <li>
-<a href="#calibration-using-the-controls-to-adjust-the-estimate" id="toc-calibration-using-the-controls-to-adjust-the-estimate" class="nav-link" data-scroll-target="#calibration-using-the-controls-to-adjust-the-estimate"><span class="header-section-number">14.4</span> Calibration: using the controls to adjust the estimate</a>
+<a href="#sec-nco-known" id="toc-sec-nco-known" class="nav-link" data-scroll-target="#sec-nco-known"><span class="header-section-number">14.3</span> A check using a confounder that you did measure</a>
+  <ul class="collapse">
+<li><a href="#an-example" id="toc-an-example" class="nav-link" data-scroll-target="#an-example"><span class="header-section-number">14.3.1</span> An example</a></li>
+  </ul>
+</li>
+  <li>
+<a href="#calibration-using-ncos-to-adjust-the-estimate" id="toc-calibration-using-ncos-to-adjust-the-estimate" class="nav-link" data-scroll-target="#calibration-using-ncos-to-adjust-the-estimate"><span class="header-section-number">14.4</span> Calibration: using NCOs to adjust the estimate</a>
   <ul class="collapse">
 <li><a href="#when-it-helped" id="toc-when-it-helped" class="nav-link" data-scroll-target="#when-it-helped"><span class="header-section-number">14.4.1</span> When it helped</a></li>
-  <li><a href="#when-it-did-harm" id="toc-when-it-did-harm" class="nav-link" data-scroll-target="#when-it-did-harm"><span class="header-section-number">14.4.2</span> When it did harm</a></li>
+  <li><a href="#sec-nco-harm" id="toc-sec-nco-harm" class="nav-link" data-scroll-target="#sec-nco-harm"><span class="header-section-number">14.4.2</span> When it did harm</a></li>
   <li><a href="#the-usual-check-did-not-notice" id="toc-the-usual-check-did-not-notice" class="nav-link" data-scroll-target="#the-usual-check-did-not-notice"><span class="header-section-number">14.4.3</span> The usual check did not notice</a></li>
   </ul>
 </li>
@@ -406,10 +411,10 @@ window.Quarto = {
   
 
 
-</header><p>A negative-control outcome is one that the treatment cannot affect. If an analysis finds an “effect” on it, something is wrong with the analysis, and the same thing may be wrong with the main result.</p>
-<p>This chapter shows how to use one negative control as a warning, and how a set of them can be used to adjust the main estimate. The first use is simple and widely applicable. The second, called empirical calibration, depends on an assumption that cannot be checked, and we show a case where it makes the answer worse.</p>
-<section id="one-negative-control-a-warning" class="level2" data-number="14.1"><h2 data-number="14.1" class="anchored" data-anchor-id="one-negative-control-a-warning">
-<span class="header-section-number">14.1</span> One negative control: a warning</h2>
+</header><p>A valid Negative-Control Outcome (NCO) is one that the treatment has no causal relationship with. Under that causal assumption, if an analysis estimates an “effect” on it, something is wrong with the analysis. If the same confounding structure is shared between the NCO and the main outcome of interest, then the same thing may be wrong with the main result.</p>
+<p>This chapter shows how to use one NCO as a warning, and how a set of them can be used to adjust the main estimate. The first use is simple and widely applicable. The second, called empirical calibration, depends on an assumption that cannot be checked, and we show a case where it makes the answer worse.</p>
+<section id="one-nco-a-warning" class="level2" data-number="14.1"><h2 data-number="14.1" class="anchored" data-anchor-id="one-nco-a-warning">
+<span class="header-section-number">14.1</span> One NCO: a warning</h2>
 <p>The idea is old in laboratory science, and <span class="citation" data-cites="lipsitch2010negctrl">Lipsitch et al. (<a href="references.html#ref-lipsitch2010negctrl" role="doc-biblioref">2010</a>)</span> set out how it applies to observational studies. The diagrams show when it works. In each one, a hidden cause affects both starting treatment and the main outcome, so the main result is confounded.</p>
 <div class="cell">
 <div class="cell-output-display">
@@ -418,48 +423,48 @@ window.Quarto = {
 <img src="14-negative-controls_files/figure-html/fig-dags-1.png" class="img-fluid figure-img" data-fig-pos="H" width="691">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dags-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;14.1: When does a control outcome reveal hidden confounding? Orange arrows show what would create an apparent effect of treatment on the control outcome. The dashed arrow is the effect being studied, and the dashed box is not measured. Measured causes are left out because the analysis adjusts for them, and treatment is drawn as one box although it can start at any time.
+Figure&nbsp;14.1: When does an NCO reveal hidden confounding? Orange arrows show what would create an apparent effect of treatment on the NCO. The dashed arrow is the effect being studied, and the dashed box is not measured. Measured causes are left out because the analysis adjusts for them, and treatment is drawn as one box although it can start at any time.
 </figcaption></figure>
 </div>
 </div>
 </div>
 <ul>
 <li>
-<strong>a. Useful.</strong> The control shares the hidden cause, and treatment does not affect it. An apparent effect on the control reveals the confounding.</li>
+<strong>a. Useful.</strong> The NCO shares the hidden cause, and treatment does not affect it. An apparent effect on the NCO reveals the confounding.</li>
 <li>
-<strong>b. No warning.</strong> The control does not share the hidden cause. It shows no effect, and the main result is still confounded. A reassuring control can simply be the wrong control.</li>
+<strong>b. No warning.</strong> The NCO does not share the hidden cause. It shows no effect, and the main result is still confounded. A reassuring NCO can simply be the wrong NCO.</li>
 <li>
-<strong>c.&nbsp;Misleading.</strong> The control does not share the hidden cause directly, but the hidden cause affects death, and death prevents the control outcome. The control shows an apparent effect, which can even point the other way. We show an example below.</li>
+<strong>c.&nbsp;Misleading.</strong> The NCO does not share the hidden cause directly, but the hidden cause affects death, and death prevents the NCO from occurring. The NCO shows an apparent effect, which can even point the other way. We show an example below.</li>
 <li>
-<strong>d.&nbsp;Not a negative control.</strong> Treatment affects the control outcome. An apparent effect may then be real.</li>
+<strong>d.&nbsp;Not an NCO.</strong> Treatment affects this outcome. An apparent effect may then be real.</li>
 </ul>
-<section id="choosing-a-control" class="level3" data-number="14.1.1"><h3 data-number="14.1.1" class="anchored" data-anchor-id="choosing-a-control">
-<span class="header-section-number">14.1.1</span> Choosing a control</h3>
-<p><span class="citation" data-cites="bots2026negctrl">Bots et al. (<a href="references.html#ref-bots2026negctrl" role="doc-biblioref">2026</a>)</span> give step-by-step guidance on choosing, analysing and reporting negative controls. For the analyses in this book, we suggest these steps:</p>
+<section id="choosing-an-nco" class="level3" data-number="14.1.1"><h3 data-number="14.1.1" class="anchored" data-anchor-id="choosing-an-nco">
+<span class="header-section-number">14.1.1</span> Choosing an NCO</h3>
+<p><span class="citation" data-cites="bots2026negctrl">Bots et al. (<a href="references.html#ref-bots2026negctrl" role="doc-biblioref">2026</a>)</span> give step-by-step guidance on choosing, analysing and reporting negative controls of all kinds. For the analyses in this book, we suggest these steps:</p>
 <ol type="1">
 <li>
-<strong>Name the hidden cause that worries you most.</strong> Frailty and contact with health care are common examples. Without a named cause, you cannot say what a control is meant to detect.</li>
+<strong>Name the hidden cause that worries you most.</strong> Frailty and contact with health care are common examples. Without a named cause, you cannot say what an NCO is meant to detect.</li>
 <li>
-<strong>List outcomes that this cause affects and that treatment cannot affect.</strong> Drug labels, published studies and lists of controls used by others are good places to look. Write down why treatment could not plausibly affect each one.</li>
+<strong>List outcomes that this cause affects and that treatment cannot affect.</strong> Drug labels, published studies and lists of NCOs used by others are good places to look. Write down why treatment could not plausibly affect each one.</li>
 <li>
 <strong>Draw the diagram,</strong> and include death if it competes with the outcome.</li>
 <li>
-<strong>Prefer controls with the same <em>known</em> risk factors as the main outcome.</strong> An outcome that is unrelated to the known confounders is unlikely to share the unknown ones <span class="citation" data-cites="lipsitch2010negctrl">(<a href="references.html#ref-lipsitch2010negctrl" role="doc-biblioref">Lipsitch et al. 2010</a>)</span>. The section on known confounders below shows how to check this, and what the check cannot tell you.</li>
+<strong>Prefer NCOs with the same <em>known</em> risk factors as the main outcome.</strong> An outcome that is unrelated to the known confounders is unlikely to share the unknown ones <span class="citation" data-cites="lipsitch2010negctrl">(<a href="references.html#ref-lipsitch2010negctrl" role="doc-biblioref">Lipsitch et al. 2010</a>)</span>. <a href="#sec-nco-known" class="quarto-xref"><span>Section 14.3</span></a> shows how to check this, and what the check cannot tell you.</li>
 <li>
-<strong>Check that the control is common enough.</strong> A rare outcome gives a wide interval, which cannot warn you of anything.</li>
+<strong>Check that the NCO is common enough.</strong> A rare outcome gives a wide interval, which cannot warn you of anything.</li>
 <li><strong>Fix the list, and what you will count as “no effect”, before you see any results.</strong></li>
 </ol>
-<p>Do not choose controls because their <em>unadjusted</em> risk ratio looks like that of the main outcome. The unadjusted ratio for the main outcome mixes confounding with any real effect. If treatment works, matching on it selects controls with the wrong amount of confounding.</p>
+<p>Do not choose NCOs because their <em>unadjusted</em> risk ratio looks like that of the main outcome. The unadjusted ratio for the main outcome mixes confounding with any real effect. If treatment works, matching on it selects NCOs with the wrong amount of confounding.</p>
 </section><section id="reading-the-result" class="level3" data-number="14.1.2"><h3 data-number="14.1.2" class="anchored" data-anchor-id="reading-the-result">
 <span class="header-section-number">14.1.2</span> Reading the result</h3>
-<p>Analyse the control exactly as you analyse the main outcome: the same people, strategies, weights, models and horizon. In this book’s code, that means adding a column with the day of the control outcome, and listing it among the outcomes.</p>
+<p>Analyse the NCO exactly as you analyse the main outcome: the same people, strategies, weights, models and horizon. In this book’s code, that means adding a column with the day of the NCO, and listing it among the outcomes.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 30%">
 <col style="width: 70%">
 </colgroup>
 <thead><tr class="header">
-<th style="text-align: left;">Control outcome</th>
+<th style="text-align: left;">NCO result</th>
 <th style="text-align: left;">How to read it</th>
 </tr></thead>
 <tbody>
@@ -481,13 +486,13 @@ Figure&nbsp;14.1: When does a control outcome reveal hidden confounding? Orange 
 </tr>
 </tbody>
 </table>
-<p><strong>The pattern to hope for</strong> is a clear effect on the main outcome and none on the controls. It is good support for the main result when four things are true: the controls were chosen in advance, they plausibly share the hidden cause, their intervals are narrow, and treatment cannot affect them. It is not proof. A control can also show no effect because two biases cancel, or because it misses one of the hidden causes <span class="citation" data-cites="bots2026negctrl">(<a href="references.html#ref-bots2026negctrl" role="doc-biblioref">Bots et al. 2026</a>)</span>.</p>
-<p>A control that does show an effect tells you that something is wrong, but not what. The size of its error is generally not the size of the error in the main result <span class="citation" data-cites="lipsitch2010negctrl">(<a href="references.html#ref-lipsitch2010negctrl" role="doc-biblioref">Lipsitch et al. 2010</a>)</span>.</p>
+<p><strong>The pattern to hope for</strong> is a clear effect on the main outcome and none on the NCOs. It is good support for the main result when four things are true: the NCOs were chosen in advance, they plausibly share the hidden cause, their intervals are narrow, and treatment cannot affect them. It is not proof. An NCO can also show no effect because two biases cancel, or because it misses one of the hidden causes <span class="citation" data-cites="bots2026negctrl">(<a href="references.html#ref-bots2026negctrl" role="doc-biblioref">Bots et al. 2026</a>)</span>.</p>
+<p>An NCO that does show an effect tells you that something is wrong, but not what. The size of its error is generally not the size of the error in the main result <span class="citation" data-cites="lipsitch2010negctrl">(<a href="references.html#ref-lipsitch2010negctrl" role="doc-biblioref">Lipsitch et al. 2010</a>)</span>.</p>
 <p>All-cause death can play this role when treatment cannot affect it (<a href="15-bias-analysis.html" class="quarto-xref"><span>Chapter 15</span></a>).</p>
-</section></section><section id="several-negative-controls" class="level2" data-number="14.2"><h2 data-number="14.2" class="anchored" data-anchor-id="several-negative-controls">
-<span class="header-section-number">14.2</span> Several negative controls</h2>
-<p>One control can be off by chance, or because of something peculiar to it. A set of controls shows the typical error of the analysis and how much it varies.</p>
-<p>We simulated 10 control outcomes, none of them affected by treatment, in three settings. In the first there is no hidden confounding. In the other two, a hidden variable affects both starting treatment and the main outcome, as in scenario S3 (<a href="09-sim-data.html" class="quarto-xref"><span>Chapter 9</span></a>), and treatment has no effect. These two differ in one respect only: whether the hidden variable also affects the control outcomes.</p>
+</section></section><section id="several-ncos" class="level2" data-number="14.2"><h2 data-number="14.2" class="anchored" data-anchor-id="several-ncos">
+<span class="header-section-number">14.2</span> Several NCOs</h2>
+<p>One NCO can be off by chance, or because of something peculiar to it. A set of NCOs shows the typical error of the analysis and how much it varies.</p>
+<p>We simulated 10 NCOs, none of them affected by treatment, in three settings. In the first there is no hidden confounding. In the other two, a hidden variable affects both starting treatment and the main outcome, as in scenario S3 (<a href="09-sim-data.html" class="quarto-xref"><span>Chapter 9</span></a>), and treatment has no effect. These two differ in one respect only: whether the hidden variable also affects the NCOs.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-controls" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H">
@@ -495,80 +500,103 @@ Figure&nbsp;14.1: When does a control outcome reveal hidden confounding? Orange 
 <img src="14-negative-controls_files/figure-html/fig-controls-1.png" class="img-fluid figure-img" data-fig-pos="H" width="720">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-controls-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;14.2: Risk ratios at day 1080 for ten negative-control outcomes (grey), and for the main outcome before and after calibration. Bars are 95% intervals. The solid line marks no effect, which is the truth for every control. The diamond marks the true risk ratio of the main outcome. One simulated dataset of 20,000 people per panel.
+Figure&nbsp;14.2: Risk ratios at day 1080 for ten NCOs (grey), and for the main outcome before and after calibration. Bars are 95% intervals. The solid line marks no effect, which is the truth for every NCO. The diamond marks the true risk ratio of the main outcome. One simulated dataset of 20,000 people per panel.
 </figcaption></figure>
 </div>
 </div>
 </div>
 <ul>
 <li>
-<strong>No hidden confounding:</strong> the controls scatter around one. 1 of 10 intervals excludes it.</li>
+<strong>No hidden confounding:</strong> the NCOs scatter around one. 1 of 10 intervals excludes it.</li>
 <li>
-<strong>Shared confounding:</strong> the controls are shifted the same way as the main outcome, toward a false benefit. 7 of 10 intervals exclude one. This is a clear warning.</li>
+<strong>Shared confounding:</strong> the NCOs are shifted the same way as the main outcome, toward a false benefit. 7 of 10 intervals exclude one. This is a clear warning.</li>
 <li>
-<strong>Confounding that is not shared:</strong> 4 of 10 intervals exclude one, but most of the controls are shifted the <em>other</em> way. We return to this below.</li>
-</ul></section><section id="a-check-with-known-confounders" class="level2" data-number="14.3"><h2 data-number="14.3" class="anchored" data-anchor-id="a-check-with-known-confounders">
-<span class="header-section-number">14.3</span> A check with known confounders</h2>
-<p>Whether a control shares a hidden cause cannot be tested directly. Methods that try to assess it from the data have been proposed <span class="citation" data-cites="bots2026negctrl">(<a href="references.html#ref-bots2026negctrl" role="doc-biblioref">Bots et al. 2026</a>)</span>, but we have not evaluated them. You can test whether it behaves like the main outcome for the confounders that you <em>did</em> measure. We suggest two versions. Both are practical suggestions of ours: they follow from the advice to match on known risk factors, but we have not found them tested in the literature.</p>
-<ul>
-<li>
-<strong>How far does each estimate move?</strong> Compare the log risk ratio before and after adjusting for the measured confounders, for each control and for the main outcome. Compare the <em>movement</em>, not the unadjusted values.</li>
-<li>
-<strong>A rehearsal.</strong> Leave out one strong measured confounder, as if it had not been recorded. Do the controls move in the same direction as the main outcome? If they do not, they would have failed to reveal that confounder.</li>
-</ul>
-<p>The table applies both to the two S3 settings, where the hidden variable was shared by one set of controls and not by the other.</p>
+<strong>Confounding that is not shared:</strong> 4 of 10 intervals exclude one, but most of the NCOs are shifted the <em>other</em> way. We return to this below.</li>
+</ul></section><section id="sec-nco-known" class="level2" data-number="14.3"><h2 data-number="14.3" class="anchored" data-anchor-id="sec-nco-known">
+<span class="header-section-number">14.3</span> A check using a confounder that you did measure</h2>
+<p>Whether an NCO shares a <em>hidden</em> cause cannot be tested directly, because that cause was not measured. But you can ask a related question about a confounder that you did measure: <strong>if we had failed to record it, would these NCOs have warned us?</strong></p>
+<p>To find out, pretend that the confounder is missing:</p>
+<ol type="1">
+<li>Choose a strong measured confounder, such as age.</li>
+<li>Run the analysis <em>without</em> it, for the main outcome and for each NCO. These results are now confounded by age.</li>
+<li>Run the full analysis, <em>with</em> it.</li>
+<li>Compare the two. If leaving age out shifts the main outcome in one direction, a useful NCO shifts in the same direction. An NCO that does not shift would not have warned you about age.</li>
+</ol>
+<p>This is a practical suggestion of ours. It follows from the advice to choose NCOs with the same known risk factors as the main outcome, but we have not found it tested in the literature.</p>
+<section id="an-example" class="level3" data-number="14.3.1"><h3 data-number="14.3.1" class="anchored" data-anchor-id="an-example">
+<span class="header-section-number">14.3.1</span> An example</h3>
+<p>We applied this to the two simulated S3 settings. Treatment has no effect on any outcome, so <strong>every risk ratio should be 1</strong>. There are two sources of confounding. Age is measured, so we can leave it out or adjust for it. The other confounder is hidden, so no analysis can adjust for it. In the figure, each arrow starts at the estimate without age and ends at the estimate with age.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-known-confounder" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-known-confounder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="14-negative-controls_files/figure-html/fig-known-confounder-1.png" class="img-fluid figure-img" data-fig-pos="H" width="691">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-known-confounder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;14.3: What happens when age is left out. Each arrow runs from the risk ratio without age (tail) to the risk ratio with age (head). Thin arrows are single NCOs and the thick arrows are the NCO average (grey) and the main outcome (blue). The two orange arrows are the NCOs that depend least on age. The solid line marks no effect, which is the truth for every outcome. S3, one simulated dataset per set of NCOs.
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p><strong>What the check can tell you is in the direction of the arrows.</strong> Adding age moved the main outcome to the right, from a risk ratio of 0.88 to 0.93. In other words, leaving age out had made treatment look more protective than it should. Most NCOs moved the same way: 8 of 10 in the left panel and 8 of 10 in the right. They would have warned us about age. The orange arrows are the two NCOs that depend least on age in the simulation, and they moved slightly the other way. They would <em>not</em> have warned us, and the check identifies them. In general, the more strongly an NCO depended on age, the further it moved.</p>
+<p><strong>What the check cannot tell you is where the arrows end.</strong> With age adjusted, every arrow should end at 1. What is left is mostly the effect of the hidden confounder, plus some chance because this is one dataset. We can see it only because this is a simulation:</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
-<caption>Log risk ratios in S3, where the truth is zero (averages over ten controls). One simulated dataset per set of controls.</caption>
+<caption>Risk ratios in S3 (averages over ten NCOs). Treatment has no effect on any of these outcomes.</caption>
 <colgroup>
-<col style="width: 36%">
-<col style="width: 21%">
-<col style="width: 24%">
-<col style="width: 16%">
+<col style="width: 32%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 5%">
+<col style="width: 40%">
 </colgroup>
 <thead><tr class="header">
 <th style="text-align: left;"></th>
-<th style="text-align: right;">Movement with adjustment</th>
-<th style="text-align: right;">Movement when age is hidden</th>
-<th style="text-align: right;">Error that remains</th>
+<th style="text-align: right;">Age left out</th>
+<th style="text-align: right;">Age included</th>
+<th style="text-align: right;">Truth</th>
+<th style="text-align: left;">What is left after adjusting for age</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Main outcome</td>
-<td style="text-align: right;">+0.059</td>
-<td style="text-align: right;">-0.051</td>
-<td style="text-align: right;">-0.075</td>
+<td style="text-align: right;">0.88</td>
+<td style="text-align: right;">0.93</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: left;">Looks protective, but is not</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Controls that share the hidden confounder</td>
-<td style="text-align: right;">+0.025</td>
-<td style="text-align: right;">-0.019</td>
-<td style="text-align: right;">-0.101</td>
+<td style="text-align: left;">NCOs that share the hidden confounder</td>
+<td style="text-align: right;">0.89</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: left;">Wrong in the same direction: a correct warning</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Controls that do not</td>
-<td style="text-align: right;">+0.039</td>
-<td style="text-align: right;">-0.029</td>
-<td style="text-align: right;">+0.047</td>
+<td style="text-align: left;">NCOs that do not share it</td>
+<td style="text-align: right;">1.02</td>
+<td style="text-align: right;">1.05</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: left;">Wrong in the other direction: misleading</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Both sets of controls passed. They moved in the same direction as the main outcome, though less far, and the unsuitable set moved no less than the suitable one. Yet the errors that remained after adjustment pointed in opposite directions.</p>
-<p>So the check can <em>rule out</em> a poor control, one that ignores the known confounders. It cannot <em>confirm</em> a good one, because it says nothing about the hidden cause. That judgement has to come from the diagram and from subject knowledge. Individual controls also move erratically, so look at the set and not at single values.</p>
-</section><section id="calibration-using-the-controls-to-adjust-the-estimate" class="level2" data-number="14.4"><h2 data-number="14.4" class="anchored" data-anchor-id="calibration-using-the-controls-to-adjust-the-estimate">
-<span class="header-section-number">14.4</span> Calibration: using the controls to adjust the estimate</h2>
-<p>Empirical calibration goes a step further. It treats the errors seen in the controls as a sample of the errors that this analysis makes, and adjusts the main result for them <span class="citation" data-cites="schuemie2014calibration schuemie2018cicalibration">(<a href="references.html#ref-schuemie2014calibration" role="doc-biblioref">Schuemie et al. 2014</a>, <a href="references.html#ref-schuemie2018cicalibration" role="doc-biblioref">2018</a>)</span>.</p>
-<p>Let <span class="math inline">\(\hat\theta_j\)</span> be the log risk ratio for control <span class="math inline">\(j\)</span>, and <span class="math inline">\(s_j\)</span> its standard error. The true value is zero, so anything beyond chance is systematic error. The model takes the systematic errors to be normal, with mean <span class="math inline">\(\mu\)</span> and standard deviation <span class="math inline">\(\tau\)</span>:</p>
+<p>The two sets of NCOs did about equally well in the check on age, but only the first set gives the right warning about the hidden confounder. The second set is shifted the other way, for a reason explained below (<a href="#sec-nco-harm" class="quarto-xref"><span>Section 14.4.2</span></a>).</p>
+<p>So use the check to <em>remove</em> poor NCOs: those that do not respond to a confounder known to matter. Do not use it as proof that the remaining NCOs are good. That judgement rests on the diagram and on subject knowledge. With real data, single NCOs also shift by chance, so read a small shift in either direction with caution.</p>
+</section></section><section id="calibration-using-ncos-to-adjust-the-estimate" class="level2" data-number="14.4"><h2 data-number="14.4" class="anchored" data-anchor-id="calibration-using-ncos-to-adjust-the-estimate">
+<span class="header-section-number">14.4</span> Calibration: using NCOs to adjust the estimate</h2>
+<p>Empirical calibration goes a step further. It treats the errors seen in the NCOs as a sample of the errors that this analysis makes, and adjusts the main result for them <span class="citation" data-cites="schuemie2014calibration schuemie2018cicalibration">(<a href="references.html#ref-schuemie2014calibration" role="doc-biblioref">Schuemie et al. 2014</a>, <a href="references.html#ref-schuemie2018cicalibration" role="doc-biblioref">2018</a>)</span>.</p>
+<p>Let <span class="math inline">\(\hat\theta_j\)</span> be the log risk ratio for NCO <span class="math inline">\(j\)</span>, and <span class="math inline">\(s_j\)</span> its standard error. The true value is zero, so anything beyond chance is systematic error. The model takes the systematic errors to be normal, with mean <span class="math inline">\(\mu\)</span> and standard deviation <span class="math inline">\(\tau\)</span>:</p>
 <p><span class="math display">\[
 \hat\theta_j \sim N\left(\mu,\ s_j^2 + \tau^2\right).
 \]</span></p>
 <p><span class="math inline">\(\mu\)</span> is the typical error, and <span class="math inline">\(\tau\)</span> is how much the error varies from one outcome to another. For the main outcome, with log risk ratio <span class="math inline">\(\hat\theta\)</span> and standard error <span class="math inline">\(s\)</span>, the calibrated estimate is <span class="math inline">\(\hat\theta - \hat\mu\)</span>, with standard error <span class="math inline">\(\sqrt{s^2 + \hat\tau^2}\)</span>. Calibration therefore <em>shifts</em> the estimate and <em>widens</em> its interval.</p>
 <div class="cell">
-<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">f_ec_fit</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">rr_controls</span><span class="op">)</span>, <span class="va">se_controls</span><span class="op">)</span>         <span class="co"># mu and tau from the negative controls</span></span>
-<span><span class="fu">f_ec_apply</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">rr_main</span><span class="op">)</span>, <span class="va">se_main</span>, <span class="va">fit</span><span class="op">)</span>                 <span class="co"># calibrated risk ratio and interval</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">f_ec_fit</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">rr_nco</span><span class="op">)</span>, <span class="va">se_nco</span><span class="op">)</span>     <span class="co"># mu and tau from the NCOs</span></span>
+<span><span class="fu">f_ec_apply</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">rr_main</span><span class="op">)</span>, <span class="va">se_main</span>, <span class="va">fit</span><span class="op">)</span>   <span class="co"># calibrated risk ratio and interval</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p>The standard error of each log risk ratio is the standard deviation of its bootstrap replicates (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>).</p>
@@ -602,7 +630,7 @@ Figure&nbsp;14.2: Risk ratios at day 1080 for ten negative-control outcomes (gre
 <td style="text-align: right;">0.83</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Hidden confounding, shared by the controls (S3)</td>
+<td style="text-align: left;">Hidden confounding, shared by the NCOs (S3)</td>
 <td style="text-align: right;">-0.107</td>
 <td style="text-align: right;">0.022</td>
 <td style="text-align: center;">0.93 (0.87, 0.99)</td>
@@ -623,48 +651,48 @@ Figure&nbsp;14.2: Risk ratios at day 1080 for ten negative-control outcomes (gre
 </div>
 <section id="when-it-helped" class="level3" data-number="14.4.1"><h3 data-number="14.4.1" class="anchored" data-anchor-id="when-it-helped">
 <span class="header-section-number">14.4.1</span> When it helped</h3>
-<p>With shared confounding, the uncalibrated interval excluded the truth: 0.93 (0.87, 0.99), when treatment had no effect. After calibration it was 1.03 (0.96, 1.12), which includes it. The controls carried a similar error to the main outcome, so removing their average error helped. The match was not exact: the controls’ error was somewhat larger, so calibration went slightly past the truth.</p>
+<p>With shared confounding, the uncalibrated interval excluded the truth: 0.93 (0.87, 0.99), when treatment had no effect. After calibration it was 1.03 (0.96, 1.12), which includes it. The NCOs carried a similar error to the main outcome, so removing their average error helped. The match was not exact: the NCOs’ error was somewhat larger, so calibration went slightly past the truth.</p>
 <p>With no hidden confounding, there was little to correct. The estimate barely moved, and the interval became slightly wider.</p>
-</section><section id="when-it-did-harm" class="level3" data-number="14.4.2"><h3 data-number="14.4.2" class="anchored" data-anchor-id="when-it-did-harm">
+</section><section id="sec-nco-harm" class="level3" data-number="14.4.2"><h3 data-number="14.4.2" class="anchored" data-anchor-id="sec-nco-harm">
 <span class="header-section-number">14.4.2</span> When it did harm</h3>
-<p>When the controls did not share the confounder, calibration moved the estimate <em>further</em> from the truth, from 0.93 to 0.89. The calibrated interval, 0.81 to 0.99, still excluded it.</p>
-<p>The reason is worth understanding, because it is specific to outcomes that compete with death (panel c of the diagrams). The hidden variable had, on average, no effect on these controls. It did affect death. People in the deadline arm therefore wrongly appeared to live longer, which gave them more time to have <em>any</em> outcome, including the controls. That pushed the controls’ risk ratios up, and calibration “corrected” the main result in the wrong direction.</p>
-<p>One comparison supports this explanation. For these controls, the average log risk ratio was 0.047 (standard error 0.012) for the cumulative incidence. The net risk removes the effect of competing death. It is a different estimand (<a href="07-cif.html" class="quarto-xref"><span>Chapter 7</span></a>), used here only to find the source of the shift. For the net risk, the average was 0.002 (0.013), close to zero.</p>
+<p>When the NCOs did not share the confounder, calibration moved the estimate <em>further</em> from the truth, from 0.93 to 0.89. The calibrated interval, 0.81 to 0.99, still excluded it.</p>
+<p>The reason is worth understanding, because it is specific to outcomes that compete with death (panel c of the diagrams). The hidden variable had, on average, no effect on these NCOs. It did affect death. People in the deadline arm therefore wrongly appeared to live longer, which gave them more time to have <em>any</em> outcome, including the NCOs. That pushed the NCOs’ risk ratios up, and calibration “corrected” the main result in the wrong direction.</p>
+<p>One comparison supports this explanation. For these NCOs, the average log risk ratio was 0.047 (standard error 0.012) for the cumulative incidence. The net risk removes the effect of competing death. It is a different estimand (<a href="07-cif.html" class="quarto-xref"><span>Chapter 7</span></a>), used here only to find the source of the shift. For the net risk, the average was 0.002 (0.013), close to zero.</p>
 </section><section id="the-usual-check-did-not-notice" class="level3" data-number="14.4.3"><h3 data-number="14.4.3" class="anchored" data-anchor-id="the-usual-check-did-not-notice">
 <span class="header-section-number">14.4.3</span> The usual check did not notice</h3>
-<p>A standard check leaves out each control in turn, calibrates it with the others, and counts how often its interval includes one. Here the count was 9 of 10 in all three settings, including the one where calibration did harm. The check tests the controls against each other. It cannot test whether they resemble the main outcome.</p>
+<p>A standard check leaves out each NCO in turn, calibrates it with the others, and counts how often its interval includes one. Here the count was 9 of 10 in all three settings, including the one where calibration did harm. The check tests the NCOs against each other. It cannot test whether they resemble the main outcome.</p>
 </section></section><section id="an-open-disagreement" class="level2" data-number="14.5"><h2 data-number="14.5" class="anchored" data-anchor-id="an-open-disagreement">
 <span class="header-section-number">14.5</span> An open disagreement</h2>
 <p>Whether calibration should be used routinely is disputed, and the published exchange is worth reading.</p>
 <ul>
 <li>
-<span class="citation" data-cites="gruber2016calibration">Gruber and Tchetgen Tchetgen (<a href="references.html#ref-gruber2016calibration" role="doc-biblioref">2016</a>)</span> showed by simulation that when the controls have different biases from the main outcome, calibration can produce <em>more</em> false positives than no calibration. It also misses more true effects.</li>
+<span class="citation" data-cites="gruber2016calibration">Gruber and Tchetgen Tchetgen (<a href="references.html#ref-gruber2016calibration" role="doc-biblioref">2016</a>)</span> showed by simulation that when the NCOs have different biases from the main outcome, calibration can produce <em>more</em> false positives than no calibration. It also misses more true effects.</li>
 <li>
-<span class="citation" data-cites="schuemie2016calibration">Schuemie et al. (<a href="references.html#ref-schuemie2016calibration" role="doc-biblioref">2016</a>)</span> replied that the failing simulation was unrealistic, because its controls were all strongly biased in nearly the same way. In their view the controls need not share the same confounders. Their errors need only come from the same general distribution. They accept that more true effects will be missed.</li>
+<span class="citation" data-cites="schuemie2016calibration">Schuemie et al. (<a href="references.html#ref-schuemie2016calibration" role="doc-biblioref">2016</a>)</span> replied that the failing simulation was unrealistic, because its NCOs were all strongly biased in nearly the same way. In their view the NCOs need not share the same confounders. Their errors need only come from the same general distribution. They accept that more true effects will be missed.</li>
 <li>
-<span class="citation" data-cites="hwang2022calibration">Hwang et al. (<a href="references.html#ref-hwang2022calibration" role="doc-biblioref">2022</a>)</span>, in an independent simulation, found that calibration greatly improved interval coverage when the controls shared the unmeasured confounder, and hardly at all when they did not. Their main analysis also used positive controls, which our code does not. For unmeasured confounding, using negative controls only changed coverage by less than 0.1.</li>
+<span class="citation" data-cites="hwang2022calibration">Hwang et al. (<a href="references.html#ref-hwang2022calibration" role="doc-biblioref">2022</a>)</span>, in an independent simulation, found that calibration greatly improved interval coverage when the NCOs shared the unmeasured confounder, and hardly at all when they did not. Their main analysis also used positive-control outcomes (with a known, non-null effect), which our code does not. For unmeasured confounding, using NCOs alone changed coverage by less than 0.1.</li>
 </ul>
 <p>Our example agrees with the last finding, but it is a single dataset for each setting.</p>
 </section><section id="what-is-not-established" class="level2" data-number="14.6"><h2 data-number="14.6" class="anchored" data-anchor-id="what-is-not-established">
 <span class="header-section-number">14.6</span> What is not established</h2>
 <ul>
 <li>
-<strong>Calibration after clone-censor-weight.</strong> We have not found a published study of it. Running the whole pipeline for each control follows the general advice to analyse controls exactly like the main outcome.</li>
+<strong>Calibration after clone-censor-weight.</strong> We are not currently aware of a rigorous NCO evaluation in this setting. Running the whole pipeline for each NCO follows the general advice to analyse NCOs exactly like the main outcome.</li>
 <li>
-<strong>Controls from the same people.</strong> The model treats the controls as independent. Ours share people and weights. In this example, their estimates were only weakly correlated across bootstrap replicates (median 0.05 or less).</li>
+<strong>NCOs from the same people.</strong> The model treats the NCOs as independent. Ours share people and weights. In this example, their estimates were only weakly correlated across bootstrap replicates (median 0.05 or less).</li>
 <li>
-<strong>The same error at every effect size.</strong> With negative controls only, the method assumes that the error does not depend on how large the true effect is. <span class="citation" data-cites="schuemie2018cicalibration">Schuemie et al. (<a href="references.html#ref-schuemie2018cicalibration" role="doc-biblioref">2018</a>)</span> add simulated <em>positive</em> controls to avoid this assumption, and our code does not. Our intervals are therefore on firmer ground when the true effect is close to none.</li>
+<strong>The same error at every effect size.</strong> With NCOs only, the method assumes that the error does not depend on how large the true effect is. <span class="citation" data-cites="schuemie2018cicalibration">Schuemie et al. (<a href="references.html#ref-schuemie2018cicalibration" role="doc-biblioref">2018</a>)</span> add simulated <em>positive-control</em> outcomes to avoid this assumption, and we haven’t employed this here. Our intervals are therefore on firmer ground when the true effect is close to none.</li>
 <li>
-<strong>Few controls.</strong> <span class="citation" data-cites="schuemie2018cicalibration">Schuemie et al. (<a href="references.html#ref-schuemie2018cicalibration" role="doc-biblioref">2018</a>)</span> used 50 and suggest that about 30 may be enough. We used 10 to show the idea. The calculation also treats <span class="math inline">\(\hat\mu\)</span> and <span class="math inline">\(\hat\tau\)</span> as if they were known exactly, which understates the uncertainty when there are few.</li>
+<strong>Few NCOs.</strong> <span class="citation" data-cites="schuemie2018cicalibration">Schuemie et al. (<a href="references.html#ref-schuemie2018cicalibration" role="doc-biblioref">2018</a>)</span> used 50 and suggest that about 30 may be enough. We used 10 to show the idea. The calculation also treats <span class="math inline">\(\hat\mu\)</span> and <span class="math inline">\(\hat\tau\)</span> as if they were known exactly, which understates the uncertainty when there are few.</li>
 </ul></section><section id="what-to-do-in-practice" class="level2" data-number="14.7"><h2 data-number="14.7" class="anchored" data-anchor-id="what-to-do-in-practice">
 <span class="header-section-number">14.7</span> What to do in practice</h2>
 <ol type="1">
 <li>
-<strong>Choose the controls before looking at results,</strong> following the steps above, and draw the diagram.</li>
+<strong>Choose the NCOs before looking at results,</strong> following the steps above, and draw the diagram.</li>
 <li>
-<strong>Say which hidden cause each control shares with the main outcome.</strong> This matters more than the number of controls.</li>
+<strong>Say which hidden cause each NCO shares with the main outcome.</strong> This matters more than the number of NCOs.</li>
 <li>
-<strong>Check them against the known confounders,</strong> to rule out poor ones.</li>
+<strong>Check them against a confounder that you measured,</strong> to remove poor ones (<a href="#sec-nco-known" class="quarto-xref"><span>Section 14.3</span></a>).</li>
 <li>
 <strong>Analyse them exactly like the main outcome.</strong> This includes the method for the standard errors, because calibration compares them.</li>
 <li>
@@ -672,19 +700,19 @@ Figure&nbsp;14.2: Risk ratios at day 1080 for ten negative-control outcomes (gre
 <li>
 <strong>Use them as a warning first.</strong> If they show large errors, look for a flaw in the design before adjusting for it.</li>
 <li>
-<strong>If death competes with the outcome, report the controls’ net risk too,</strong> labelled as a different estimand. A shift in cumulative incidence that disappears in the net risk points to a difference in death, not in the controls themselves.</li>
+<strong>If death competes with the outcome, report the NCOs’ net risk too,</strong> labelled as a different estimand. A shift in cumulative incidence that disappears in the net risk points to a difference in death, not in the NCOs themselves.</li>
 <li>
 <strong>If you calibrate, show the result before and after,</strong> with the assumption stated next to it. Do not report the calibrated result alone.</li>
 </ol></section><section id="summary" class="level2" data-number="14.8"><h2 data-number="14.8" class="anchored" data-anchor-id="summary">
 <span class="header-section-number">14.8</span> Summary</h2>
 <ul>
 <li>A negative-control outcome cannot be affected by treatment, so an apparent effect on it is a warning.</li>
-<li>A control is useful only for the hidden causes that it shares with the main outcome. Draw the diagram, and include death.</li>
-<li>A main effect with null controls is good support if the controls were well chosen, chosen in advance, and precise. It is not proof.</li>
-<li>Similar behaviour with known confounders can rule out a poor control. It cannot confirm a good one.</li>
-<li>Calibration shifts and widens the main interval by the errors seen in the controls. It helped when the controls shared the confounder, and did harm when they did not.</li>
-<li>When death competes, bias in death can shift controls that the hidden variable does not affect.</li>
-<li>Leaving controls out one at a time does not reveal unsuitable controls.</li>
+<li>An NCO is useful only for the hidden causes that it shares with the main outcome. Draw the diagram, and include death.</li>
+<li>A main effect with null NCOs is good support if the NCOs were well chosen, chosen in advance, and precise. It is not proof.</li>
+<li>Leaving out a measured confounder shows which NCOs would have warned you about it. It can rule out a poor NCO, but cannot confirm a good one for causes that were not measured.</li>
+<li>Calibration shifts and widens the main interval by the errors seen in the NCOs. It helped when the NCOs shared the confounder, and did harm when they did not.</li>
+<li>When death competes, bias in death can shift NCOs that the hidden variable does not affect.</li>
+<li>Leaving NCOs out one at a time does not reveal unsuitable NCOs.</li>
 </ul>
 
 
