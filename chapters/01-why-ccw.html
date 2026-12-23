@@ -525,6 +525,26 @@ Webster-Clark, Michael, Yi Li, Sophie Dell’Aniello, and Robert W. Platt. 2025.
 </section>
 
 </main> <!-- /main -->
+<script>
+// Link library functions (f_...) in code blocks to their entry in Appendix B. Names in the text are linked by
+// _filters/function-links.lua. Without JavaScript the code is unchanged.
+document.addEventListener("DOMContentLoaded", function () {
+  const inChapters = /\/chapters\/[^/]*$/.test(window.location.pathname);
+  const page = (inChapters ? "" : "chapters/") + "b-functions.html";
+  document.querySelectorAll("div.sourceCode span.fu, div.sourceCode code > span > span:not([class])").forEach(function (el) {
+    const name = el.textContent.trim();
+    if (!/^f_\w+$/.test(name) || el.closest("a")) return;
+    // the definition itself stays plain
+    const entry = el.closest("section");
+    if (entry && entry.id === "fun-" + name) return;
+    const link = document.createElement("a");
+    link.href = page + "#fun-" + name;
+    link.className = "fun-link";
+    el.parentNode.insertBefore(link, el);
+    link.appendChild(el);
+  });
+});
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

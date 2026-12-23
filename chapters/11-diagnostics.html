@@ -396,19 +396,11 @@ window.Quarto = {
 1:    20000     0             0               2             7             1</code></pre>
 </div>
 </div>
-<p><code>f_panel_checks()</code> confirms, for every panel, that follow-up is neither lost nor double-counted and that the end-of-follow-up flags reconcile with the clones (<a href="04-panels.html" class="quarto-xref"><span>Chapter 4</span></a>). It stops with an error otherwise, so a completed run has passed it; the table records that it did.</p>
+<p><a href="b-functions.html#fun-f_panel_checks" class="fun-link"><code>f_panel_checks()</code></a> confirms, for every panel, that follow-up is neither lost nor double-counted and that the end-of-follow-up flags reconcile with the clones (<a href="04-panels.html" class="quarto-xref"><span>Chapter 4</span></a>). It stops with an error otherwise, so a completed run has passed it; the table records that it did.</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
-<caption>Panel invariants (all must pass; <code>f_panel_checks</code> stops otherwise)</caption>
-<colgroup>
-<col style="width: 13%">
-<col style="width: 14%">
-<col style="width: 13%">
-<col style="width: 21%">
-<col style="width: 10%">
-<col style="width: 27%">
-</colgroup>
+<caption>Panel invariants (all must pass; <a href="b-functions.html#fun-f_panel_checks" class="fun-link"><code>f_panel_checks</code></a> stops otherwise)</caption>
 <thead><tr class="header">
 <th style="text-align: left;">strategy</th>
 <th style="text-align: left;">outcome</th>
@@ -917,7 +909,7 @@ Figure&nbsp;11.1: Predicted probability of initiating in the final interval, by 
 </table>
 </div>
 </div>
-<p>For the never arm the check is made interval by interval: in each interval, the weighted clones that remain uncensored should resemble the weighted clones at risk at its start (<code>f_balance_never()</code>). The table gives the SMD pooled over intervals and the worst single interval.</p>
+<p>For the never arm the check is made interval by interval: in each interval, the weighted clones that remain uncensored should resemble the weighted clones at risk at its start (<a href="b-functions.html#fun-f_balance_never" class="fun-link"><code>f_balance_never()</code></a>). The table gives the SMD pooled over intervals and the worst single interval.</p>
 <div class="cell">
 <details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pn_nv</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">readRDS</a></span><span class="op">(</span><span class="va">pf_nv</span><span class="op">)</span><span class="op">[</span><span class="va">is_baseline</span> <span class="op">==</span> <span class="cn">FALSE</span><span class="op">]</span></span>
 <span><span class="va">pn_nv</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html">merge</a></span><span class="op">(</span></span>
@@ -980,11 +972,6 @@ Figure&nbsp;11.1: Predicted probability of initiating in the final interval, by 
 </section><section id="when-a-check-fails" class="level2" data-number="11.8"><h2 data-number="11.8" class="anchored" data-anchor-id="when-a-check-fails">
 <span class="header-section-number">11.8</span> When a check fails</h2>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
 <thead><tr class="header">
 <th>Check</th>
 <th>Warning sign</th>
@@ -1000,7 +987,7 @@ Figure&nbsp;11.1: Predicted probability of initiating in the final interval, by 
 <tr class="even">
 <td>Panel invariants</td>
 <td>
-<code>f_panel_checks()</code> stops</td>
+<a href="b-functions.html#fun-f_panel_checks" class="fun-link"><code>f_panel_checks()</code></a> stops</td>
 <td>Event times on day 0, <code>NA</code> instead of <code>Inf</code>, duplicate <code>id</code>s</td>
 </tr>
 <tr class="odd">
@@ -1038,7 +1025,26 @@ Figure&nbsp;11.1: Predicted probability of initiating in the final interval, by 
 </table>
 
 
-</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+</section></main><!-- /main --><script>
+// Link library functions (f_...) in code blocks to their entry in Appendix B. Names in the text are linked by
+// _filters/function-links.lua. Without JavaScript the code is unchanged.
+document.addEventListener("DOMContentLoaded", function () {
+  const inChapters = /\/chapters\/[^/]*$/.test(window.location.pathname);
+  const page = (inChapters ? "" : "chapters/") + "b-functions.html";
+  document.querySelectorAll("div.sourceCode span.fu, div.sourceCode code > span > span:not([class])").forEach(function (el) {
+    const name = el.textContent.trim();
+    if (!/^f_\w+$/.test(name) || el.closest("a")) return;
+    // the definition itself stays plain
+    const entry = el.closest("section");
+    if (entry && entry.id === "fun-" + name) return;
+    const link = document.createElement("a");
+    link.href = page + "#fun-" + name;
+    link.className = "fun-link";
+    el.parentNode.insertBefore(link, el);
+    link.appendChild(el);
+  });
+});
+</script><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
     const anchorJS = new window.AnchorJS();

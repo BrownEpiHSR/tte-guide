@@ -501,7 +501,7 @@ Figure&nbsp;10.1: The steps of the pipeline and the function that does each. Ste
 </div>
 </section><section id="clone" class="level2" data-number="10.4"><h2 data-number="10.4" class="anchored" data-anchor-id="clone">
 <span class="header-section-number">10.4</span> Clone</h2>
-<p><code>f_clone()</code> makes one row per person for a given strategy and outcome, with the follow-up time and four mutually exclusive flags for how it ended: <code>event</code>, <code>cens_death</code>, <code>cens_art</code> and <code>cens_end</code>.</p>
+<p><a href="b-functions.html#fun-f_clone" class="fun-link"><code>f_clone()</code></a> makes one row per person for a given strategy and outcome, with the follow-up time and four mutually exclusive flags for how it ended: <code>event</code>, <code>cens_death</code>, <code>cens_art</code> and <code>cens_end</code>.</p>
 <ul>
 <li>
 <code>never</code>: the clone is censored on the day the person initiates.</li>
@@ -525,7 +525,7 @@ Figure&nbsp;10.1: The steps of the pipeline and the function that does each. Ste
 </div>
 </section><section id="panel" class="level2" data-number="10.5"><h2 data-number="10.5" class="anchored" data-anchor-id="panel">
 <span class="header-section-number">10.5</span> Panel</h2>
-<p><code>f_grid()</code> defines the intervals: for the deadline strategy, 30-day intervals up to day 240, one wide interval ending at the deadline, then 30-day intervals to the horizon. The wide interval is the <strong>decision interval</strong>, the only place where the deadline censoring model is fitted (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>).</p>
+<p><a href="b-functions.html#fun-f_grid" class="fun-link"><code>f_grid()</code></a> defines the intervals: for the deadline strategy, 30-day intervals up to day 240, one wide interval ending at the deadline, then 30-day intervals to the horizon. The wide interval is the <strong>decision interval</strong>, the only place where the deadline censoring model is fitted (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>).</p>
 <div class="cell">
 <details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">grid_dl</span> <span class="op">=</span> <span class="fu">f_grid</span><span class="op">(</span><span class="st">'deadline'</span>, grace <span class="op">=</span> <span class="va">g_dl</span>, final_window <span class="op">=</span> <span class="va">fw_dl</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
@@ -579,7 +579,7 @@ Figure&nbsp;10.1: The steps of the pipeline and the function that does each. Ste
 </table>
 </div>
 </div>
-<p><code>f_panel()</code> gives each clone one record per interval it entered, with the days of follow-up it contributed (<code>ptime</code>). The (0,0) record exists only so baseline covariates can be tabulated; it never enters a model. <code>f_panel_checks()</code> stops if follow-up is lost or double-counted, or if the interval flags do not reconcile with the clone’s flags (<a href="04-panels.html" class="quarto-xref"><span>Chapter 4</span></a>).</p>
+<p><a href="b-functions.html#fun-f_panel" class="fun-link"><code>f_panel()</code></a> gives each clone one record per interval it entered, with the days of follow-up it contributed (<code>ptime</code>). The (0,0) record exists only so baseline covariates can be tabulated; it never enters a model. <a href="b-functions.html#fun-f_panel_checks" class="fun-link"><code>f_panel_checks()</code></a> stops if follow-up is lost or double-counted, or if the interval flags do not reconcile with the clone’s flags (<a href="04-panels.html" class="quarto-xref"><span>Chapter 4</span></a>).</p>
 <div class="cell">
 <details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pnl</span> <span class="op">=</span> <span class="fu">f_panel</span><span class="op">(</span><span class="va">cl</span>, <span class="va">grid_dl</span>, keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'L1'</span>, <span class="st">'age'</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">f_panel_checks</span><span class="op">(</span><span class="va">pnl</span>, <span class="va">cl</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -596,7 +596,7 @@ Figure&nbsp;10.1: The steps of the pipeline and the function that does each. Ste
 </div>
 </section><section id="weights-and-risks-for-one-panel" class="level2" data-number="10.6"><h2 data-number="10.6" class="anchored" data-anchor-id="weights-and-risks-for-one-panel">
 <span class="header-section-number">10.6</span> Weights and risks for one panel</h2>
-<p><code>f_estimate()</code> does everything for one strategy and one outcome:</p>
+<p><a href="b-functions.html#fun-f_estimate" class="fun-link"><code>f_estimate()</code></a> does everything for one strategy and one outcome:</p>
 <ol type="1">
 <li>
 <strong>Censoring weights</strong> (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>). For <code>deadline</code>, one complementary log-log model of not initiating in the decision interval, fitted in the decision set; its predictions weight the recent initiators from day 361 on. For <code>never</code>, a pooled Poisson rate model of initiation over follow-up, stabilized by a model with the time spline and the exposure offset but no covariates.</li>
@@ -633,8 +633,8 @@ Figure&nbsp;10.1: The steps of the pipeline and the function that does each. Ste
 </div>
 </section><section id="uncertainty" class="level2" data-number="10.7"><h2 data-number="10.7" class="anchored" data-anchor-id="uncertainty">
 <span class="header-section-number">10.7</span> Uncertainty</h2>
-<p><code>f_bb_tab()</code> draws a weight for each person from a unit exponential distribution and rescales the weights to sum to <code>N</code>, with <code>set.seed(seed + b)</code> for replicate <code>b</code> (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>). A person carries the same weight in every clone, strategy and outcome of a replicate, which keeps the dependence between a person’s two clones and pairs the arms. Each replicate re-estimates the censoring models, the weights and their cap, the rate models and the standardized risks.</p>
-<p><code>f_run_all()</code> runs every strategy and outcome for one replicate; <code>f_run_rep()</code> adds a checkpoint file per run and replicate, so an interrupted job resumes where it stopped; <code>f_run_bootstrap()</code> runs replicates in parallel.</p>
+<p><a href="b-functions.html#fun-f_bb_tab" class="fun-link"><code>f_bb_tab()</code></a> draws a weight for each person from a unit exponential distribution and rescales the weights to sum to <code>N</code>, with <code>set.seed(seed + b)</code> for replicate <code>b</code> (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>). A person carries the same weight in every clone, strategy and outcome of a replicate, which keeps the dependence between a person’s two clones and pairs the arms. Each replicate re-estimates the censoring models, the weights and their cap, the rate models and the standardized risks.</p>
+<p><a href="b-functions.html#fun-f_run_all" class="fun-link"><code>f_run_all()</code></a> runs every strategy and outcome for one replicate; <a href="b-functions.html#fun-f_run_rep" class="fun-link"><code>f_run_rep()</code></a> adds a checkpoint file per run and replicate, so an interrupted job resumes where it stopped; <a href="b-functions.html#fun-f_run_bootstrap" class="fun-link"><code>f_run_bootstrap()</code></a> runs replicates in parallel.</p>
 <div class="cell">
 <details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">runs</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html">tibble</a></span><span class="op">(</span></span>
 <span>  run_id <span class="op">=</span> <span class="st">'primary'</span>, strategies <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'never'</span>, <span class="st">'deadline'</span><span class="op">)</span><span class="op">)</span>, outcomes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span><span class="va">outcomes</span><span class="op">)</span>,</span>
@@ -660,7 +660,7 @@ Figure&nbsp;10.1: The steps of the pipeline and the function that does each. Ste
 </div>
 </section><section id="contrasts" class="level2" data-number="10.8"><h2 data-number="10.8" class="anchored" data-anchor-id="contrasts">
 <span class="header-section-number">10.8</span> Contrasts</h2>
-<p><code>f_effect_draws()</code> forms the risk difference, risk ratio and relative risk reduction within each replicate, and <code>f_effect_summary()</code> reports the point estimate with the 2.5th and 97.5th percentiles across replicates. The number needed to treat or harm is reported only when the interval for the risk difference excludes zero. This example uses 100 replicates so the book builds quickly; a reported analysis needs at least 1,000, and 2,000 for a primary result (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>).</p>
+<p><a href="b-functions.html#fun-f_effect_draws" class="fun-link"><code>f_effect_draws()</code></a> forms the risk difference, risk ratio and relative risk reduction within each replicate, and <a href="b-functions.html#fun-f_effect_summary" class="fun-link"><code>f_effect_summary()</code></a> reports the point estimate with the 2.5th and 97.5th percentiles across replicates. The number needed to treat or harm is reported only when the interval for the risk difference excludes zero. This example uses 100 replicates so the book builds quickly; a reported analysis needs at least 1,000, and 2,000 for a primary result (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>).</p>
 <div class="cell">
 <details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">contrasts</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">contrast_id</span>, <span class="op">~</span><span class="va">ref_run</span>,   <span class="op">~</span><span class="va">ref_strategy</span>, <span class="op">~</span><span class="va">trt_run</span>,   <span class="op">~</span><span class="va">trt_strategy</span>,</span>
@@ -738,7 +738,26 @@ Figure&nbsp;10.1: The steps of the pipeline and the function that does each. Ste
 <p>Before trusting these numbers, check the weights, the models and the replicates (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>).</p>
 
 
-</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+</section></main><!-- /main --><script>
+// Link library functions (f_...) in code blocks to their entry in Appendix B. Names in the text are linked by
+// _filters/function-links.lua. Without JavaScript the code is unchanged.
+document.addEventListener("DOMContentLoaded", function () {
+  const inChapters = /\/chapters\/[^/]*$/.test(window.location.pathname);
+  const page = (inChapters ? "" : "chapters/") + "b-functions.html";
+  document.querySelectorAll("div.sourceCode span.fu, div.sourceCode code > span > span:not([class])").forEach(function (el) {
+    const name = el.textContent.trim();
+    if (!/^f_\w+$/.test(name) || el.closest("a")) return;
+    // the definition itself stays plain
+    const entry = el.closest("section");
+    if (entry && entry.id === "fun-" + name) return;
+    const link = document.createElement("a");
+    link.href = page + "#fun-" + name;
+    link.className = "fun-link";
+    el.parentNode.insertBefore(link, el);
+    link.appendChild(el);
+  });
+});
+</script><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
     const anchorJS = new window.AnchorJS();

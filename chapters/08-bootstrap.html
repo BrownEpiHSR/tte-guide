@@ -411,7 +411,7 @@ b_i = N \frac{E_{i}}{\sum_{j=1}^{N} E_{j}},
 <li>The dependence between a person’s clones is preserved, because the clones are reweighted together.</li>
 <li>The replicates are <strong>paired</strong> across strategies and analyses. A contrast is formed within each replicate from that replicate’s two risks, so its distribution reflects the correlation between the arms. The same pairing lets sensitivity analyses be compared with the primary analysis replicate by replicate.</li>
 </ul>
-<p><code>f_bb_tab()</code> generates the weights with <code>set.seed(seed + b)</code> for replicate <span class="math inline">\(b\)</span>, so replicate <span class="math inline">\(b\)</span> has the same weights whichever worker runs it and in whatever order (<a href="13-computation.html" class="quarto-xref"><span>Chapter 13</span></a>).</p>
+<p><a href="b-functions.html#fun-f_bb_tab" class="fun-link"><code>f_bb_tab()</code></a> generates the weights with <code>set.seed(seed + b)</code> for replicate <span class="math inline">\(b\)</span>, so replicate <span class="math inline">\(b\)</span> has the same weights whichever worker runs it and in whatever order (<a href="13-computation.html" class="quarto-xref"><span>Chapter 13</span></a>).</p>
 </section>
 <section id="what-theory-supports-and-what-it-does-not" class="level2" data-number="8.4">
 <h2 data-number="8.4" class="anchored" data-anchor-id="what-theory-supports-and-what-it-does-not"><span class="header-section-number">8.4</span> What theory supports, and what it does not</h2>
@@ -430,7 +430,7 @@ b_i = N \frac{E_{i}}{\sum_{j=1}^{N} E_{j}},
 <li>the contrasts.</li>
 </ol>
 <p>The cloning and the panels do not change: they are deterministic functions of the data and the strategy definitions, so they are built once and reused. Skipping any of steps 1 to 4 inside the replicates would treat an estimated quantity as known and make the intervals too narrow.</p>
-<p>If a model fails to fit inside a replicate, that replicate is dropped for the affected strategy and outcome, and therefore from contrasts that use them, and the failure is logged. <code>f_rep_counts()</code> reports how many replicates each estimate rests on; check it before reporting intervals (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>).</p>
+<p>If a model fails to fit inside a replicate, that replicate is dropped for the affected strategy and outcome, and therefore from contrasts that use them, and the failure is logged. <a href="b-functions.html#fun-f_rep_counts" class="fun-link"><code>f_rep_counts()</code></a> reports how many replicates each estimate rests on; check it before reporting intervals (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>).</p>
 </section>
 <section id="intervals-and-number-of-replicates" class="level2" data-number="8.6">
 <h2 data-number="8.6" class="anchored" data-anchor-id="intervals-and-number-of-replicates"><span class="header-section-number">8.6</span> Intervals and number of replicates</h2>
@@ -473,6 +473,26 @@ Rubin, Donald B. 1981. <span>“The Bayesian Bootstrap.”</span> <em>The Annals
 </section>
 
 </main> <!-- /main -->
+<script>
+// Link library functions (f_...) in code blocks to their entry in Appendix B. Names in the text are linked by
+// _filters/function-links.lua. Without JavaScript the code is unchanged.
+document.addEventListener("DOMContentLoaded", function () {
+  const inChapters = /\/chapters\/[^/]*$/.test(window.location.pathname);
+  const page = (inChapters ? "" : "chapters/") + "b-functions.html";
+  document.querySelectorAll("div.sourceCode span.fu, div.sourceCode code > span > span:not([class])").forEach(function (el) {
+    const name = el.textContent.trim();
+    if (!/^f_\w+$/.test(name) || el.closest("a")) return;
+    // the definition itself stays plain
+    const entry = el.closest("section");
+    if (entry && entry.id === "fun-" + name) return;
+    const link = document.createElement("a");
+    link.href = page + "#fun-" + name;
+    link.className = "fun-link";
+    el.parentNode.insertBefore(link, el);
+    link.appendChild(el);
+  });
+});
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

@@ -402,7 +402,7 @@ h_i^{Y}(t) = \exp(\delta_0 + \delta_{\mathrm{L1}}\, \mathrm{L1}_i + \delta_{\mat
 h_i^{M}(t) = \exp(\nu_0 + \nu_{\mathrm{L1}}\, \mathrm{L1}_i + \nu_{\mathrm{age}}\, \mathrm{age}_i + \nu_V V_i)\,
   \exp\{\psi_M\, 1(t &gt; T_i^{A})\}.
 \]</span></p>
-<p><span class="math inline">\(\psi_Y\)</span> (<code>psi_d</code>) and <span class="math inline">\(\psi_M\)</span> (<code>psi_m</code>) are log hazard ratios for the effect of treatment on the outcome and on death. The effect starts at initiation and stays constant; there is no ramp-up. Because the hazard changes only at <span class="math inline">\(T_i^{A}\)</span>, each event time can be drawn exactly by inverting its cumulative hazard at a unit exponential draw (<code>f_inv_t()</code>).</p>
+<p><span class="math inline">\(\psi_Y\)</span> (<code>psi_d</code>) and <span class="math inline">\(\psi_M\)</span> (<code>psi_m</code>) are log hazard ratios for the effect of treatment on the outcome and on death. The effect starts at initiation and stays constant; there is no ramp-up. Because the hazard changes only at <span class="math inline">\(T_i^{A}\)</span>, each event time can be drawn exactly by inverting its cumulative hazard at a unit exponential draw (<a href="b-functions.html#fun-f_inv_t" class="fun-link"><code>f_inv_t()</code></a>).</p>
 <p>The parameters are in <code>chapters/_example-dgp.R</code>:</p>
 <div class="cell">
 <details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">base_par</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
@@ -475,7 +475,7 @@ h_i^{M}(t) = \exp(\nu_0 + \nu_{\mathrm{L1}}\, \mathrm{L1}_i + \nu_{\mathrm{age}}
 <strong>S3 (unmeasured confounding).</strong> Treatment has no effect, but <span class="math inline">\(V_i\)</span> lowers initiation and raises the outcome and death hazards. Because <span class="math inline">\(V_i\)</span> is not in the data, the pipeline is biased toward a protective effect even though every step is implemented correctly. This scenario shows what the method cannot fix (<a href="15-bias-analysis.html" class="quarto-xref"><span>Chapter 15</span></a>).</li>
 </ul></section><section id="the-truth" class="level2" data-number="9.4"><h2 data-number="9.4" class="anchored" data-anchor-id="the-truth">
 <span class="header-section-number">9.4</span> The truth</h2>
-<p>The true risk under a strategy is the risk in the population if everyone followed it. With a simulator, it can be computed by brute force: draw a large population, set each person’s initiation time to the one the strategy prescribes, generate outcomes and deaths, and count. <code>f_sim_truth()</code> does this for 400,000 people.</p>
+<p>The true risk under a strategy is the risk in the population if everyone followed it. With a simulator, it can be computed by brute force: draw a large population, set each person’s initiation time to the one the strategy prescribes, generate outcomes and deaths, and count. <a href="b-functions.html#fun-f_sim_truth" class="fun-link"><code>f_sim_truth()</code></a> does this for 400,000 people.</p>
 <p>The strategies are the ones defined in <a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>, applied to the latent initiation time:</p>
 <table class="caption-top table">
 <colgroup>
@@ -515,7 +515,7 @@ h_i^{M}(t) = \exp(\nu_0 + \nu_{\mathrm{L1}}\, \mathrm{L1}_i + \nu_{\mathrm{age}}
 </tr>
 </tbody>
 </table>
-<p>The pipeline targets <code>deadline_end</code>; the other two are computed only to show how much the answer depends on when late initiators start (<a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>). For each strategy <code>f_sim_truth()</code> records two risks at the horizon <span class="math inline">\(H\)</span>: the outcome CIF, <span class="math inline">\(P(T_i^{Y} \le H,\ T_i^{Y} \le T_i^{M})\)</span>, with death competing, and the all-cause risk of death, <span class="math inline">\(P(T_i^{M} \le H)\)</span>.</p>
+<p>The pipeline targets <code>deadline_end</code>; the other two are computed only to show how much the answer depends on when late initiators start (<a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>). For each strategy <a href="b-functions.html#fun-f_sim_truth" class="fun-link"><code>f_sim_truth()</code></a> records two risks at the horizon <span class="math inline">\(H\)</span>: the outcome CIF, <span class="math inline">\(P(T_i^{Y} \le H,\ T_i^{Y} \le T_i^{M})\)</span>, with death competing, and the all-cause risk of death, <span class="math inline">\(P(T_i^{M} \le H)\)</span>.</p>
 <p>Two details keep the truth precise and comparable with the data. First, all strategies use the <strong>same</strong> people and the same unit exponential draws for the outcome and death times. Only the initiation time differs between strategies, so differences between strategies carry little Monte Carlo noise. Second, event times are rounded up to whole days exactly as in the observational data, and an outcome and a death on the same day count as the outcome, which matches the tie rule used by the pipeline (<a href="02-cloning-censoring.html" class="quarto-xref"><span>Chapter 2</span></a>).</p>
 <div class="cell">
 <details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># deadline and final window come from the strategy table</span></span>
@@ -595,7 +595,7 @@ h_i^{M}(t) = \exp(\nu_0 + \nu_{\mathrm{L1}}\, \mathrm{L1}_i + \nu_{\mathrm{age}}
 <p>Under the protective scenario, earlier initiation means more treated person-time, so the outcome risk falls from <code>never</code> to <code>deadline_end</code> to <code>deadline_window</code> to <code>deadline_any</code>. The natural strategy has the smallest effect because its late initiators start treatment last, on day <span class="math inline">\(g\)</span>. In S1 all four risks are equal up to Monte Carlo error.</p>
 </section><section id="the-observational-data" class="level2" data-number="9.5"><h2 data-number="9.5" class="anchored" data-anchor-id="the-observational-data">
 <span class="header-section-number">9.5</span> The observational data</h2>
-<p><code>f_sim_gen()</code> draws a separate cohort of <code>N</code> people from the same population (here 20,000) and records what an analyst would see:</p>
+<p><a href="b-functions.html#fun-f_sim_gen" class="fun-link"><code>f_sim_gen()</code></a> draws a separate cohort of <code>N</code> people from the same population (here 20,000) and records what an analyst would see:</p>
 <ul>
 <li>
 <code>t_trt</code>, the day of initiation, if it happened before death (otherwise <code>Inf</code>);</li>
@@ -608,7 +608,7 @@ h_i^{M}(t) = \exp(\nu_0 + \nu_{\mathrm{L1}}\, \mathrm{L1}_i + \nu_{\mathrm{age}}
 <li>
 <code>id</code>, <code>dt_index</code> (calendar date of time zero), <code>L1</code> and <code>age</code>.</li>
 </ul>
-<p>Event times are in days from time zero, and <code>Inf</code> means “did not happen”; <code>NA</code> is not allowed and stops <code>f_clone()</code>. <span class="math inline">\(V_i\)</span> is not in the data.</p>
+<p>Event times are in days from time zero, and <code>Inf</code> means “did not happen”; <code>NA</code> is not allowed and stops <a href="b-functions.html#fun-f_clone" class="fun-link"><code>f_clone()</code></a>. <span class="math inline">\(V_i\)</span> is not in the data.</p>
 <div class="cell">
 <details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">f_cache</span><span class="op">(</span><span class="st">'data'</span>, <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="va">seed_data</span><span class="op">)</span></span>
@@ -689,7 +689,26 @@ h_i^{M}(t) = \exp(\nu_0 + \nu_{\mathrm{L1}}\, \mathrm{L1}_i + \nu_{\mathrm{age}}
 <p><a href="10-worked-example.html" class="quarto-xref"><span>Chapter 10</span></a> runs the pipeline on <code>d</code> and compares its estimate with <code>truth_rd</code>.</p>
 
 
-</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+</section></main><!-- /main --><script>
+// Link library functions (f_...) in code blocks to their entry in Appendix B. Names in the text are linked by
+// _filters/function-links.lua. Without JavaScript the code is unchanged.
+document.addEventListener("DOMContentLoaded", function () {
+  const inChapters = /\/chapters\/[^/]*$/.test(window.location.pathname);
+  const page = (inChapters ? "" : "chapters/") + "b-functions.html";
+  document.querySelectorAll("div.sourceCode span.fu, div.sourceCode code > span > span:not([class])").forEach(function (el) {
+    const name = el.textContent.trim();
+    if (!/^f_\w+$/.test(name) || el.closest("a")) return;
+    // the definition itself stays plain
+    const entry = el.closest("section");
+    if (entry && entry.id === "fun-" + name) return;
+    const link = document.createElement("a");
+    link.href = page + "#fun-" + name;
+    link.className = "fun-link";
+    el.parentNode.insertBefore(link, el);
+    link.appendChild(el);
+  });
+});
+</script><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
     const anchorJS = new window.AnchorJS();

@@ -507,9 +507,9 @@ window.Quarto = {
 </section><section id="how-the-code-keeps-this-manageable" class="level2" data-number="13.3"><h2 data-number="13.3" class="anchored" data-anchor-id="how-the-code-keeps-this-manageable">
 <span class="header-section-number">13.3</span> How the code keeps this manageable</h2>
 <p>Five choices in the library matter most. None of them changes the analysis.</p>
-<p><strong>Panels are built once and kept on disk.</strong> Cloning and splitting do not depend on the bootstrap weights, so <code>f_prepare_panels()</code> builds each panel once and saves it. A replicate reads the panel, attaches its own weights and fits the models.</p>
+<p><strong>Panels are built once and kept on disk.</strong> Cloning and splitting do not depend on the bootstrap weights, so <a href="b-functions.html#fun-f_prepare_panels" class="fun-link"><code>f_prepare_panels()</code></a> builds each panel once and saves it. A replicate reads the panel, attaches its own weights and fits the models.</p>
 <p><strong>Models are fitted with a fast routine.</strong> The library uses <code>fastglm</code> as an alternative to <code>glm</code>. <code>parglm</code> is also an option. On the largest outcome model at 100,000 people (1.3 million records) it was 1.5 to 1.7 times as fast as R’s own <code><a href="https://rdrr.io/r/stats/glm.html">glm.fit()</a></code>, and the coefficients agreed to at least ten decimal places. Both routines repeat a weighted least-squares fit until the estimates settle. <code>fastglm</code> does this in compiled C++ code, and we ask it to use a method (Cholesky) that works on a small table with one row and column per model term. <code><a href="https://rdrr.io/r/stats/glm.html">glm.fit()</a></code> uses a method (QR) that works on the full table of records, which takes more arithmetic but copes better with covariates that are nearly collinear. For that reason the library records whether each fit converged and whether any term was dropped (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). The gain in speed is useful, but modest. Running replicates in parallel saves more.</p>
-<p><strong>Replicates run in parallel.</strong> Replicates do not depend on each other, so <code>f_run_bootstrap()</code> shares them among several R processes (“workers”). Each worker reads the panels from disk itself, so these large tables are never copied between processes. Each worker is also limited to one <code>data.table</code> thread, so that the workers do not compete for the same cores.</p>
+<p><strong>Replicates run in parallel.</strong> Replicates do not depend on each other, so <a href="b-functions.html#fun-f_run_bootstrap" class="fun-link"><code>f_run_bootstrap()</code></a> shares them among several R processes (“workers”). Each worker reads the panels from disk itself, so these large tables are never copied between processes. Each worker is also limited to one <code>data.table</code> thread, so that the workers do not compete for the same cores.</p>
 <p><strong>The random seed belongs to the replicate.</strong> Replicate <span class="math inline">\(b\)</span> always uses <code>set.seed(seed + b)</code>. It gives the same result whichever worker runs it, in whatever order. In the benchmark, one replicate was identical with one and with four workers. The next section explains what can go wrong otherwise.</p>
 <p><strong>Every replicate is saved as soon as it finishes.</strong> Each one writes its own small file, called a checkpoint. If the computer restarts, run the same call again and only the missing replicates are computed.</p>
 <p>Put together, the whole bootstrap does the following. This is an outline, not code for any particular language:</p>
@@ -530,13 +530,13 @@ for each replicate b = 1, 2, ..., B          (shared among the workers, in any o
 read all the files
 within each replicate, compare the strategies (risk difference, risk ratio)
 the interval runs from the 2.5th to the 97.5th percentile of those comparisons</code></pre>
-<p>In the book’s library, <code>f_run_bootstrap()</code> does everything inside the loop, and <code>f_read_ckpt()</code> reads the files back. The first call is the slow one, and it is safe to interrupt and repeat:</p>
+<p>In the book’s library, <a href="b-functions.html#fun-f_run_bootstrap" class="fun-link"><code>f_run_bootstrap()</code></a> does everything inside the loop, and <a href="b-functions.html#fun-f_read_ckpt" class="fun-link"><code>f_read_ckpt()</code></a> reads the files back. The first call is the slow one, and it is safe to interrupt and repeat:</p>
 <div class="cell">
 <details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">f_run_bootstrap</span><span class="op">(</span><span class="va">ctx</span>, B <span class="op">=</span> <span class="fl">1000</span>, <span class="va">ckpt_dir</span>, <span class="va">fun_file</span>, workers <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span>
 <span><span class="va">est_boot</span> <span class="op">&lt;-</span> <span class="fu">f_read_ckpt</span><span class="op">(</span><span class="va">ckpt_dir</span>, <span class="st">'primary'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p><code>ctx</code> holds the settings, the list of runs, the baseline cohort and the location of the panels. <code>f_make_ctx()</code> builds it (<a href="10-worked-example.html" class="quarto-xref"><span>Chapter 10</span></a>), and its <code>runs</code> table must allow at least <code>B</code> replicates (<code>n_boot</code>).</p>
+<p><code>ctx</code> holds the settings, the list of runs, the baseline cohort and the location of the panels. <a href="b-functions.html#fun-f_make_ctx" class="fun-link"><code>f_make_ctx()</code></a> builds it (<a href="10-worked-example.html" class="quarto-xref"><span>Chapter 10</span></a>), and its <code>runs</code> table must allow at least <code>B</code> replicates (<code>n_boot</code>).</p>
 </section><section id="sec-parallel-seeds" class="level2" data-number="13.4"><h2 data-number="13.4" class="anchored" data-anchor-id="sec-parallel-seeds">
 <span class="header-section-number">13.4</span> Random seeds in parallel runs</h2>
 <p>A seed makes random numbers reproducible. In parallel runs it can also go wrong without any error message:</p>
@@ -633,9 +633,9 @@ the interval runs from the 2.5th to the 97.5th percentile of those comparisons</
 <li>
 <strong>Leave out panels you do not need.</strong> Every strategy and outcome combination has its own models, so each one you drop saves its share of the time.</li>
 <li>
-<strong>Use a computing cluster.</strong> Because the seed belongs to the replicate, separate jobs can each run different replicates with <code>f_run_rep(b, ctx, ckpt_dir)</code> and write to the same folder. Create that folder before the jobs start, because <code>f_run_rep()</code> does not create it.</li>
+<strong>Use a computing cluster.</strong> Because the seed belongs to the replicate, separate jobs can each run different replicates with <code>f_run_rep(b, ctx, ckpt_dir)</code> and write to the same folder. Create that folder before the jobs start, because <a href="b-functions.html#fun-f_run_rep" class="fun-link"><code>f_run_rep()</code></a> does not create it.</li>
 </ul>
-<p>Other changes save time by changing the analysis: wider intervals, fewer spline knots, or a random sample of the cohort. These may be reasonable, but they are design decisions. Report them, and do not make them only because a run is slow. Also, it is good practice to target a large number of bootstraps for the main analysis to reduce Monte Carlo error, but for sensitivity and other less important analyses a much smaller sample is defensible (e.g.&nbsp;2000 for main analysis, 500 for sensitivity).</p>
+<p>Other changes save time by changing the analysis: wider intervals, fewer spline knots, or a random sample of the cohort. These may be reasonable, but they are design decisions. Report them, and do not make them only because a run is slow. Also, it is good practice to target a large number of bootstrap replicates for the main analysis to reduce Monte Carlo error, but for sensitivity and other less important analyses a much smaller sample is defensible (e.g.&nbsp;2,000 for the main analysis, 500 for sensitivity analyses).</p>
 </section><section id="sec-enough-replicates" class="level2" data-number="13.8"><h2 data-number="13.8" class="anchored" data-anchor-id="sec-enough-replicates">
 <span class="header-section-number">13.8</span> Have you run enough replicates?</h2>
 <p>Another set of random weights would give a slightly different interval. This is Monte Carlo error. It comes from the computer, not from the data, and more replicates reduce it. They do <em>not</em> make the confidence interval systematically narrower, or remove bias.</p>
@@ -804,12 +804,13 @@ the interval runs from the 2.5th to the 97.5th percentile of those comparisons</
 </div>
 <p>The cut-off is 1 in 10,000 because the results are checked up to five times. With it, the chance that the whole procedure settles on the wrong conclusion is below 1 in 1,000, whatever the true share is. Clear results stop early. Results close to the boundary use all the replicates and are often called borderline, which is a fair description of them.</p>
 <p>The last column shows why the rule has to work in both directions. “Peeking” means checking every 100 replicates and stopping as soon as the interval excludes 1. When the true share was 3%, so that the interval should <em>include</em> 1, peeking still ended with an interval that excluded it in 42% of runs.</p>
+<p>The rule says when the <em>conclusion</em> is settled, not when the interval is ready to publish. With 500 replicates, the lower end of an interval of 1.3 to 1.9 could still move between about 1.25 and 1.35. For a primary result we suggest at least 1,000 replicates, and preferably 2,000, when they are affordable (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>). The rule then tells you whether even that is enough, and it is most useful when each replicate is expensive.</p>
 <p>Remember what this rule does not do. It looks only at Monte Carlo error, so a settled conclusion can still be biased or wrong. Whether an interval excludes 1 is also only one part of a result: its width matters too.</p>
 </section><section id="two-cautions-about-checkpoints" class="level2" data-number="13.9"><h2 data-number="13.9" class="anchored" data-anchor-id="two-cautions-about-checkpoints">
 <span class="header-section-number">13.9</span> Two cautions about checkpoints</h2>
 <p>This workflow is set up presuming that bootstrapping will take a long time, and so replicates are saved and analysis can start again where it was left off (checkpoints). This would be unnecessarily complicated if the estimation step took only a few minutes to complete. However, the complexity of the checkpoint can lead to some issues:</p>
-<p><strong>An old checkpoint looks the same as a new one.</strong> In the workflow set-up here, the code skips a replicate if its file exists. It does not check that the file came from the current data, settings or code. So, after changes/updates to the estimation procedure, use a new, empty folder. The worked example does this automatically: the folder name is built from its settings and code (<code>f_cache_key()</code>), so a change to either starts a new folder. A change to the data file or to a package version would not.</p>
-<p><strong>A partly failed replicate counts as finished.</strong> If a model fails in one arm, the other results of that replicate are still saved, and running the call again does not retry the failure. Check <code>f_rep_counts()</code> at the end, and read the log (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). To retry a replicate, delete its file. The seed is fixed, so the same data and code will usually fail in the same way: look for the cause first.</p>
+<p><strong>An old checkpoint looks the same as a new one.</strong> In the workflow set-up here, the code skips a replicate if its file exists. It does not check that the file came from the current data, settings or code. So, after changes/updates to the estimation procedure, use a new, empty folder. The worked example does this automatically: the folder name is built from its settings and code (<a href="b-functions.html#fun-f_cache_key" class="fun-link"><code>f_cache_key()</code></a>), so a change to either starts a new folder. A change to the data file or to a package version would not.</p>
+<p><strong>A partly failed replicate counts as finished.</strong> If a model fails in one arm, the other results of that replicate are still saved, and running the call again does not retry the failure. Check <a href="b-functions.html#fun-f_rep_counts" class="fun-link"><code>f_rep_counts()</code></a> at the end, and read the log (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). To retry a replicate, delete its file. The seed is fixed, so the same data and code will usually fail in the same way: look for the cause first.</p>
 </section><section id="summary" class="level2" data-number="13.10"><h2 data-number="13.10" class="anchored" data-anchor-id="summary">
 <span class="header-section-number">13.10</span> Summary</h2>
 <ul>
@@ -835,7 +836,26 @@ Koehler, Elizabeth, Elizabeth Brown, and Sebastien J.-P. A. Haneuse. 2009. <span
 Morris, Tim P., Ian R. White, and Michael J. Crowther. 2019. <span>“<span class="nocase">Using simulation studies to evaluate statistical methods</span>.”</span> <em>Statistics in Medicine</em> 38 (11): 2074–102. <a href="https://doi.org/10.1002/sim.8086">https://doi.org/10.1002/sim.8086</a>.
 </div>
 </div>
-</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+</section></main><!-- /main --><script>
+// Link library functions (f_...) in code blocks to their entry in Appendix B. Names in the text are linked by
+// _filters/function-links.lua. Without JavaScript the code is unchanged.
+document.addEventListener("DOMContentLoaded", function () {
+  const inChapters = /\/chapters\/[^/]*$/.test(window.location.pathname);
+  const page = (inChapters ? "" : "chapters/") + "b-functions.html";
+  document.querySelectorAll("div.sourceCode span.fu, div.sourceCode code > span > span:not([class])").forEach(function (el) {
+    const name = el.textContent.trim();
+    if (!/^f_\w+$/.test(name) || el.closest("a")) return;
+    // the definition itself stays plain
+    const entry = el.closest("section");
+    if (entry && entry.id === "fun-" + name) return;
+    const link = document.createElement("a");
+    link.href = page + "#fun-" + name;
+    link.className = "fun-link";
+    el.parentNode.insertBefore(link, el);
+    link.appendChild(el);
+  });
+});
+</script><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
     const anchorJS = new window.AnchorJS();

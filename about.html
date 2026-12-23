@@ -399,10 +399,10 @@ window.Quarto = {
 <li>Licence (code MIT, text and figures CC BY 4.0) and <code>CITATION.cff</code> added</li>
 <li>Function library checks and output (no change to estimates or analytic defaults):
 <ul>
-<li><code>f_panel_checks()</code> now stops when a baseline (0,0) row carries an end-of-follow-up flag (it was only counted before)</li>
-<li><code>f_estimate()</code> stops if the prediction grid taken from the panel differs from the strategy’s <code>f_grid()</code>; deadline specs must now include <code>final_window</code></li>
-<li><code>f_estimate()</code> returns convergence / rank / aliasing flags for the censoring-model fits (<code>flags_censoring</code>)</li>
-<li><code>f_effect_summary()</code>: the point NNT/NNH and its label are <code>NA</code> when the RD interval includes 0 (only the bounds were <code>NA</code> before)</li>
+<li><a href="chapters/b-functions.html#fun-f_panel_checks" class="fun-link"><code>f_panel_checks()</code></a> now stops when a baseline (0,0) row carries an end-of-follow-up flag (it was only counted before)</li>
+<li><a href="chapters/b-functions.html#fun-f_estimate" class="fun-link"><code>f_estimate()</code></a> stops if the prediction grid taken from the panel differs from the strategy’s <a href="chapters/b-functions.html#fun-f_grid" class="fun-link"><code>f_grid()</code></a>; deadline specs must now include <code>final_window</code></li>
+<li><a href="chapters/b-functions.html#fun-f_estimate" class="fun-link"><code>f_estimate()</code></a> returns convergence / rank / aliasing flags for the censoring-model fits (<code>flags_censoring</code>)</li>
+<li><a href="chapters/b-functions.html#fun-f_effect_summary" class="fun-link"><code>f_effect_summary()</code></a>: the point NNT/NNH and its label are <code>NA</code> when the RD interval includes 0 (only the bounds were <code>NA</code> before)</li>
 </ul></li>
 <li>Ch. 9 (simulated data) rewritten: the data-generating process, scenarios, the truth, and a naive comparison under S2 and S1</li>
 <li>Presentation pass on chapters 1-12 (no change to estimates or analytic defaults): code that only formats output is hidden, tables and figures reworked for HTML and PDF, a workflow diagram in ch.&nbsp;10, smaller code font in the PDF. The three example files were reformatted to 98 columns, which changes the cache key (new key <code>50b8067b7bb3</code>); the rebuilt cache is identical, object by object, to the previous one</li>
@@ -418,17 +418,19 @@ window.Quarto = {
 <li>New chapter: ch.&nbsp;16 (common pitfalls), with a short checklist (no code or estimate changes)</li>
 <li>New chapter: ch.&nbsp;13 (computation at scale), with every number read from saved benchmarks (<code>sim/bench_scaling.R</code>, <code>sim/results/bench/</code>); the worker benchmark now covers 1 to 11 workers with 48 replicates each</li>
 <li>Text: ch.&nbsp;5 gives the measured speed of <code>fastglm</code>; ch.&nbsp;16 adds reused checkpoints and replicates that are not retried (no code or estimate changes)</li>
-<li><code>f_estimate()</code> now checks by default that outcome-model covariates do not change over a person’s records (<code>check = TRUE</code>, was <code>FALSE</code>); it only validates the input, so no estimate changes (worked example identical, cache key <code>b7d1bce0bc1d</code>). Ch. 16 updated to match</li>
-<li>New function <code>f_evalue()</code> (E-value for a risk ratio and its interval)</li>
+<li><a href="chapters/b-functions.html#fun-f_estimate" class="fun-link"><code>f_estimate()</code></a> now checks by default that outcome-model covariates do not change over a person’s records (<code>check = TRUE</code>, was <code>FALSE</code>); it only validates the input, so no estimate changes (worked example identical, cache key <code>b7d1bce0bc1d</code>). Ch. 16 updated to match</li>
+<li>New function <a href="chapters/b-functions.html#fun-f_evalue" class="fun-link"><code>f_evalue()</code></a> (E-value for a risk ratio and its interval)</li>
 <li>Simulations with unmeasured confounding in <code>sim/</code>: scenario S3 on one dataset (<code>s3_demo.R</code>) and over 200 datasets (<code>mc_pilot.R</code>, design <code>s3</code>), and a grid of confounder strengths (<code>bias_grid.R</code>)</li>
-<li>New chapter: ch.&nbsp;15 (unmeasured confounding and bias analysis); ch.&nbsp;16 adds treating the E-value as a test, and appendix B lists <code>f_evalue()</code> (no estimate changes)</li>
-<li><code>f_sim_gen()</code> can add negative-control outcomes (<code>nco =</code>); without them its output is unchanged (worked example identical, cache key <code>6a0222a839b9</code>). New <code>sim/nco_demo.R</code>: empirical calibration with ten simulated negative controls</li>
-<li>Fixed <code>f_ec_fit()</code>: it could stop before the best fit and still report convergence, which can make calibrated intervals too narrow. No published result used the old version (worked example identical, cache key <code>124aae772925</code>)</li>
+<li>New chapter: ch.&nbsp;15 (unmeasured confounding and bias analysis); ch.&nbsp;16 adds treating the E-value as a test, and appendix B lists <a href="chapters/b-functions.html#fun-f_evalue" class="fun-link"><code>f_evalue()</code></a> (no estimate changes)</li>
+<li><a href="chapters/b-functions.html#fun-f_sim_gen" class="fun-link"><code>f_sim_gen()</code></a> can add negative-control outcomes (<code>nco =</code>); without them its output is unchanged (worked example identical, cache key <code>6a0222a839b9</code>). New <code>sim/nco_demo.R</code>: empirical calibration with ten simulated negative controls</li>
+<li>Fixed <a href="chapters/b-functions.html#fun-f_ec_fit" class="fun-link"><code>f_ec_fit()</code></a>: it could stop before the best fit and still report convergence, which can make calibrated intervals too narrow. No published result used the old version (worked example identical, cache key <code>124aae772925</code>)</li>
 <li>New chapter: ch.&nbsp;14 (negative-control outcomes and empirical calibration), with a check of controls against known confounders (<code>sim/nco_adjust.R</code>); ch.&nbsp;15, ch.&nbsp;16 and appendix B updated to match (no estimate changes)</li>
 <li>Ch. 13 additions: why <code>fastglm</code> is faster, weights instead of resampled datasets, an outline of the bootstrap, seeds in parallel runs, and a rule for when to stop adding replicates (advice only; no function, default or estimate changes)</li>
 <li>New <code>sim/boot_checks.R</code>: the checks behind these additions (weights against copied records, the seed rule, the stopping rule)</li>
 <li>Ch. 14 says “NCO” throughout, and explains the check with a measured confounder with a worked example and a figure; ch.&nbsp;8, ch.&nbsp;15 and ch.&nbsp;16 use the same term (no estimate changes)</li>
 <li>Ch. 15: the figure on confounder strength is redrawn with a legend and scenario S3 marked, and explained in the text (same results)</li>
+<li>Ch. 16 adds pitfalls on parallel seeds, stopping the bootstrap and negative-control outcomes; ch.&nbsp;13 and ch.&nbsp;15 wording aligned with the rest of the book (no estimate changes)</li>
+<li>Appendix B is now a function reference: every library function is described, with its code online, and function names in the book link to it (no change to the library or to estimates)</li>
 </ul>
 </section>
 <section id="version-0.1-06162026" class="level2" data-number="C.3">
@@ -496,6 +498,26 @@ window.Quarto = {
 </section>
 
 </main> <!-- /main -->
+<script>
+// Link library functions (f_...) in code blocks to their entry in Appendix B. Names in the text are linked by
+// _filters/function-links.lua. Without JavaScript the code is unchanged.
+document.addEventListener("DOMContentLoaded", function () {
+  const inChapters = /\/chapters\/[^/]*$/.test(window.location.pathname);
+  const page = (inChapters ? "" : "chapters/") + "b-functions.html";
+  document.querySelectorAll("div.sourceCode span.fu, div.sourceCode code > span > span:not([class])").forEach(function (el) {
+    const name = el.textContent.trim();
+    if (!/^f_\w+$/.test(name) || el.closest("a")) return;
+    // the definition itself stays plain
+    const entry = el.closest("section");
+    if (entry && entry.id === "fun-" + name) return;
+    const link = document.createElement("a");
+    link.href = page + "#fun-" + name;
+    link.className = "fun-link";
+    el.parentNode.insertBefore(link, el);
+    link.appendChild(el);
+  });
+});
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

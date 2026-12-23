@@ -399,7 +399,7 @@ window.Quarto = {
 
 
 </header><p>The methodological approach in this guidebook still is subject to the assumption of no unmeasured confounding for valid inference in practical application. If something unmeasured affects both treatment and the outcome, the analysis is biased, even when every step is done correctly.</p>
-<p>This chapter shows what that bias looks like with a known truth (simulation), how to judge how much confounding a result could withstand, and how an outcome that treatment should not affect can give a warning. None of these tools removes the bias in practice, it is an intellectual exercise for the benefit of those reading and interpreting the results of studies. The central rhetorical question being asked is: “How much unmeasured confounding would need to be present to invalidate these results?”</p>
+<p>This chapter shows what that bias looks like with a known truth (simulation), how to judge how much confounding a result could withstand, and how an outcome that treatment should not affect can give a warning. None of these tools removes the bias. They are a structured way to think about it, for the benefit of those reading and interpreting the results of studies. The central rhetorical question being asked is: “How much unmeasured confounding would need to be present to invalidate these results?”</p>
 <section id="what-the-bias-looks-like" class="level2" data-number="15.1"><h2 data-number="15.1" class="anchored" data-anchor-id="what-the-bias-looks-like">
 <span class="header-section-number">15.1</span> What the bias looks like</h2>
 <p>Scenario S3 (<a href="09-sim-data.html" class="quarto-xref"><span>Chapter 9</span></a>) has a treatment with no effect on the outcome or on death. It also has a hidden variable <span class="math inline">\(V\)</span>, which the analyst never sees. People with a higher <span class="math inline">\(V\)</span> start treatment less often, and have the outcome and die more often. Per standard deviation of <span class="math inline">\(V\)</span>, the rate of starting is multiplied by 0.61, the outcome hazard by 1.49 and the death hazard by 1.65.</p>
@@ -475,7 +475,7 @@ Figure&nbsp;15.1: False effect created by a hidden confounder. Treatment has no 
 <p><span class="math display">\[
 E = \text{RR} + \sqrt{\text{RR}\,(\text{RR} - 1)},
 \]</span></p>
-<p>and a risk ratio below one is inverted first. The same formula applied to the interval limit closest to one shows how much confounding would move the interval to include no effect. If the interval already includes one, that E-value is one. <code>f_evalue()</code> gives both:</p>
+<p>and a risk ratio below one is inverted first. The same formula applied to the interval limit closest to one shows how much confounding would move the interval to include no effect. If the interval already includes one, that E-value is one. <a href="b-functions.html#fun-f_evalue" class="fun-link"><code>f_evalue()</code></a> gives both:</p>
 <div class="cell">
 <details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># main: the primary result of the worked example; one_y: the S3 dataset above (risk ratio and its interval)</span></span>
 <span><span class="va">ev_real</span> <span class="op">&lt;-</span> <span class="fu">f_evalue</span><span class="op">(</span><span class="va">main</span><span class="op">$</span><span class="va">rr</span>, <span class="va">main</span><span class="op">$</span><span class="va">rr_lo</span>, <span class="va">main</span><span class="op">$</span><span class="va">rr_hi</span><span class="op">)</span></span>
@@ -529,7 +529,7 @@ E = \text{RR} + \sqrt{\text{RR}\,(\text{RR} - 1)},
 <strong>Remember what it leaves out.</strong> It covers unmeasured confounding only. It says nothing about selection, measurement error or a wrong model.</li>
 </ul></section><section id="what-is-not-established" class="level3" data-number="15.3.2"><h3 data-number="15.3.2" class="anchored" data-anchor-id="what-is-not-established">
 <span class="header-section-number">15.3.2</span> What is not established</h3>
-<p>The E-value was developed for comparing treated with untreated people. Here it is applied to two <em>strategies</em> that differ in whether and when people start, with death as a competing event, we are not aware of specific justification for that use. However, since the E-value can come from relative risk ratios which are easily derived from the cumulative incidences we feel this is defensible. Two considerations:</p>
+<p>The E-value was developed for comparing treated with untreated people. Here it is applied to two <em>strategies</em> that differ in whether and when people start, with death as a competing event. We are not aware of a published justification for that use. The calculation needs only a risk ratio, which the cumulative incidences provide, so we think it is reasonable as a rough guide. What the value means is less clear, for two reasons:</p>
 <ul>
 <li>“The confounder’s link with treatment” has no single meaning when treatment can start on any day of the grace period.</li>
 <li>Everyone follows both strategies for part of the early period, which pulls the risk ratio at the horizon toward one (<a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>). The E-value is pulled down with it.</li>
@@ -620,7 +620,26 @@ B = \frac{\text{RR}_{EU}\,\text{RR}_{UD}}{\text{RR}_{EU} + \text{RR}_{UD} - 1}.
 VanderWeele, Tyler J., and Peng Ding. 2017. <span>“<span class="nocase">Sensitivity Analysis in Observational Research: Introducing the E-Value</span>.”</span> <em>Annals of Internal Medicine</em> 167 (4): 268–74. <a href="https://doi.org/10.7326/M16-2607">https://doi.org/10.7326/M16-2607</a>.
 </div>
 </div>
-</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+</section></main><!-- /main --><script>
+// Link library functions (f_...) in code blocks to their entry in Appendix B. Names in the text are linked by
+// _filters/function-links.lua. Without JavaScript the code is unchanged.
+document.addEventListener("DOMContentLoaded", function () {
+  const inChapters = /\/chapters\/[^/]*$/.test(window.location.pathname);
+  const page = (inChapters ? "" : "chapters/") + "b-functions.html";
+  document.querySelectorAll("div.sourceCode span.fu, div.sourceCode code > span > span:not([class])").forEach(function (el) {
+    const name = el.textContent.trim();
+    if (!/^f_\w+$/.test(name) || el.closest("a")) return;
+    // the definition itself stays plain
+    const entry = el.closest("section");
+    if (entry && entry.id === "fun-" + name) return;
+    const link = document.createElement("a");
+    link.href = page + "#fun-" + name;
+    link.className = "fun-link";
+    el.parentNode.insertBefore(link, el);
+    link.appendChild(el);
+  });
+});
+</script><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
     const anchorJS = new window.AnchorJS();

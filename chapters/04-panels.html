@@ -389,7 +389,7 @@ m_k = \frac{l_k + u_k}{2}.
 <li>The <strong>midpoint</strong> <span class="math inline">\(m_k\)</span> locates the interval on the follow-up clock.</li>
 </ul>
 <p>A clone has a record for every interval it entered, that is, every interval with <span class="math inline">\(l_k \le \tilde T_i^{a}\)</span>. The record for the interval in which follow-up ended carries the end-of-follow-up flag (<code>int_event</code>, <code>int_death</code>, <code>int_art</code>, or <code>int_end</code>); all earlier records carry zeros. Exposure is counted in days because event dates are recorded in days. It is a statement about day-level follow-up, not a claim to know when within a day an event happened.</p>
-<p>In code these are the columns <code>t_int_srt</code> (<span class="math inline">\(l_k\)</span>), <code>t_int_end</code> (<span class="math inline">\(u_k\)</span>), <code>ptime</code> (<span class="math inline">\(e_{ik}^{a}\)</span>), and <code>t_mid</code> (<span class="math inline">\(m_k\)</span>), built by <code>f_grid()</code> and <code>f_panel()</code>.</p>
+<p>In code these are the columns <code>t_int_srt</code> (<span class="math inline">\(l_k\)</span>), <code>t_int_end</code> (<span class="math inline">\(u_k\)</span>), <code>ptime</code> (<span class="math inline">\(e_{ik}^{a}\)</span>), and <code>t_mid</code> (<span class="math inline">\(m_k\)</span>), built by <a href="b-functions.html#fun-f_grid" class="fun-link"><code>f_grid()</code></a> and <a href="b-functions.html#fun-f_panel" class="fun-link"><code>f_panel()</code></a>.</p>
 </section><section id="exposure-and-width-have-different-jobs" class="level2" data-number="4.2"><h2 data-number="4.2" class="anchored" data-anchor-id="exposure-and-width-have-different-jobs">
 <span class="header-section-number">4.2</span> Exposure and width have different jobs</h2>
 <p>The two quantities are easy to confuse, and they enter the analysis at different stages.</p>
@@ -405,7 +405,7 @@ m_k = \frac{l_k + u_k}{2}.
 <p>Each clone also carries a record labelled <span class="math inline">\((0, 0)\)</span>, with <code>is_baseline = TRUE</code>. It holds no person-time and no events. It exists only so that tables of baseline characteristics can read day-0 covariates from the same panel. It is removed before every model fit, weight calculation and prediction. Reported risk curves start from a separately added point with zero cumulative incidence and survival one.</p>
 </section><section id="equal-and-unequal-grids" class="level2" data-number="4.4"><h2 data-number="4.4" class="anchored" data-anchor-id="equal-and-unequal-grids">
 <span class="header-section-number">4.4</span> Equal and unequal grids</h2>
-<p>The never strategy uses equal 30-day intervals to the horizon. The deadline strategy uses 30-day intervals up to day <span class="math inline">\(s - 1\)</span>, one wide interval from day <span class="math inline">\(s\)</span> to the deadline <span class="math inline">\(g\)</span>, and 30-day intervals after the deadline. In the running example <span class="math inline">\(g = 360\)</span> and the wide interval covers days 241 to 360 (<code>final_window = 120</code>). The two grids, as <code>f_grid()</code> builds them:</p>
+<p>The never strategy uses equal 30-day intervals to the horizon. The deadline strategy uses 30-day intervals up to day <span class="math inline">\(s - 1\)</span>, one wide interval from day <span class="math inline">\(s\)</span> to the deadline <span class="math inline">\(g\)</span>, and 30-day intervals after the deadline. In the running example <span class="math inline">\(g = 360\)</span> and the wide interval covers days 241 to 360 (<code>final_window = 120</code>). The two grids, as <a href="b-functions.html#fun-f_grid" class="fun-link"><code>f_grid()</code></a> builds them:</p>
 <div class="cell">
 <details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">g_never</span> <span class="op">&lt;-</span> <span class="fu">f_grid</span><span class="op">(</span><span class="st">'never'</span>, interval <span class="op">=</span> <span class="fl">30</span>, horizon <span class="op">=</span> <span class="fl">1080</span><span class="op">)</span></span>
 <span><span class="va">g_deadline</span> <span class="op">&lt;-</span> <span class="fu">f_grid</span><span class="op">(</span></span>
@@ -697,7 +697,7 @@ m_k = \frac{l_k + u_k}{2}.
 <p>The never clone ends in the interval 271 to 300 with artificial censoring on day 300, after 30 days of exposure in that interval. The deadline clone has one 120-day record for days 241 to 360 and continues until the outcome on day 500, in the interval 481 to 510, with 20 days of exposure in that last record.</p>
 </section><section id="panel-invariants" class="level2" data-number="4.7"><h2 data-number="4.7" class="anchored" data-anchor-id="panel-invariants">
 <span class="header-section-number">4.7</span> Panel invariants</h2>
-<p>Because every later step reads the panel, it is worth checking that the panel reproduces the clones exactly. <code>f_panel_checks()</code> verifies, for every clone with follow-up of at least one day, that</p>
+<p>Because every later step reads the panel, it is worth checking that the panel reproduces the clones exactly. <a href="b-functions.html#fun-f_panel_checks" class="fun-link"><code>f_panel_checks()</code></a> verifies, for every clone with follow-up of at least one day, that</p>
 <ul>
 <li>the exposures of its records sum to its follow-up time, <span class="math inline">\(\sum_k e_{ik}^{a} = \tilde T_i^{a}\)</span>;</li>
 <li>each of the four end-of-follow-up flags appears in its records exactly as often as on the clone (once or never);</li>
@@ -715,7 +715,26 @@ m_k = \frac{l_k + u_k}{2}.
 </ul>
 
 
-</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+</section></main><!-- /main --><script>
+// Link library functions (f_...) in code blocks to their entry in Appendix B. Names in the text are linked by
+// _filters/function-links.lua. Without JavaScript the code is unchanged.
+document.addEventListener("DOMContentLoaded", function () {
+  const inChapters = /\/chapters\/[^/]*$/.test(window.location.pathname);
+  const page = (inChapters ? "" : "chapters/") + "b-functions.html";
+  document.querySelectorAll("div.sourceCode span.fu, div.sourceCode code > span > span:not([class])").forEach(function (el) {
+    const name = el.textContent.trim();
+    if (!/^f_\w+$/.test(name) || el.closest("a")) return;
+    // the definition itself stays plain
+    const entry = el.closest("section");
+    if (entry && entry.id === "fun-" + name) return;
+    const link = document.createElement("a");
+    link.href = page + "#fun-" + name;
+    link.className = "fun-link";
+    el.parentNode.insertBefore(link, el);
+    link.appendChild(el);
+  });
+});
+</script><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
     const anchorJS = new window.AnchorJS();

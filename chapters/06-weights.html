@@ -386,7 +386,7 @@ W_i^{a}(k) =
 \left(1 - \hat q_i\right)^{-1} &amp; \text{if } l_k &gt; g \text{ and } s \le t_i^{A} \le g.
 \end{cases}
 \]</span></p>
-<p>In words: every record up to and including the interval that ends at <span class="math inline">\(g\)</span> has weight one, and so does every record of a person who initiated before the final interval. Recent initiators, those who initiated during the final interval, carry weight <span class="math inline">\(1/(1 - \hat q_i)\)</span> from day <span class="math inline">\(g + 1\)</span> onward, and that weight stays fixed for the rest of their follow-up. People who did not initiate have no records after the deadline. In code the non-censoring probabilities are multiplied across intervals and the cumulative product is lagged by one interval before inversion (<code>f_ipcw_deadline()</code>), which produces exactly this pattern: the correction starts in the first interval after the deadline, not in the interval that ends at it.</p>
+<p>In words: every record up to and including the interval that ends at <span class="math inline">\(g\)</span> has weight one, and so does every record of a person who initiated before the final interval. Recent initiators, those who initiated during the final interval, carry weight <span class="math inline">\(1/(1 - \hat q_i)\)</span> from day <span class="math inline">\(g + 1\)</span> onward, and that weight stays fixed for the rest of their follow-up. People who did not initiate have no records after the deadline. In code the non-censoring probabilities are multiplied across intervals and the cumulative product is lagged by one interval before inversion (<a href="b-functions.html#fun-f_ipcw_deadline" class="fun-link"><code>f_ipcw_deadline()</code></a>), which produces exactly this pattern: the correction starts in the first interval after the deadline, not in the interval that ends at it.</p>
 <p><strong>Why not stabilize?</strong> Stabilized weights multiply by a marginal probability in the numerator to reduce variance. Here only recent initiators carry weights; earlier initiators keep weight one. Multiplying only the recent initiators by a marginal numerator would change the relative contribution of the two groups and so change what is estimated. The deadline weights are left unstabilized.</p>
 <p><strong>Why a wide final interval?</strong> As <a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a> explained, the deadline strategy asks for initiation at day <span class="math inline">\(g\)</span>. That would be an unusual trial to emulate, because almost no one initiates exactly then. The decision model uses everyone who initiated between days <span class="math inline">\(s\)</span> and <span class="math inline">\(g\)</span> as stand-ins. The wider the interval, the more stand-ins and the more stable the model, but the more the approximation leans on two things: that the covariates measured at day <span class="math inline">\(s - 1\)</span> capture how recent initiators differ from those who reach the deadline untreated, and that it does not matter much when within the interval treatment started. Sensitivity to the width should be reported <span class="citation" data-cites="websterclark2025">(<a href="references.html#ref-websterclark2025" role="doc-biblioref">Webster-Clark et al. 2025</a>)</span>.</p>
 </section><section id="the-never-strategy-censoring-over-time" class="level2" data-number="6.3"><h2 data-number="6.3" class="anchored" data-anchor-id="the-never-strategy-censoring-over-time">
@@ -462,7 +462,26 @@ Robins, James M., and Dianne M. Finkelstein. 2000. <span>“Correcting for Nonco
 Webster-Clark, Michael, Yi Li, Sophie Dell’Aniello, and Robert W. Platt. 2025. <span>“Demystifying Clone-Censor-Weighting to Study Treatment Initiation Windows: An Example Using Publicly Available Synthetic Medicare Claims Data.”</span> <em>Pharmacoepidemiology and Drug Safety</em> 34 (10): e70223. <a href="https://doi.org/10.1002/pds.70223">https://doi.org/10.1002/pds.70223</a>.
 </div>
 </div>
-</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+</section></main><!-- /main --><script>
+// Link library functions (f_...) in code blocks to their entry in Appendix B. Names in the text are linked by
+// _filters/function-links.lua. Without JavaScript the code is unchanged.
+document.addEventListener("DOMContentLoaded", function () {
+  const inChapters = /\/chapters\/[^/]*$/.test(window.location.pathname);
+  const page = (inChapters ? "" : "chapters/") + "b-functions.html";
+  document.querySelectorAll("div.sourceCode span.fu, div.sourceCode code > span > span:not([class])").forEach(function (el) {
+    const name = el.textContent.trim();
+    if (!/^f_\w+$/.test(name) || el.closest("a")) return;
+    // the definition itself stays plain
+    const entry = el.closest("section");
+    if (entry && entry.id === "fun-" + name) return;
+    const link = document.createElement("a");
+    link.href = page + "#fun-" + name;
+    link.className = "fun-link";
+    el.parentNode.insertBefore(link, el);
+    link.appendChild(el);
+  });
+});
+</script><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
     const anchorJS = new window.AnchorJS();

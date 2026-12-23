@@ -1,1 +1,19 @@
 /* tte-guide styles */
+
+/* Links from function names to Appendix B (function reference) */
+a.fun-link,
+div.sourceCode a.fun-link {
+  text-decoration: underline dotted !important;
+  text-underline-offset: 0.2em;
+}
+
+/* Appendix B: long functions scroll inside their own box, and long lines wrap */
+.fun-source div.sourceCode {
+  max-height: 34rem;
+  overflow-y: auto;
+}
+.fun-source pre.sourceCode > code.sourceCode,
+.fun-source pre.sourceCode {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

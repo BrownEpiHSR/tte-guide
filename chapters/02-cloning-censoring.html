@@ -521,7 +521,7 @@ window.Quarto = {
 <strong>The deadline arm censors at one moment.</strong> All artificial censoring happens on day <span class="math inline">\(g\)</span>, among people still untreated, alive and outcome-free. This single decision point is what the deadline weights model (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>).</li>
 </ol></section><section id="six-people-two-clones-each" class="level2" data-number="2.5"><h2 data-number="2.5" class="anchored" data-anchor-id="six-people-two-clones-each">
 <span class="header-section-number">2.5</span> Six people, two clones each</h2>
-<p>The table below follows six hypothetical people through both strategies, using the library function <code>f_clone()</code>. They are chosen to cover every case.</p>
+<p>The table below follows six hypothetical people through both strategies, using the library function <a href="b-functions.html#fun-f_clone" class="fun-link"><code>f_clone()</code></a>. They are chosen to cover every case.</p>
 <div class="cell">
 <details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">toy</span> <span class="op">&lt;-</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html">data.table</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'A'</span>, <span class="st">'B'</span>, <span class="st">'C'</span>, <span class="st">'D'</span>, <span class="st">'E'</span>, <span class="st">'F'</span><span class="op">)</span>,</span>
@@ -717,11 +717,11 @@ Figure&nbsp;2.1: Follow-up of the clones of the six people, one panel per strate
 <p><span class="math display">\[
 \text{outcome} \succ \text{death} \succ \text{artificial censoring} \succ \text{administrative end}.
 \]</span></p>
-<p>An outcome on the day of initiation therefore counts in the never arm, and a death on day <span class="math inline">\(g\)</span> counts in the deadline arm rather than being censored. The alternative (<code>'art_first'</code>) censors first. Neither rule is right in every application; what matters is that the rule is stated, applied identically in every arm and analysis, and audited. <code>f_clone()</code> stores the number of ties of each kind in <code>attr(., 'tie_diag')</code>, and <a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a> shows how to check them. If ties are frequent, the choice of rule can change the estimate, and both versions should be reported.</p>
+<p>An outcome on the day of initiation therefore counts in the never arm, and a death on day <span class="math inline">\(g\)</span> counts in the deadline arm rather than being censored. The alternative (<code>'art_first'</code>) censors first. Neither rule is right in every application; what matters is that the rule is stated, applied identically in every arm and analysis, and audited. <a href="b-functions.html#fun-f_clone" class="fun-link"><code>f_clone()</code></a> stores the number of ties of each kind in <code>attr(., 'tie_diag')</code>, and <a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a> shows how to check them. If ties are frequent, the choice of rule can change the estimate, and both versions should be reported.</p>
 </section><section id="zero-follow-up-and-events-on-day-0" class="level2" data-number="2.8"><h2 data-number="2.8" class="anchored" data-anchor-id="zero-follow-up-and-events-on-day-0">
 <span class="header-section-number">2.8</span> Zero follow-up and events on day 0</h2>
 <p>A clone whose follow-up ends on day 0 contributes no person-time. This is not harmless. A person who initiates on day 0 would be censored at day 0 in the never arm, and so drop out of that arm only, while remaining in the deadline arm. The two arms would then no longer start with the same people, which is the point of cloning.</p>
-<p>The fix belongs in the eligibility criteria, not in the analysis: people who initiate, have the outcome, or die on or before the index date are not eligible, because the target trial would not have enrolled them. <code>f_clone()</code> stops with an error if any clone has zero follow-up, as a safety net (<code>i_study$allow_time0</code> overrides this but should not be needed).</p>
+<p>The fix belongs in the eligibility criteria, not in the analysis: people who initiate, have the outcome, or die on or before the index date are not eligible, because the target trial would not have enrolled them. <a href="b-functions.html#fun-f_clone" class="fun-link"><code>f_clone()</code></a> stops with an error if any clone has zero follow-up, as a safety net (<code>i_study$allow_time0</code> overrides this but should not be needed).</p>
 <p>This is the convention for the design used in this book. A study that allows treatment to start at time zero, or whose data record only dates, needs to state in its protocol how eligibility, initiation and events on day 0 are ordered.</p>
 </section><section id="summary" class="level2" data-number="2.9"><h2 data-number="2.9" class="anchored" data-anchor-id="summary">
 <span class="header-section-number">2.9</span> Summary</h2>
@@ -740,7 +740,26 @@ Figure&nbsp;2.1: Follow-up of the clones of the six people, one panel per strate
 Cain, Lauren E., James M. Robins, Emilie Lanoy, Roger Logan, Dominique Costagliola, and Miguel A. Hernán. 2010. <span>“When to start treatment? A systematic approach to the comparison of dynamic regimes using observational data.”</span> <em>The International Journal of Biostatistics</em> 6 (2): Article 18. <a href="https://doi.org/10.2202/1557-4679.1212">https://doi.org/10.2202/1557-4679.1212</a>.
 </div>
 </div>
-</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+</section></main><!-- /main --><script>
+// Link library functions (f_...) in code blocks to their entry in Appendix B. Names in the text are linked by
+// _filters/function-links.lua. Without JavaScript the code is unchanged.
+document.addEventListener("DOMContentLoaded", function () {
+  const inChapters = /\/chapters\/[^/]*$/.test(window.location.pathname);
+  const page = (inChapters ? "" : "chapters/") + "b-functions.html";
+  document.querySelectorAll("div.sourceCode span.fu, div.sourceCode code > span > span:not([class])").forEach(function (el) {
+    const name = el.textContent.trim();
+    if (!/^f_\w+$/.test(name) || el.closest("a")) return;
+    // the definition itself stays plain
+    const entry = el.closest("section");
+    if (entry && entry.id === "fun-" + name) return;
+    const link = document.createElement("a");
+    link.href = page + "#fun-" + name;
+    link.className = "fun-link";
+    el.parentNode.insertBefore(link, el);
+    link.appendChild(el);
+  });
+});
+</script><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
     const anchorJS = new window.AnchorJS();

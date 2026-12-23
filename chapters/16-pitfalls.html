@@ -356,7 +356,7 @@ div.csl-indent {
 
 
 <p>Most errors in a clone-censor-weight (CCW) analysis do not stop the code. They return a plausible risk difference that answers a different question, or that is more precise than it should be. This chapter summarizes some of the errors that earlier chapters warn about, in the order they can occur. We summarize what may go wrong, how to identify it and how to correct it if possible.</p>
-<p>The last part matters because diagnostics find only some of these errors. Bookkeeping mistakes can be caught by code. Many other errors cannot: an analysis that answers the wrong question can have well-behaved weights and excellent balance. Those have to be found by reading the protocol and the code. Each entry therefore ends with one of four labels:</p>
+<p>Identifying them is the hard part, because diagnostics find only some of these errors. Bookkeeping mistakes can be caught by code. Many other errors cannot: an analysis that answers the wrong question can have well-behaved weights and excellent balance. Those have to be found by reading the protocol and the code. Each entry therefore ends with one of four labels:</p>
 <ul>
 <li><strong>Code stops:</strong> the functions in this book stop with an error.</li>
 <li><strong>Diagnostic:</strong> a table or figure shows it, if someone looks.</li>
@@ -368,7 +368,7 @@ div.csl-indent {
 <p><strong>Sorting people into arms by the treatment they went on to receive.</strong> The time before treatment then becomes immortal: people had to survive it, free of the outcome, to be counted as treated <span class="citation" data-cites="suissa2008 hernan2016jce">(<a href="references.html#ref-suissa2008" role="doc-biblioref">Suissa 2008</a>; <a href="references.html#ref-hernan2016jce" role="doc-biblioref">Hernán et al. 2016</a>)</span>. In a cloned dataset every eligible person appears once in each arm, so the arms have the same size and the same baseline table. If yours differ, someone was assigned, or dropped from one arm, using information from after time zero (<a href="01-why-ccw.html" class="quarto-xref"><span>Chapter 1</span></a>). <em>Diagnostic:</em> the clone table of <a href="12-reporting.html" class="quarto-xref"><span>Chapter 12</span></a> shows the size of each arm.</p>
 <p><strong>Starting follow-up at the deadline.</strong> A landmark analysis avoids immortal time but drops the early outcomes and deaths, and compares only people who survived to the landmark. It answers a narrower question (<a href="01-why-ccw.html" class="quarto-xref"><span>Chapter 1</span></a>). <em>Review only.</em></p>
 <p><strong>Counting early events in one arm only.</strong> Someone who has the outcome on day 150, untreated, was following both strategies on that day. The outcome counts in both arms. Giving it only to the never arm brings immortal time back (<a href="02-cloning-censoring.html" class="quarto-xref"><span>Chapter 2</span></a>). To check, take a few people with early events and look at both of their clones. <em>Extra check.</em></p>
-<p><strong>Clones with no follow-up.</strong> A person who starts treatment on day 0 leaves the never arm at once but stays in the deadline arm, so the arms no longer start with the same people. Fix this in the eligibility criteria (<a href="02-cloning-censoring.html" class="quarto-xref"><span>Chapter 2</span></a>). <em>Code stops:</em> <code>f_clone()</code> does not accept zero follow-up by default.</p>
+<p><strong>Clones with no follow-up.</strong> A person who starts treatment on day 0 leaves the never arm at once but stays in the deadline arm, so the arms no longer start with the same people. Fix this in the eligibility criteria (<a href="02-cloning-censoring.html" class="quarto-xref"><span>Chapter 2</span></a>). <em>Code stops:</em> <a href="b-functions.html#fun-f_clone" class="fun-link"><code>f_clone()</code></a> does not accept zero follow-up by default.</p>
 <p><strong>Leaving same-day events to chance.</strong> When an outcome and a treatment share a date, some rule decides which came first, even if nobody chose it. State the rule, use it in both arms, and count how often it applies (<a href="02-cloning-censoring.html" class="quarto-xref"><span>Chapter 2</span></a>, <a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). <em>Diagnostic:</em> the tie counts.</p>
 </section>
 <section id="the-question-being-answered" class="level2" data-number="16.2">
@@ -396,15 +396,19 @@ div.csl-indent {
 <p><strong>Using the standard errors that the regression reports.</strong> They treat the clones as separate people and the weights as known (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>). <em>Review only.</em></p>
 <p><strong>Resampling clones instead of people.</strong> A person’s clones share follow-up and events. Give each person one weight and use it for all their clones and records (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>). <em>Review only.</em></p>
 <p><strong>Estimating the weights once and reusing them.</strong> Every step that uses the data is repeated in every replicate, including the censoring models and any cap (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>). To check, the censoring-model coefficients should differ from one replicate to the next. <em>Extra check.</em></p>
-<p><strong>Ignoring failed replicates.</strong> Replicates that fail usually do so where data are sparse, so dropping them quietly can move the interval. Report how many failed, and in which arm (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). <em>Diagnostic:</em> <code>f_rep_counts()</code>. It counts the replicates that returned a result, not whether every model in them converged. Running the bootstrap again does not retry a replicate that failed in only one arm (<a href="13-computation.html" class="quarto-xref"><span>Chapter 13</span></a>).</p>
-<p><strong>Results that change with the number of processors.</strong> Set the random seed from the replicate number, not from the worker that happens to run it (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>). To check, run several replicates with one worker and again with several workers, and compare them replicate by replicate. <em>Extra check.</em></p>
+<p><strong>Ignoring failed replicates.</strong> Replicates that fail usually do so where data are sparse, so dropping them quietly can move the interval. Report how many failed, and in which arm (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). <em>Diagnostic:</em> <a href="b-functions.html#fun-f_rep_counts" class="fun-link"><code>f_rep_counts()</code></a>. It counts the replicates that returned a result, not whether every model in them converged. Running the bootstrap again does not retry a replicate that failed in only one arm (<a href="13-computation.html" class="quarto-xref"><span>Chapter 13</span></a>).</p>
+<p><strong>Results that change with the number of processors.</strong> Set the random seed from the replicate number, not from the worker that happens to run it (<a href="13-computation.html#sec-parallel-seeds" class="quarto-xref"><span>Section 13.4</span></a>). To check, run several replicates with one worker and again with several workers, and compare them replicate by replicate. <em>Extra check.</em></p>
+<p><strong>Giving every parallel worker the same seed.</strong> Each worker then repeats the same random weights. The run looks complete, but many replicates are copies, so the interval is less precise than their number suggests (<a href="13-computation.html#sec-parallel-seeds" class="quarto-xref"><span>Section 13.4</span></a>). To check, look for repeated estimates among the replicates. There should be none. <em>Extra check.</em></p>
+<p><strong>Stopping the bootstrap when the interval looks right.</strong> Adding replicates until the interval excludes no effect favours that answer. Fix the number of replicates in advance, or use a rule that can stop in either direction (<a href="13-computation.html#sec-enough-replicates" class="quarto-xref"><span>Section 13.8</span></a>). <em>Review only.</em></p>
 <p><strong>Reusing old checkpoints after a change.</strong> The bootstrap skips any replicate that already has a file. It does not check that the file came from the current data, settings or code, so old and new results can be mixed without any message. Use a new, empty folder after every change (<a href="13-computation.html" class="quarto-xref"><span>Chapter 13</span></a>). <em>Review only.</em></p>
 </section>
 <section id="interpretation-and-reporting" class="level2" data-number="16.6">
 <h2 data-number="16.6" class="anchored" data-anchor-id="interpretation-and-reporting"><span class="header-section-number">16.6</span> Interpretation and reporting</h2>
 <p><strong>Reading good balance as proof of no confounding.</strong> Balance covers only the covariates in the model. It says nothing about those that were not measured (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>, <a href="15-bias-analysis.html" class="quarto-xref"><span>Chapter 15</span></a>). <em>Review only.</em></p>
 <p><strong>Treating the E-value as a test.</strong> It says how strong a hidden confounder would have to be, not whether there is one. In our simulations, a real effect and a result that was only bias had similar E-values (<a href="15-bias-analysis.html" class="quarto-xref"><span>Chapter 15</span></a>). <em>Review only.</em></p>
-<p><strong>Calibrating with negative-control outcomes (NCOs) that do not share the confounding.</strong> Calibration then can move the result further from the truth, and leaving the NCOs out one at a time does not reveal it (<a href="14-negative-controls.html" class="quarto-xref"><span>Chapter 14</span></a>). Say which hidden causes the NCOs share with the main outcome, and report the result before and after calibration. <em>Review only.</em></p>
+<p><strong>Choosing negative-control outcomes (NCOs) by their unadjusted risk ratio.</strong> The unadjusted ratio of the main outcome includes any real effect, so matching on it picks NCOs with the wrong amount of confounding. Choose them in advance, by the hidden causes that they share with the main outcome (<a href="14-negative-controls.html" class="quarto-xref"><span>Chapter 14</span></a>). <em>Review only.</em></p>
+<p><strong>Reading a null NCO as proof of no confounding.</strong> It reassures only about the causes that it shares with the main outcome. If its interval is wide, it says nothing (<a href="14-negative-controls.html" class="quarto-xref"><span>Chapter 14</span></a>). <em>Review only.</em></p>
+<p><strong>Calibrating with NCOs that do not share the confounding.</strong> Calibration then can move the result further from the truth, and leaving the NCOs out one at a time does not reveal it (<a href="14-negative-controls.html" class="quarto-xref"><span>Chapter 14</span></a>). Say which hidden causes the NCOs share with the main outcome, and report the result before and after calibration. <em>Review only.</em></p>
 <p><strong>Calling a method “validated” after one simulated dataset.</strong> One dataset can reveal a gross error, but not a small bias or poor interval coverage. Those need many datasets, and the answer holds only for the scenarios simulated (<a href="10-worked-example.html" class="quarto-xref"><span>Chapter 10</span></a>). <em>Review only.</em></p>
 <p><strong>Publishing small cells.</strong> Clone tables split people by when they started treatment and how follow-up ended, which produces small counts quickly. A suppressed count can sometimes be recovered from the totals (<a href="12-reporting.html" class="quarto-xref"><span>Chapter 12</span></a>). <em>Diagnostic:</em> the formatting helpers hide small counts, but not ones that can be recovered by subtraction.</p>
 </section>
@@ -449,6 +453,7 @@ div.csl-indent {
 <li>Are the weights and models estimated again in every replicate, and are failures reported?</li>
 <li>Is unmeasured confounding addressed by something other than a balance table?</li>
 <li>Were all bootstrap replicates produced by the current data, settings and code?</li>
+<li>Was the number of bootstrap replicates, or the rule for stopping, fixed in advance?</li>
 </ol>
 
 
@@ -466,6 +471,26 @@ Young, Jessica G., Mats J. Stensrud, Eric J. Tchetgen Tchetgen, and Miguel A. He
 </section>
 
 </main> <!-- /main -->
+<script>
+// Link library functions (f_...) in code blocks to their entry in Appendix B. Names in the text are linked by
+// _filters/function-links.lua. Without JavaScript the code is unchanged.
+document.addEventListener("DOMContentLoaded", function () {
+  const inChapters = /\/chapters\/[^/]*$/.test(window.location.pathname);
+  const page = (inChapters ? "" : "chapters/") + "b-functions.html";
+  document.querySelectorAll("div.sourceCode span.fu, div.sourceCode code > span > span:not([class])").forEach(function (el) {
+    const name = el.textContent.trim();
+    if (!/^f_\w+$/.test(name) || el.closest("a")) return;
+    // the definition itself stays plain
+    const entry = el.closest("section");
+    if (entry && entry.id === "fun-" + name) return;
+    const link = document.createElement("a");
+    link.href = page + "#fun-" + name;
+    link.className = "fun-link";
+    el.parentNode.insertBefore(link, el);
+    link.appendChild(el);
+  });
+});
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
