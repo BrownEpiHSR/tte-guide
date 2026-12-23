@@ -207,7 +207,7 @@ the covariates in the outcome models (@sec-loss).
 
 ## Loss to follow-up {#sec-loss}
 
-The weights so far deal with censoring that we created. Loss to follow-up is censoring that happened to the
+The weights so far deal with censoring that was artificially inflicted on the data. Loss to follow-up is censoring that occurs in the
 data: a person moves away, leaves a health plan, or otherwise stops being observed before the horizon. The
 problem is common to all failure-time analyses, and cloning does not change it much, so this section is short.
 
