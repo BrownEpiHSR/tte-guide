@@ -1,10 +1,363 @@
 # Negative-control outcomes and empirical calibration {#sec-negative-controls}
 
-::: {.callout-warning}
-## Draft
-This chapter is a placeholder. Planned content:
+```{r}
+#| label: setup
+#| include: false
+# Every number comes from saved results (sim/nco_demo.R, sim/results/nco_demo/). Nothing is simulated when the book is
+# built. One dataset per setting: the results illustrate the method and do not measure its bias or coverage.
+library(data.table)
+nco_csv <- function(f) fread(here::here('sim', 'results', 'nco_demo', f))
+est <- nco_csv('estimates.csv')
+fit <- nco_csv('ec_fit.csv')
+cal <- nco_csv('ec_outcome.csv')
+loo <- nco_csv('ec_loo.csv')
+scl <- nco_csv('nco_scale.csv')
+adj <- nco_csv('nco_adjust.csv') # log risk ratios with less adjustment (sim/nco_adjust.R)
+adj[, `:=`(moved = full - crude, age_hidden = no_age - full)]
+f2 <- function(x) sprintf('%.2f', x)
+f3 <- function(x) sprintf('%.3f', x)
+ci <- function(e, lo, hi, f = f2) sprintf('%s (%s, %s)', f(e), f(lo), f(hi))
+cells <- c(
+  S2_shared = 'No hidden confounding (S2)',
+  S3_shared = 'Hidden confounding, shared by the controls (S3)',
+  S3_unshared = 'Hidden confounding, not shared (S3)'
+)
+main <- cal[outcome == 't_outcome']
+row_m <- function(k) main[cell == k]
+row_f <- function(k) fit[cell == k]
+sh <- row_m('S3_shared')
+un <- row_m('S3_unshared')
+s2 <- row_m('S2_shared')
+n_out <- function(k) loo[cell == k, sum(!covers)]
+scale_of <- function(k, m) scl[cell == k & measure == m]
+K <- fit$n[1]
+# claims made in the text
+stopifnot(
+  all(fit$converged), fit$n == K, all(loo[, sum(covers_cal), by = cell]$V1 == 9),
+  sh$hi < 1, sh$lo_cal < 1, sh$hi_cal > 1,                       # shared: the calibrated interval includes the truth
+  abs(log(un$rr_cal)) > abs(log(un$rr)), un$hi_cal < 1,          # unshared: further from the truth, which it excludes
+  s2$lo_cal < s2$truth_rr, s2$hi_cal > s2$truth_rr
+)
+# average over the controls, or the main outcome, in one S3 setting
+adj_mean <- function(k, v, main = FALSE) adj[cell == k & (outcome == 't_outcome') == main, mean(get(v))]
+stopifnot(
+  adj_mean('S3_shared', 'moved') > 0, adj_mean('S3_unshared', 'moved') > 0,      # both sets move the same way ...
+  adj_mean('S3_shared', 'moved') <= adj_mean('S3_unshared', 'moved'),             # ... the unsuitable set no less
+  adj_mean('S3_shared', 'full') < 0, adj_mean('S3_unshared', 'full') > 0          # but the remaining errors are opposite
+)
+```
 
-- Choosing negative-control outcomes
-- The null-distribution model (`f_ec_fit`, `f_ec_apply`)
-- The untestable exchangeability assumption
-:::
+A negative-control outcome is one that the treatment cannot affect. If an analysis finds an "effect" on it, something is wrong with
+the analysis, and the same thing may be wrong with the main result.
+
+This chapter shows how to use one negative control as a warning, and how a set of them can be used to adjust the main estimate.
+The first use is simple and widely applicable. The second, called empirical calibration, depends on an assumption that cannot be
+checked, and we show a case where it makes the answer worse.
+
+## One negative control: a warning
+
+The idea is old in laboratory science, and @lipsitch2010negctrl set out how it applies to observational studies. The diagrams show when
+it works. In each one, a hidden cause affects both starting treatment and the main outcome, so the main result is confounded.
+
+```{r}
+#| label: fig-dags
+#| echo: false
+#| fig-cap: 'When does a control outcome reveal hidden confounding? Orange arrows show what would create an apparent effect of treatment on the control outcome. The dashed arrow is the effect being studied, and the dashed box is not measured. Measured causes are left out because the analysis adjusts for them, and treatment is drawn as one box although it can start at any time.'
+#| fig-width: 7.2
+#| fig-height: 5
+#| fig-pos: 'H'
+# Node positions are shared by the four panels, so only the arrows differ. Orange arrows form the path that links
+# treatment to the control outcome although treatment does not affect it (or, in panel d, the effect itself).
+node <- data.frame(
+  id = c('H', 'T', 'Y', 'N', 'D'),
+  lab = c('Hidden\ncause', 'Treatment', 'Main\noutcome', 'Control\noutcome', 'Death'),
+  x = c(1, 1, 4.2, 4.2, 2.6), y = c(3, 1.2, 1.2, 3, 2.7),
+  hw = c(0.46, 0.56, 0.5, 0.5, 0.38), hh = c(0.36, 0.24, 0.36, 0.36, 0.24)
+)
+rownames(node) <- node$id
+draw_dag <- function(title, edges, show = c('H', 'T', 'Y', 'N')) {
+  plot(NA, xlim = c(0.4, 4.8), ylim = c(0.7, 3.45), asp = 1, axes = FALSE, xlab = '', ylab = '')
+  title(main = title, font.main = 1, cex.main = 1, adj = 0, line = 0.4)
+  for (e in edges) {
+    a <- node[e[1], ]
+    b <- node[e[2], ]
+    d <- c(b$x - a$x, b$y - a$y)
+    # leave each box at its edge, with a small gap
+    cut <- function(n) min((n$hw + 0.05) / max(abs(d[1]), 1e-9), (n$hh + 0.05) / max(abs(d[2]), 1e-9))
+    hot <- e[3] == 'path'
+    arrows(
+      a$x + cut(a) * d[1], a$y + cut(a) * d[2], b$x - cut(b) * d[1], b$y - cut(b) * d[2],
+      length = 0.08, lwd = if (hot) 2.4 else 1.2, col = if (hot) '#B35900' else 'grey40', lty = if (e[3] == 'question') 2 else 1
+    )
+  }
+  n <- node[show, ]
+  rect(n$x - n$hw, n$y - n$hh, n$x + n$hw, n$y + n$hh, border = 'black', lty = ifelse(n$id == 'H', 2, 1), col = 'white')
+  text(n$x, n$y, n$lab, cex = 0.95)
+}
+op <- par(mfrow = c(2, 2), mar = c(0.4, 0.4, 2, 0.4), cex = 0.85)
+base <- list(c('T', 'Y', 'question'), c('H', 'Y', 'plain'))
+draw_dag('a. Useful: the control shares the hidden cause', c(base, list(c('H', 'T', 'path'), c('H', 'N', 'path'))))
+draw_dag('b. No warning: the hidden cause is not shared', c(base, list(c('H', 'T', 'plain'))))
+draw_dag(
+  'c. Misleading: death links them',
+  list(c('T', 'Y', 'question'), c('H', 'Y', 'plain'), c('D', 'Y', 'plain'), c('H', 'T', 'path'), c('H', 'D', 'path'), c('D', 'N', 'path')),
+  show = c('H', 'T', 'Y', 'N', 'D')
+)
+draw_dag('d. Not a control: treatment affects it', c(base, list(c('H', 'T', 'plain'), c('H', 'N', 'plain'), c('T', 'N', 'path'))))
+par(op)
+```
+
+- **a. Useful.** The control shares the hidden cause, and treatment does not affect it. An apparent effect on the control reveals the
+  confounding.
+- **b. No warning.** The control does not share the hidden cause. It shows no effect, and the main result is still confounded. A
+  reassuring control can simply be the wrong control.
+- **c. Misleading.** The control does not share the hidden cause directly, but the hidden cause affects death, and death prevents the
+  control outcome. The control shows an apparent effect, which can even point the other way. We show an example below.
+- **d. Not a negative control.** Treatment affects the control outcome. An apparent effect may then be real.
+
+### Choosing a control
+
+@bots2026negctrl give step-by-step guidance on choosing, analysing and reporting negative controls. For the analyses in this book, we
+suggest these steps:
+
+1. **Name the hidden cause that worries you most.** Frailty and contact with health care are common examples. Without a named cause, you
+   cannot say what a control is meant to detect.
+2. **List outcomes that this cause affects and that treatment cannot affect.** Drug labels, published studies and lists of controls used by
+   others are good places to look. Write down why treatment could not plausibly affect each one.
+3. **Draw the diagram,** and include death if it competes with the outcome.
+4. **Prefer controls with the same *known* risk factors as the main outcome.** An outcome that is unrelated to the known confounders is
+   unlikely to share the unknown ones [@lipsitch2010negctrl]. The section on known confounders below shows how to check this, and what the
+   check cannot tell you.
+5. **Check that the control is common enough.** A rare outcome gives a wide interval, which cannot warn you of anything.
+6. **Fix the list, and what you will count as "no effect", before you see any results.**
+
+Do not choose controls because their *unadjusted* risk ratio looks like that of the main outcome. The unadjusted ratio for the main outcome
+mixes confounding with any real effect. If treatment works, matching on it selects controls with the wrong amount of confounding.
+
+### Reading the result
+
+Analyse the control exactly as you analyse the main outcome: the same people, strategies, weights, models and horizon. In this book's code,
+that means adding a column with the day of the control outcome, and listing it among the outcomes.
+
+| Control outcome | How to read it |
+|:--------------------------|:--------------------------------------------------------------|
+| No effect, narrow interval | Reassuring about the hidden causes that it shares, and only those |
+| Shifted the same way as the main result | The main result may be partly or wholly bias. Do not subtract one from the other by eye |
+| Shifted the other way | Something is wrong, but it may not be the same problem. If death competes, compare the net risk |
+| Wide interval | No information, whatever the estimate |
+
+**The pattern to hope for** is a clear effect on the main outcome and none on the controls. It is good support for the main result when four
+things are true: the controls were chosen in advance, they plausibly share the hidden cause, their intervals are narrow, and treatment
+cannot affect them. It is not proof. A control can also show no effect because two biases cancel, or because it misses one of the hidden
+causes [@bots2026negctrl].
+
+A control that does show an effect tells you that something is wrong, but not what. The size of its error is generally not the size of the
+error in the main result [@lipsitch2010negctrl].
+
+All-cause death can play this role when treatment cannot affect it (@sec-bias-analysis).
+
+## Several negative controls
+
+One control can be off by chance, or because of something peculiar to it. A set of controls shows the typical error of the analysis and
+how much it varies.
+
+We simulated `r K` control outcomes, none of them affected by treatment, in three settings. In the first there is no hidden confounding.
+In the other two, a hidden variable affects both starting treatment and the main outcome, as in scenario S3 (@sec-sim-data), and treatment
+has no effect. These two differ in one respect only: whether the hidden variable also affects the control outcomes.
+
+```{r}
+#| label: fig-controls
+#| echo: false
+#| fig-cap: 'Risk ratios at day 1080 for ten negative-control outcomes (grey), and for the main outcome before and after calibration. Bars are 95% intervals. The solid line marks no effect, which is the truth for every control. The diamond marks the true risk ratio of the main outcome. One simulated dataset of 20,000 people per panel.'
+#| fig-width: 7.5
+#| fig-height: 4.1
+#| fig-pos: 'H'
+op <- par(mfrow = c(1, 3), mar = c(4.2, 0.6, 3.4, 0.6), oma = c(0, 7.2, 0, 0), cex = 0.8)
+xl <- range(loo$lo, loo$hi, main$lo_cal, main$hi_cal)
+y_ctrl <- seq(12.5, by = -0.75, length.out = K)
+y_main <- c(before = 3.6, after = 2.2)
+ttl <- c('No hidden\nconfounding (S2)', 'Confounder shared\nby the controls (S3)', 'Confounder not shared\nby the controls (S3)')
+for (j in seq_along(cells)) {
+  k <- names(cells)[j]
+  g <- loo[cell == k][order(-rr)]
+  m <- row_m(k)
+  plot(NA, xlim = xl, ylim = c(1.4, 13), log = 'x', bty = 'n', yaxt = 'n', xaxt = 'n', xlab = 'Risk ratio (log scale)', ylab = '')
+  title(main = ttl[j], font.main = 1, cex.main = 1.05, line = 0.8)
+  axis(1, at = c(0.8, 0.9, 1, 1.1, 1.2), labels = c('0.8', '0.9', '1', '1.1', '1.2'))
+  segments(1, 1.4, 1, 13)
+  segments(g$lo, y_ctrl, g$hi, y_ctrl, col = 'grey45')
+  points(g$rr, y_ctrl, pch = 16, col = 'grey45', cex = 0.9)
+  segments(c(m$lo, m$lo_cal), y_main, c(m$hi, m$hi_cal), y_main, lwd = 2, col = c('black', '#0072B2'))
+  points(c(m$rr, m$rr_cal), y_main, pch = c(15, 17), col = c('black', '#0072B2'), cex = 1.2)
+  points(rep(m$truth_rr, 2), y_main - 0.55, pch = 5, cex = 0.9)
+  if (j == 1) {
+    mtext('Ten negative\ncontrols', side = 2, at = mean(y_ctrl), las = 1, line = 0.4, cex = 0.8)
+    mtext('Main outcome', side = 2, at = y_main[['before']], las = 1, line = 0.4, cex = 0.8)
+    mtext('Main outcome,\ncalibrated', side = 2, at = y_main[['after']], las = 1, line = 0.4, cex = 0.8, col = '#0072B2')
+  }
+}
+par(op)
+```
+
+- **No hidden confounding:** the controls scatter around one. `r n_out('S2_shared')` of `r K` intervals excludes it.
+- **Shared confounding:** the controls are shifted the same way as the main outcome, toward a false benefit.
+  `r n_out('S3_shared')` of `r K` intervals exclude one. This is a clear warning.
+- **Confounding that is not shared:** `r n_out('S3_unshared')` of `r K` intervals exclude one, but most of the controls are shifted the
+  *other* way. We return to this below.
+
+## A check with known confounders
+
+Whether a control shares a hidden cause cannot be tested directly. Methods that try to assess it from the data have been
+proposed [@bots2026negctrl], but we have not evaluated them. You can test whether it behaves like the main outcome for the
+confounders that you *did* measure. We suggest two versions. Both are practical suggestions of ours: they follow from the advice
+to match on known risk factors, but we have not found them tested in the literature.
+
+- **How far does each estimate move?** Compare the log risk ratio before and after adjusting for the measured confounders, for each control and
+  for the main outcome. Compare the *movement*, not the unadjusted values.
+- **A rehearsal.** Leave out one strong measured confounder, as if it had not been recorded. Do the controls move in the same direction as the
+  main outcome? If they do not, they would have failed to reveal that confounder.
+
+The table applies both to the two S3 settings, where the hidden variable was shared by one set of controls and not by the other.
+
+```{r}
+#| label: known-confounders-table
+#| echo: false
+rows <- list(c('S3_shared', TRUE), c('S3_shared', FALSE), c('S3_unshared', FALSE))
+kt <- rbindlist(lapply(rows, function(r) {
+  g <- function(v) sprintf('%+.3f', adj_mean(r[1], v, as.logical(r[2])))
+  data.table(g('moved'), g('age_hidden'), g('full'))
+}))
+knitr::kable(
+  cbind(c('Main outcome', 'Controls that share the hidden confounder', 'Controls that do not'), kt),
+  align = c('l', 'r', 'r', 'r'),
+  col.names = c('', 'Movement with adjustment', 'Movement when age is hidden', 'Error that remains'),
+  caption = 'Log risk ratios in S3, where the truth is zero (averages over ten controls). One simulated dataset per set of controls.'
+)
+```
+
+Both sets of controls passed. They moved in the same direction as the main outcome, though less far, and the unsuitable set moved no less
+than the suitable one. Yet the errors that remained after adjustment pointed in opposite directions.
+
+So the check can *rule out* a poor control, one that ignores the known confounders. It cannot *confirm* a good one, because it says nothing
+about the hidden cause. That judgement has to come from the diagram and from subject knowledge. Individual controls also move erratically, so
+look at the set and not at single values.
+
+## Calibration: using the controls to adjust the estimate
+
+Empirical calibration goes a step further. It treats the errors seen in the controls as a sample of the errors that this analysis makes,
+and adjusts the main result for them [@schuemie2014calibration; @schuemie2018cicalibration].
+
+Let $\hat\theta_j$ be the log risk ratio for control $j$, and $s_j$ its standard error. The true value is zero, so anything beyond chance is
+systematic error. The model takes the systematic errors to be normal, with mean $\mu$ and standard deviation $\tau$:
+
+$$
+\hat\theta_j \sim N\left(\mu,\ s_j^2 + \tau^2\right).
+$$
+
+$\mu$ is the typical error, and $\tau$ is how much the error varies from one outcome to another. For the main outcome, with log risk ratio
+$\hat\theta$ and standard error $s$, the calibrated estimate is $\hat\theta - \hat\mu$, with standard error $\sqrt{s^2 + \hat\tau^2}$.
+Calibration therefore *shifts* the estimate and *widens* its interval.
+
+```{r}
+#| label: calibrate
+#| eval: false
+fit <- f_ec_fit(log(rr_controls), se_controls)         # mu and tau from the negative controls
+f_ec_apply(log(rr_main), se_main, fit)                 # calibrated risk ratio and interval
+```
+
+The standard error of each log risk ratio is the standard deviation of its bootstrap replicates (@sec-bootstrap).
+
+```{r}
+#| label: calibration-table
+#| echo: false
+#| tbl-colwidths: [30, 12, 12, 19, 19, 8]
+knitr::kable(
+  merge(main, fit[, .(cell, mu, tau)], by = 'cell')[match(names(cells), cell), .(
+    cells[cell], f3(mu), f3(tau), ci(rr, lo, hi), ci(rr_cal, lo_cal, hi_cal), f2(truth_rr)
+  )],
+  align = c('l', 'r', 'r', 'c', 'c', 'r'),
+  col.names = c('Setting', 'Typical error', 'Spread', 'Before', 'After', 'Truth'),
+  caption = 'Risk ratio of the main outcome before and after calibration (95% intervals). Error and spread are on the log scale.'
+)
+```
+
+### When it helped
+
+With shared confounding, the uncalibrated interval excluded the truth: `r ci(sh$rr, sh$lo, sh$hi)`, when treatment had no
+effect. After calibration it was `r ci(sh$rr_cal, sh$lo_cal, sh$hi_cal)`, which includes it. The controls carried a similar
+error to the main outcome, so removing their average error helped. The match was not exact: the controls' error was somewhat
+larger, so calibration went slightly past the truth.
+
+With no hidden confounding, there was little to correct. The estimate barely moved, and the interval became slightly wider.
+
+### When it did harm
+
+When the controls did not share the confounder, calibration moved the estimate *further* from the truth, from `r f2(un$rr)` to
+`r f2(un$rr_cal)`. The calibrated interval, `r f2(un$lo_cal)` to `r f2(un$hi_cal)`, still excluded it.
+
+The reason is worth understanding, because it is specific to outcomes that compete with death (panel c of the diagrams). The hidden variable had, on average, no
+effect on these controls. It did affect death. People in the deadline arm therefore wrongly appeared to live longer, which gave them more
+time to have *any* outcome, including the controls. That pushed the controls' risk ratios up, and calibration "corrected" the main result
+in the wrong direction.
+
+One comparison supports this explanation. For these controls, the average log risk ratio was
+`r f3(scale_of('S3_unshared', 'cif')$mean_logrr)` (standard error `r f3(scale_of('S3_unshared', 'cif')$se)`) for the cumulative
+incidence. The net risk removes the effect of competing death. It is a different estimand (@sec-cif), used here only to find the
+source of the shift. For the net risk, the average was `r f3(scale_of('S3_unshared', 'net')$mean_logrr)`
+(`r f3(scale_of('S3_unshared', 'net')$se)`), close to zero.
+
+### The usual check did not notice
+
+A standard check leaves out each control in turn, calibrates it with the others, and counts how often its interval includes one. Here the
+count was 9 of `r K` in all three settings, including the one where calibration did harm. The check tests the controls against each other.
+It cannot test whether they resemble the main outcome.
+
+## An open disagreement
+
+Whether calibration should be used routinely is disputed, and the published exchange is worth reading.
+
+- @gruber2016calibration showed by simulation that when the controls have different biases from the main outcome, calibration can produce
+  *more* false positives than no calibration. It also misses more true effects.
+- @schuemie2016calibration replied that the failing simulation was unrealistic, because its controls were all strongly biased in nearly the
+  same way. In their view the controls need not share the same confounders. Their errors need only come from the same general distribution.
+  They accept that more true effects will be missed.
+- @hwang2022calibration, in an independent simulation, found that calibration greatly improved interval coverage when the
+  controls shared the unmeasured confounder, and hardly at all when they did not. Their main analysis also used positive
+  controls, which our code does not. For unmeasured confounding, using negative controls only changed coverage by less than 0.1.
+
+Our example agrees with the last finding, but it is a single dataset for each setting.
+
+## What is not established
+
+- **Calibration after clone-censor-weight.** We have not found a published study of it. Running the whole pipeline for each control follows
+  the general advice to analyse controls exactly like the main outcome.
+- **Controls from the same people.** The model treats the controls as independent. Ours share people and weights. In this example, their
+  estimates were only weakly correlated across bootstrap replicates (median `r f2(max(abs(fit$cor_median)))` or less).
+- **The same error at every effect size.** With negative controls only, the method assumes that the error does not depend on how large the
+  true effect is. @schuemie2018cicalibration add simulated *positive* controls to avoid this assumption, and our code does not. Our
+  intervals are therefore on firmer ground when the true effect is close to none.
+- **Few controls.** @schuemie2018cicalibration used 50 and suggest that about 30 may be enough. We used `r K` to show the idea. The
+  calculation also treats $\hat\mu$ and $\hat\tau$ as if they were known exactly, which understates the uncertainty when there are few.
+
+## What to do in practice
+
+1. **Choose the controls before looking at results,** following the steps above, and draw the diagram.
+2. **Say which hidden cause each control shares with the main outcome.** This matters more than the number of controls.
+3. **Check them against the known confounders,** to rule out poor ones.
+4. **Analyse them exactly like the main outcome.** This includes the method for the standard errors, because calibration compares them.
+5. **Report all of them,** not only the reassuring ones.
+6. **Use them as a warning first.** If they show large errors, look for a flaw in the design before adjusting for it.
+7. **If death competes with the outcome, report the controls' net risk too,** labelled as a different estimand. A shift in
+   cumulative incidence that disappears in the net risk points to a difference in death, not in the controls themselves.
+8. **If you calibrate, show the result before and after,** with the assumption stated next to it. Do not report the calibrated result alone.
+
+## Summary
+
+- A negative-control outcome cannot be affected by treatment, so an apparent effect on it is a warning.
+- A control is useful only for the hidden causes that it shares with the main outcome. Draw the diagram, and include death.
+- A main effect with null controls is good support if the controls were well chosen, chosen in advance, and precise. It is not proof.
+- Similar behaviour with known confounders can rule out a poor control. It cannot confirm a good one.
+- Calibration shifts and widens the main interval by the errors seen in the controls. It helped when the controls shared the confounder, and
+  did harm when they did not.
+- When death competes, bias in death can shift controls that the hidden variable does not affect.
+- Leaving controls out one at a time does not reveal unsuitable controls.

@@ -61,6 +61,8 @@
     cache key `6a0222a839b9`). New `sim/nco_demo.R`: empirical calibration with ten simulated negative controls
   - Fixed `f_ec_fit()`: it could stop before the best fit and still report convergence, which can make calibrated intervals too narrow.
     No published result used the old version (worked example identical, cache key `124aae772925`)
+  - New chapter: ch. 14 (negative-control outcomes and empirical calibration), with a check of controls against known confounders
+    (`sim/nco_adjust.R`); ch. 15, ch. 16 and appendix B updated to match (no estimate changes)
 
 ## Version 0.1 06/16/2026
   - Switch to BrownEpiHSR github

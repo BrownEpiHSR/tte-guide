@@ -138,8 +138,9 @@ estimates stay near zero. When both are present, the bias grows with each. In th
 effect larger than the real effect in the worked example.
 
 The bias in the outcome is smaller than the bias in death. The simulation gives $V$ a somewhat larger effect on death, and death is
-much more common than the outcome. Competing death probably plays a part too, though we did not test this. If people in the deadline
-arm wrongly appear to live longer, they also appear to have more time to have the outcome, which would hide part of the bias.
+much more common than the outcome. Competing death probably plays a part too; the negative controls in @sec-negative-controls point
+the same way. If people in the deadline arm wrongly appear to live longer, they also appear to have more time to have the outcome,
+which would hide part of the bias.
 
 ## The E-value
 
