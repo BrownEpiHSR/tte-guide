@@ -55,6 +55,8 @@
   - New function `f_evalue()` (E-value for a risk ratio and its interval)
   - Simulations with unmeasured confounding in `sim/`: scenario S3 on one dataset (`s3_demo.R`) and over 200 datasets
     (`mc_pilot.R`, design `s3`), and a grid of confounder strengths (`bias_grid.R`)
+  - New chapter: ch. 15 (unmeasured confounding and bias analysis); ch. 16 adds treating the E-value as a test, and appendix B
+    lists `f_evalue()` (no estimate changes)
 
 ## Version 0.1 06/16/2026
   - Switch to BrownEpiHSR github

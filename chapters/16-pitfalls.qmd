@@ -133,6 +133,9 @@ new, empty folder after every change (@sec-computation). *Review only.*
 **Reading good balance as proof of no confounding.** Balance covers only the covariates in the model. It says nothing
 about those that were not measured (@sec-diagnostics, @sec-bias-analysis). *Review only.*
 
+**Treating the E-value as a test.** It says how strong a hidden confounder would have to be, not whether there is one. In our
+simulations, a real effect and a result that was only bias had similar E-values (@sec-bias-analysis). *Review only.*
+
 **Calling a method "validated" after one simulated dataset.** One dataset can reveal a gross error, but not a small bias
 or poor interval coverage. Those need many datasets, and the answer holds only for the scenarios simulated
 (@sec-pipeline). *Review only.*

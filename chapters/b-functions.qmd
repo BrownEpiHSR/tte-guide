@@ -12,3 +12,4 @@ This chapter is a placeholder. Planned content:
 | Section | Functions | Use |
 |---|---|---|
 | 9 | `f_ec_fit`, `f_ec_apply` | Empirical calibration against negative-control outcomes (Schuemie et al. 2014 null model, written out so each step is auditable). Assumes the outcome's systematic error is exchangeable with the negative controls', which cannot be tested. |
+| 10 | `f_evalue` | E-value for a risk ratio and for its interval limit closest to one (VanderWeele and Ding 2017). Covers unmeasured confounding only. |

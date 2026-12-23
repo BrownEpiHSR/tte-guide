@@ -1,10 +1,281 @@
 # Unmeasured confounding and bias analysis {#sec-bias-analysis}
 
-::: {.callout-warning}
-## Draft
-This chapter is a placeholder. Planned content:
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+source(here::here('chapters', '_example-settings.R'))
+knitr::read_chunk(here::here('chapters', '_example-build.R'))
+```
 
-- What the unmeasured-confounding scenario shows
-- E-values and related approaches
-- Using the all-cause death result as a signal of residual confounding
-:::
+```{r}
+#| label: pipeline
+#| include: false
+#| ref.label: !expr c('data', 'panels-all', 'estimate-one', 'bootstrap', 'contrasts')
+```
+
+```{r}
+#| label: saved-results
+#| include: false
+# Simulation results with an unmeasured confounder. Nothing is simulated when the book is built.
+#   s3_demo/estimates.csv  one dataset of scenario S3 (sim/s3_demo.R)
+#   s3_summary.csv         many datasets of S3 (sim/mc_pilot.R, design s3)
+#   bias_grid.csv          a grid of confounder strengths (sim/bias_grid.R)
+#   pilot500_poisson_summary.csv  S1 and S2, no unmeasured confounding (the same default analysis)
+sim_csv <- function(...) data.table::fread(here::here('sim', 'results', ...))
+one <- sim_csv('s3_demo', 'estimates.csv')
+mc <- sim_csv('s3_summary.csv')
+grid <- sim_csv('bias_grid.csv')
+pilot <- sim_csv('pilot500_poisson_summary.csv')
+f3 <- function(x) sprintf('%.3f', x)
+f2 <- function(x) sprintf('%.2f', x)
+one_y <- one[outcome == 't_outcome']
+one_d <- one[outcome == 't_death']
+mc_row <- function(o, r) mc[outcome == o & run_id == r]
+mc_y <- mc_row('t_outcome', 'notrunc')
+mc_d <- mc_row('t_death', 'notrunc')
+real_rd <- pilot[scenario == 'S2_protective' & outcome == 't_outcome', truth_end]
+main <- res[outcome == 't_outcome' & measure == 'cif' & t_int_end == i_study$horizon]
+s3_par <- scen[['S3_null_U_confound']]
+# claims made in the text
+stopifnot(
+  scenario == 'S2_protective',
+  one_y$rd_hi < 0, one_d$rd_hi < 0,                    # both S3 intervals miss the true value, zero
+  one$truth_rd == 0, mc$truth_end == 0,
+  abs(mc_row('t_outcome', 'noipcw')$mean_rd - mc_y$mean_rd) < 0.001 # weights do not remove the bias
+)
+```
+
+Every estimate in this book rests on an assumption that the data cannot check: that the measured covariates explain why
+some people start treatment and others do not. If something unmeasured affects both starting and the outcome, the analysis is
+biased, even when every step is done correctly.
+
+This chapter shows what that bias looks like when we know the truth, how to judge how much confounding a result could
+withstand, and how an outcome that treatment should not affect can give a warning. None of these tools removes the bias.
+
+## What the bias looks like
+
+Scenario S3 (@sec-sim-data) has a treatment with no effect on the outcome or on death. It also has a hidden variable $V$, which
+the analyst never sees. People with a higher $V$ start treatment less often, and have the outcome and die more often. Per
+standard deviation of $V$, the rate of starting is multiplied by `r f2(exp(s3_par$aU))`, the outcome hazard by
+`r f2(exp(s3_par$dU))` and the death hazard by `r f2(exp(s3_par$mU))`.
+
+The correct risk difference is zero. Analysed exactly as in @sec-pipeline, one dataset of
+`r formatC(one_y$n_people, format = 'd', big.mark = ',')` people gives:
+
+```{r}
+#| label: s3-one-table
+#| echo: false
+ci <- function(est, lo, hi, f) sprintf('%s (%s, %s)', f(est), f(lo), f(hi))
+knitr::kable(
+  one[, .(
+    c(t_outcome = 'Outcome', t_death = 'All-cause death')[outcome],
+    ci(rd, rd_lo, rd_hi, f3),
+    ci(rr, rr_lo, rr_hi, f2)
+  )],
+  align = c('l', 'c', 'c'),
+  col.names = c('Analysis', 'Risk difference (95% interval)', 'Risk ratio (95% interval)'),
+  caption = sprintf('One simulated dataset in which treatment has no effect (%d bootstrap replicates)', one_y$n_rep)
+)
+```
+
+The treatment looks protective, and both intervals exclude the correct answer. This is not bad luck. Over `r mc_y$n_rep` simulated
+datasets, the average risk difference for the outcome was `r f3(mc_y$mean_rd)`. For comparison, the *real* effect in the worked
+example is `r f3(real_rd)`, so bias alone produced a result about `r round(100 * mc_y$mean_rd / real_rd)`% as large.
+
+Three points follow.
+
+- **The censoring weights do not help.** Without them, the average was `r f3(mc_row('t_outcome', 'noipcw')$mean_rd)`, almost the same.
+  Weights use only what was measured.
+- **The interval does not warn you.** It describes sampling error, not bias. A larger study would give a narrower interval around the
+  wrong answer.
+- **Balance does not warn you.** A balance table shows only the covariates that were measured (@sec-diagnostics).
+
+## How strong does the confounder have to be?
+
+The figure repeats the analysis for hidden variables of different strengths. Treatment still has no effect, so any distance from
+zero is bias.
+
+```{r}
+#| label: fig-bias-grid
+#| echo: false
+#| fig-cap: !expr sprintf('Bias from a hidden confounder when treatment has no effect. Each point is the mean risk difference over %d simulated datasets of 20,000 people; bars are 95%% Monte Carlo intervals. Each line is one strength of the link between the confounder and starting treatment, given as the rate ratio per standard deviation. The dashed line on the left is the real effect in the worked example (S2). The vertical scales differ.', grid$n_rep[1])
+#| fig-width: 7.5
+#| fig-height: 3.9
+#| fig-pos: 'H'
+op <- par(mfrow = c(1, 2), mar = c(4.6, 4.4, 2, 3.6), las = 1, cex = 0.85)
+lev <- sort(unique(grid$aU), decreasing = TRUE)
+pch_v <- c(1, 15, 17, 19)
+lty_v <- c(3, 1, 1, 1)
+col_v <- c('grey45', '#0072B2', '#B35900', 'black')
+for (o in c('t_outcome', 't_death')) {
+  g <- grid[outcome == o]
+  g[, x := exp(if (o == 't_outcome') dU else mU)]
+  low <- min(g$mean_rd - 2 * g$mcse_rd)
+  plot(NA, xlim = range(g$x) + c(-0.04, 0.04) * diff(range(g$x)), ylim = c(1.06 * low, -0.12 * low), bty = 'l', ylab = '',
+       xlab = sprintf('Hazard ratio of the confounder\nfor %s, per SD', c(t_outcome = 'the outcome', t_death = 'death')[o]),
+       main = c(t_outcome = 'Outcome', t_death = 'All-cause death')[o], font.main = 1, cex.main = 1, mgp = c(3.4, 0.7, 0))
+  title(ylab = 'Mean risk difference (truth: 0)', line = 3.5)
+  segments(par('usr')[1], 0, max(g$x), 0, col = 'grey70') # stops short of the line labels
+  if (o == 't_outcome') {
+    abline(h = real_rd, lty = 2)
+    text(1, real_rd - 0.0008, 'real effect in S2', adj = c(0, 1), cex = 0.85)
+  }
+  for (j in seq_along(lev)) {
+    h <- g[aU == lev[j]][order(x)]
+    lines(h$x, h$mean_rd, lty = lty_v[j], col = col_v[j], lwd = 1.5)
+    segments(h$x, h$mean_rd - 1.96 * h$mcse_rd, h$x, h$mean_rd + 1.96 * h$mcse_rd, col = col_v[j])
+    points(h$x, h$mean_rd, pch = pch_v[j], col = col_v[j])
+    text(max(h$x), h$mean_rd[nrow(h)], f2(exp(lev[j])), pos = 4, offset = 0.8, col = col_v[j], xpd = NA)
+  }
+  mtext('Rate ratio\nfor starting', side = 4, line = 0.3, at = -0.12 * low, cex = 0.7, las = 1, adj = 0)
+}
+par(op)
+```
+
+A hidden variable causes bias only when it affects *both* starting treatment and the outcome. When either link is missing, the
+estimates stay near zero. When both are present, the bias grows with each. In this simulation, the strongest combination gave a false
+effect larger than the real effect in the worked example.
+
+The bias in the outcome is smaller than the bias in death. The simulation gives $V$ a somewhat larger effect on death, and death is
+much more common than the outcome. Competing death probably plays a part too, though we did not test this. If people in the deadline
+arm wrongly appear to live longer, they also appear to have more time to have the outcome, which would hide part of the bias.
+
+## The E-value
+
+In a real study, nobody knows how strong the hidden confounding is. The E-value turns the question round: how strong would it *have to
+be* to explain the result [@vanderweele2017evalue]?
+
+It is the smallest risk ratio that a hidden confounder would need with both the treatment and the outcome, on top of the measured
+covariates, to account for an observed risk ratio when there is no real effect. For a risk ratio $\text{RR} \ge 1$,
+
+$$
+E = \text{RR} + \sqrt{\text{RR}\,(\text{RR} - 1)},
+$$
+
+and a risk ratio below one is inverted first. The same formula applied to the interval limit closest to one shows how much
+confounding would move the interval to include no effect. If the interval already includes one, that E-value is one. `f_evalue()` gives
+both:
+
+```{r}
+#| label: evalue
+# main: the primary result of the worked example; one_y: the S3 dataset above (risk ratio and its interval)
+ev_real <- f_evalue(main$rr, main$rr_lo, main$rr_hi)
+ev_s3 <- f_evalue(one_y$rr, one_y$rr_lo, one_y$rr_hi)
+```
+
+```{r}
+#| label: evalue-table
+#| echo: false
+knitr::kable(
+  data.frame(
+    analysis = c('Worked example: real effect', 'S3: no effect, only bias'),
+    rr = c(ci(main$rr, main$rr_lo, main$rr_hi, f2), ci(one_y$rr, one_y$rr_lo, one_y$rr_hi, f2)),
+    rbind(ev_real, ev_s3)
+  ),
+  digits = 2,
+  align = c('l', 'c', 'c', 'c'),
+  col.names = c('Analysis', 'Risk ratio (95% interval)', 'E-value, estimate', 'E-value, interval limit'),
+  caption = 'E-values for the day-1080 risk ratio of the outcome'
+)
+```
+
+```{r}
+#| label: evalue-numbers
+#| include: false
+bias_B <- function(eu, ud) eu * ud / (eu + ud - 1)
+B15 <- bias_B(1.5, 1.5)
+stopifnot(ev_real$evalue_est - ev_s3$evalue_est < 0.25, main$rr < 1, abs(main$rr * B15 - 1) < 0.05)
+```
+
+The first analysis has a real effect, and the second has none. Their E-values are `r f2(ev_real$evalue_est)` and
+`r f2(ev_s3$evalue_est)`. **An E-value cannot tell you which kind of result you have.** It tells you how much confounding would be
+enough, and then you must judge whether that much is plausible.
+
+### Using it well
+
+- **Compare it with something real.** A useful benchmark is a strong confounder that you *did* measure. The authors
+  suggest working out an equivalent value for each measured covariate, as if it had been left out.
+- **Do not use a cut-off.** The authors propose none. A small E-value means that the evidence is easily explained away, not that there is
+  no effect.
+- **Do not read values slightly above one as reassuring.** The formula rises steeply near one: a risk ratio of 1.01 already has an
+  E-value of `r f2(f_evalue(1.01)$evalue_est)`.
+- **Remember what it leaves out.** It covers unmeasured confounding only. It says nothing about selection, measurement error or a wrong
+  model.
+
+### What is not established
+
+The E-value was developed for comparing treated with untreated people. Here it is applied to two *strategies* that differ in whether and
+when people start, with death as a competing event. We have not found a published justification for that use. We offer it as a rough
+guide, for two reasons:
+
+- "The confounder's link with treatment" has no single meaning when treatment can start on any day of the grace period.
+- Everyone follows both strategies for part of the early period, which pulls the risk ratio at the horizon toward one
+  (@sec-estimands). The E-value is pulled down with it.
+
+The strengths in the figure above cannot be compared directly with an E-value either. They are given per standard deviation of $V$,
+while an E-value refers to the largest difference between any two levels of the confounder.
+
+## Asking about a specific confounder
+
+If you can name a likely confounder, you can ask a sharper question. Suppose that its risk ratio is $\text{RR}_{EU}$ with treatment and
+$\text{RR}_{UD}$ with the outcome. The most that it could change the estimate is the factor [@vanderweele2017evalue]
+
+$$
+B = \frac{\text{RR}_{EU}\,\text{RR}_{UD}}{\text{RR}_{EU} + \text{RR}_{UD} - 1}.
+$$
+
+A protective risk ratio is multiplied by $B$, and a harmful one is divided by it. In the worked example the risk ratio is
+`r f2(main$rr)`. A confounder with a risk ratio of 1.5 for each link has $B = `r f3(B15)`$, which could move the estimate to
+`r f2(main$rr * B15)`: almost no effect. This is the most that such a confounder could do, not what it would do. The caution above about
+strategies applies here too.
+
+## Death as a warning sign
+
+In many studies, treatment has no plausible way to affect death from all causes within the study period. A clear "effect" on death is
+then a sign that the people who start treatment differ in ways the analysis has not captured.
+
+```{r}
+#| label: death-table
+#| echo: false
+s_lab <- c(S1_null = 'S1: no effect, all confounders measured', S2_protective = 'S2: real effect, all confounders measured')
+dd <- rbind(
+  pilot[outcome == 't_death', .(s_lab[scenario], mean_rd, mcse_bias)],
+  mc_d[, .('S3: no effect, hidden confounder', mean_rd, mcse_bias)],
+  use.names = FALSE
+)
+knitr::kable(
+  dd[, .(V1, sprintf('%.4f', mean_rd), sprintf('%.4f', mcse_bias))],
+  align = c('l', 'r', 'r'),
+  col.names = c('Scenario', 'Mean risk difference for death', 'Monte Carlo standard error'),
+  caption = 'All-cause death, which treatment never affects in these simulations'
+)
+```
+
+Death gave a clear signal in S3 and almost none in S1 and S2. Three cautions apply before relying on it in real data.
+
+- **Treatment must truly not affect death.** If it might, a difference in death could be real.
+- **The hidden variable must affect death.** One that affects only the outcome of interest would not show here.
+- **The size of the signal does not carry over.** Death was biased far more than the outcome in S3, because of how the simulation was
+  built. A difference in death says that something is wrong, not how wrong the main result is.
+
+Death is one example of a negative-control outcome. @sec-negative-controls covers these more generally, and shows how several can be
+used together.
+
+## What to do in practice
+
+1. **Before the analysis, list the likely unmeasured confounders.** Say for each which way it would push the result.
+2. **Look for better measurement first.** Adjusting for a proxy recorded before treatment can reduce bias. A sensitivity
+   analysis only describes it.
+3. **Report the E-value for the estimate and for the interval limit,** beside a strong measured confounder for scale.
+4. **For each confounder that you can name,** state how strong it would have to be, and whether that is plausible.
+5. **Report all-cause death, or another outcome that treatment should not affect,** analysed in exactly the same way.
+6. **Say plainly what remains.** If a plausible confounder could explain the result, the conclusion should say so.
+
+## Summary
+
+- Unmeasured confounding can produce a convincing false effect. Weights, narrow intervals and good balance do not reveal it.
+- Bias needs a variable that affects both starting treatment and the outcome, and it grows with both links.
+- The E-value says how strong hidden confounding would have to be. It does not say whether it is there.
+- Applying the E-value to treatment strategies with a competing event is our extension, not an established use.
+- An effect on an outcome that treatment cannot plausibly change is a warning sign.
