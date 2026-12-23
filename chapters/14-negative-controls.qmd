@@ -206,8 +206,7 @@ par(op)
 
 ## A check with known confounders
 
-Whether a control shares a hidden cause cannot be tested directly. Methods that try to assess it from the data have been
-proposed [@bots2026negctrl], but we have not evaluated them. You can test whether it behaves like the main outcome for the
+Whether a control shares a hidden cause is an untestable assumption due to unmeasured data and causal assumptions needed. However, you can test whether it behaves like the main outcome for the
 confounders that you *did* measure. We suggest two versions. Both are practical suggestions of ours: they follow from the advice
 to match on known risk factors, but we have not found them tested in the literature.
 
@@ -328,12 +327,12 @@ Our example agrees with the last finding, but it is a single dataset for each se
 
 ## What is not established
 
-- **Calibration after clone-censor-weight.** We have not found a published study of it. Running the whole pipeline for each control follows
+- **Calibration after clone-censor-weight.** We are not currently aware of a rigorous NCO evaluation in this setting. Running the whole pipeline for each control follows
   the general advice to analyse controls exactly like the main outcome.
 - **Controls from the same people.** The model treats the controls as independent. Ours share people and weights. In this example, their
   estimates were only weakly correlated across bootstrap replicates (median `r f2(max(abs(fit$cor_median)))` or less).
 - **The same error at every effect size.** With negative controls only, the method assumes that the error does not depend on how large the
-  true effect is. @schuemie2018cicalibration add simulated *positive* controls to avoid this assumption, and our code does not. Our
+  true effect is. @schuemie2018cicalibration add simulated *positive* controls to avoid this assumption, and we haven't employed this here. Our
   intervals are therefore on firmer ground when the true effect is close to none.
 - **Few controls.** @schuemie2018cicalibration used 50 and suggest that about 30 may be enough. We used `r K` to show the idea. The
   calculation also treats $\hat\mu$ and $\hat\tau$ as if they were known exactly, which understates the uncertainty when there are few.
