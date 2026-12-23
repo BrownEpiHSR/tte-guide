@@ -92,8 +92,8 @@ The equivalence between the Poisson and piecewise-exponential likelihoods descri
 unweighted data. We use the same form with estimated weights that change over time, a step for which we have
 not found a published proof; the simulations in this book check it only in simple settings (@sec-sim-data).
 
-Models are fitted with `fastglm`, which is much faster than `glm()` on panels with millions of records
-(@sec-computation). Each fit records whether it converged, whether the design matrix had full rank, and
+Models are fitted with `fastglm`, which was about one and a half times as fast as R's own `glm.fit()` on a
+panel with over a million records (@sec-computation). Each fit records whether it converged, whether the design matrix had full rank, and
 which terms, if any, were aliased; @sec-diagnostics shows these flags.
 
 ## Why baseline covariates only

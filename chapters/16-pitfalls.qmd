@@ -118,11 +118,16 @@ from one replicate to the next. *Extra check.*
 
 **Ignoring failed replicates.** Replicates that fail usually do so where data are sparse, so dropping them quietly can
 move the interval. Report how many failed, and in which arm (@sec-diagnostics). *Diagnostic:* `f_rep_counts()`. It
-counts the replicates that returned a result, not whether every model in them converged.
+counts the replicates that returned a result, not whether every model in them converged. Running the bootstrap again
+does not retry a replicate that failed in only one arm (@sec-computation).
 
 **Results that change with the number of processors.** Set the random seed from the replicate number, not from the
 worker that happens to run it (@sec-bootstrap). To check, run several replicates with one worker and again with
 several workers, and compare them replicate by replicate. *Extra check.*
+
+**Reusing old checkpoints after a change.** The bootstrap skips any replicate that already has a file. It does not check
+that the file came from the current data, settings or code, so old and new results can be mixed without any message. Use a
+new, empty folder after every change (@sec-computation). *Review only.*
 
 ## Interpretation and reporting
 
@@ -181,3 +186,4 @@ Before trusting a CCW result, answer these questions. A "no" or "not sure" point
 12. Does each person carry one bootstrap weight across all clones and records?
 13. Are the weights and models estimated again in every replicate, and are failures reported?
 14. Is unmeasured confounding addressed by something other than a balance table?
+15. Were all bootstrap replicates produced by the current data, settings and code?

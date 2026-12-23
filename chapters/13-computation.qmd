@@ -1,10 +1,190 @@
 # Computation at scale {#sec-computation}
 
-::: {.callout-warning}
-## Draft
-This chapter is a placeholder. Planned content:
+```{r}
+#| label: setup
+#| include: false
+# Every number in this chapter comes from saved benchmark results (sim/bench_scaling.R, results in
+# sim/results/bench/). Nothing is timed when the book is built.
+library(data.table)
+bench <- function(f) fread(here::here('sim', 'results', 'bench', f))
+mach <- bench('machine.csv')
+sc <- bench('bench_scaling.csv')
+wk <- bench('bench_workers.csv')
+gl <- bench('bench_glm.csv')
+m_val <- function(x) mach[item == x, value]
+ns <- sort(unique(sc$n_people))
+val <- function(m, n) sc[metric == m & n_people == n, mean(value)]
+rows_all <- function(n) sc[metric == 'panel_rows' & n_people == n, sum(value)]
+n_lo <- min(ns)
+n_hi <- max(ns)
+big <- function(x) formatC(x, format = 'd', big.mark = ',')
+mil <- function(x) sprintf('%.1f million', x / 1e6)
+cpu <- trimws(gsub('\\(R\\)|\\(TM\\)| - .*', '', m_val('cpu')))
+wk[, per_rep := wall_secs / replicates]
+best <- wk[which.min(per_rep)]
+one_w <- wk[workers == 1]
+top_w <- wk[which.max(workers)]
+stopifnot(nrow(one_w) == 1, nrow(best) == 1, best$workers < top_w$workers)
+grow <- val('bootstrap_replicate', n_hi) / val('bootstrap_replicate', n_lo)
+plan_B <- 1000
+plan_min <- plan_B * best$per_rep / 60
+```
 
-- Panels on disk; fast GLM fitting
-- Parallel replicates and checkpointing
-- Benchmarks and scaling with N and B
-:::
+A single clone-censor-weight estimate takes seconds. A study needs thousands of them, because every model is
+fitted again in every bootstrap replicate (@sec-bootstrap), often for several outcomes and sensitivity analyses.
+This chapter shows where the time and memory go, how the code in this book keeps both under control, and how to
+plan a long run before starting it.
+
+The timings come from one laptop (`r cpu`, `r m_val('cores_physical')` cores,
+`r round(as.numeric(m_val('ram_gb')))` GB of memory, R `r m_val('r_version')`) and one simulated example
+(@sec-sim-data) with two baseline covariates. Yours will differ. The pattern is more useful than the numbers.
+
+## Where the size comes from
+
+Cloning and splitting time multiply the data. Each person contributes one clone per strategy, each clone has one
+record for every interval it enters, and each outcome has its own panel, because follow-up ends at different times
+for different outcomes (@sec-panels). In the example, `r big(n_lo)` people become
+`r mil(rows_all(n_lo))` records across two strategies and two outcomes: the outcome of interest and all-cause death.
+
+```{r}
+#| label: scaling-table
+#| echo: false
+tab <- rbindlist(lapply(ns, function(n) {
+  data.table(
+    people = big(n),
+    records = mil(rows_all(n)),
+    panels = sprintf('%.0f', val('prepare_panels', n)),
+    point = sprintf('%.0f', val('point_estimate', n)),
+    boot = sprintf('%.0f', val('bootstrap_replicate', n)),
+    mem = sprintf('%.1f', val('peak_memory', n) / 1024)
+  )
+}))
+knitr::kable(
+  tab,
+  align = rep('r', 6),
+  col.names = c('People', 'Records', 'Build panels (s)', 'Point estimate (s)', 'One replicate (s)', 'Peak memory (GB)'),
+  caption = 'Size, time and memory for two strategies and two outcomes, one process'
+)
+```
+
+Time grew in step with the number of people: `r round(n_hi / n_lo)` times as many people took
+`r round(grow)` times as long per replicate. These are mostly single timings, so small differences between them mean
+little. The table gives a simple way to plan: time one replicate on your own data, then multiply.
+
+## How the code keeps this manageable
+
+Five choices in the library matter most. None of them changes the analysis.
+
+**Panels are built once and kept on disk.** Cloning and splitting do not depend on the bootstrap weights, so
+`f_prepare_panels()` builds each panel once and saves it. A replicate reads the panel, attaches its own weights and
+fits the models.
+
+**Models are fitted with a fast routine.** The library uses `fastglm`. On the largest outcome model at
+`r big(gl$n_people[1])` people (`r mil(gl$rows[1])` records) it was `r sprintf('%.1f', min(gl$ratio))` to
+`r sprintf('%.1f', max(gl$ratio))` times as fast as R's own `glm.fit()`, and the coefficients agreed to at least ten
+decimal places. That is a useful gain, but a modest one. Running replicates in parallel saves more.
+
+**Replicates run in parallel.** Replicates do not depend on each other, so `f_run_bootstrap()` shares them among
+several R processes ("workers"). Each worker reads the panels from disk itself, so these large tables are never copied
+between processes. Each worker is also limited to one `data.table` thread, so that the workers do not compete for the same cores.
+
+**The random seed belongs to the replicate.** Replicate $b$ always uses `set.seed(seed + b)`. It gives the same result
+whichever worker runs it, in whatever order. In the benchmark, one replicate was identical with one and with four workers.
+
+**Every replicate is saved as soon as it finishes.** Each one writes its own small file, called a checkpoint. If the
+computer restarts, run the same call again and only the missing replicates are computed.
+
+In code, a complete bootstrap is short. The first call is the slow one, and it is safe to interrupt and repeat:
+
+```{r}
+#| label: run-bootstrap
+#| eval: false
+f_run_bootstrap(ctx, B = 1000, ckpt_dir, fun_file, workers = 6)
+est_boot <- f_read_ckpt(ckpt_dir, 'primary')
+```
+
+`ctx` holds the settings, the list of runs, the baseline cohort and the location of the panels. `f_make_ctx()` builds it
+(@sec-pipeline), and its `runs` table must allow at least `B` replicates (`n_boot`).
+
+## How many workers?
+
+It is tempting to use every core. In our benchmark that was a mistake:
+
+```{r}
+#| label: workers-table
+#| echo: false
+knitr::kable(
+  wk[, .(workers, sprintf('%.0f', wall_secs), sprintf('%.1f', per_rep), sprintf('%.1f', one_w$wall_secs / wall_secs))],
+  align = rep('r', 4),
+  col.names = c('Workers', 'Total time (s)', 'Time per replicate (s)', 'Times as fast as one worker'),
+  caption = sprintf(
+    'Time to run %d bootstrap replicates of %s people, by number of workers',
+    wk$replicates[1], big(wk$n_people[1])
+  )
+)
+```
+
+The best result was with `r best$workers` workers, `r sprintf('%.1f', one_w$per_rep / best$per_rep)` times as fast as
+one. With `r top_w$workers`, one fewer than the number of cores, it was slower again. We did not establish why. Processes
+that work through large tables often compete for memory rather than for cores, and laptops can limit their power use, but
+we tested neither explanation.
+
+The practical advice is to measure. Run 20 to 50 replicates with 4, 6 and 8 workers, and keep the fastest. Use enough
+replicates to give every worker several, or the last few to finish will distort the comparison. Use a separate, empty
+checkpoint folder for each test, because finished replicates are skipped.
+
+## Memory
+
+Each worker holds one panel at a time in its own memory, along with the tables needed to fit the models. The total
+therefore grows with the number of people *times* the number of workers. At `r big(n_hi)` people, one process peaked at
+`r sprintf('%.1f', val('peak_memory', n_hi) / 1024)` GB, so eight workers could need about
+`r round(8 * val('peak_memory', n_hi) / 1024)` GB. When memory runs out, a computer slows down sharply or stops the job.
+
+If memory is the limit, use fewer workers. It costs time but does not change the result.
+
+## Planning a run
+
+Multiply the number of replicates by the time per replicate *with the number of workers you will use*. In the example,
+`r big(plan_B)` replicates of `r big(n_lo)` people with `r best$workers` workers would take about
+`r round(plan_min)` minutes. At `r big(n_hi)` people the same run would take about
+`r sprintf('%.0f', plan_min * grow / 60)` hours, if the extra workers help as much there as they do in the smaller
+example, which we did not test.
+
+Before a long run:
+
+1. Run the point estimate and all the diagnostics (@sec-diagnostics). A bootstrap of a wrong analysis is wasted time.
+2. Time a few replicates and work out the total.
+3. Check memory with the full number of workers for a few minutes.
+4. Run the primary analysis first. Give sensitivity analyses fewer replicates (@sec-bootstrap).
+
+If the run is still too long, some changes save time without affecting any estimate that you keep:
+
+- **Leave out panels you do not need.** Every strategy and outcome combination has its own models, so each one you drop
+  saves its share of the time.
+- **Use a computing cluster.** Because the seed belongs to the replicate, separate jobs can each run different
+  replicates with `f_run_rep(b, ctx, ckpt_dir)` and write to the same folder. Create that folder before the jobs
+  start, because `f_run_rep()` does not create it.
+
+Other changes save time by changing the analysis: wider intervals, fewer spline knots, or a random sample of the cohort.
+These may be reasonable, but they are design decisions. Report them, and do not make them only because a run is slow.
+
+## Two cautions about checkpoints
+
+**An old checkpoint looks the same as a new one.** The code skips a replicate if its file exists. It does not check
+that the file came from the current data, settings or code. After any change, use a new, empty folder. The worked example
+does this automatically: the folder name is built from its settings and code (`f_cache_key()`), so a change to either
+starts a new folder. A change to the data file or to a package version would not.
+
+**A partly failed replicate counts as finished.** If a model fails in one arm, the other results of that replicate are still
+saved, and running the call again does not retry the failure. Check `f_rep_counts()` at the end, and read the log
+(@sec-diagnostics). To retry a replicate, delete its file. The seed is fixed, so the same data and code will usually fail
+in the same way: look for the cause first.
+
+## Summary
+
+- Time and memory grow with the number of people, strategies and outcomes. Time then grows with the number of replicates.
+- Panels are built once. Only the weights and models are computed again in each replicate.
+- Parallel replicates give the largest saving, but more workers are not always faster. Measure on your own machine.
+- Memory use is roughly the peak for one process times the number of workers.
+- Seeds tied to the replicate make results independent of the number of workers.
+- Checkpoints make long runs safe to interrupt, provided that a changed analysis starts in an empty folder.

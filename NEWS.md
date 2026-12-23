@@ -45,6 +45,10 @@
     comparisons. The worked example's primary horizon CIF risk difference is unchanged at -0.0171
     (-0.0260, -0.0099) (cache key `e0ac85c23e7a`); the deadline-arm model is unchanged
   - New chapter: ch. 16 (common pitfalls), with a short checklist (no code or estimate changes)
+  - New chapter: ch. 13 (computation at scale), with every number read from saved benchmarks (`sim/bench_scaling.R`,
+    `sim/results/bench/`); the worker benchmark now covers 1 to 11 workers with 48 replicates each
+  - Text: ch. 5 gives the measured speed of `fastglm`; ch. 16 adds reused checkpoints and replicates that are not retried
+    (no code or estimate changes)
 
 ## Version 0.1 06/16/2026
   - Switch to BrownEpiHSR github

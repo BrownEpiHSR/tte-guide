@@ -62,3 +62,4 @@ CLAUDE.md
 /Claude outputs/
 
 .claude/settings.local.json
+/_freeze/dev/
