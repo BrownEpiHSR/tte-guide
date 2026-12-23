@@ -44,6 +44,7 @@
     S1/S2 check in `sim/results/pilot500_poisson`). `f_ipcw_pooled(family = 'cloglog')` keeps the old model for
     comparisons. The worked example's primary horizon CIF risk difference is unchanged at -0.0171
     (-0.0260, -0.0099) (cache key `e0ac85c23e7a`); the deadline-arm model is unchanged
+  - New chapter: ch. 16 (common pitfalls), with a short checklist (no code or estimate changes)
 
 ## Version 0.1 06/16/2026
   - Switch to BrownEpiHSR github

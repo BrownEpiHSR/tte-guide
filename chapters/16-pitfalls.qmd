@@ -1,8 +1,183 @@
 # Common pitfalls {#sec-pitfalls}
 
-::: {.callout-warning}
-## Draft
-This chapter is a placeholder. Planned content:
+Most errors in a clone-censor-weight (CCW) analysis do not stop the code. They return a plausible risk
+difference that answers a different question, or that is more precise on paper than it should be. This chapter
+collects the errors that earlier chapters warn about, in the order they can occur. For each one it says what
+goes wrong and how to find it.
 
-- A checklist of errors seen in CCW analyses and how the diagnostics catch them
-:::
+The last part matters because diagnostics find only some of these errors. Bookkeeping mistakes can be caught by
+code. Many other errors cannot: an analysis that answers the wrong question can have well-behaved weights and
+excellent balance. Those have to be found by reading the protocol and the code. Each entry therefore ends with one of
+four labels:
+
+- **Code stops:** the functions in this book stop with an error.
+- **Diagnostic:** a table or figure shows it, if someone looks.
+- **Extra check:** the usual output does not show it, but the test described in the entry does.
+- **Review only:** nothing in the output shows it.
+
+## Design and time zero
+
+**Sorting people into arms by the treatment they went on to receive.** The time before treatment then becomes
+immortal: people had to survive it, free of the outcome, to be counted as treated [@suissa2008; @hernan2016jce].
+In a cloned dataset every eligible person appears once in each arm, so the arms have the same size and the same
+baseline table. If yours differ, someone was assigned, or dropped from one arm, using information from after time zero
+(@sec-why-ccw). *Diagnostic:* the clone table of @sec-reporting shows the size of each arm.
+
+**Starting follow-up at the deadline.** A landmark analysis avoids immortal time but drops the early outcomes and
+deaths, and compares only people who survived to the landmark. It answers a narrower question (@sec-why-ccw).
+*Review only.*
+
+**Counting early events in one arm only.** Someone who has the outcome on day 150, untreated, was following both
+strategies on that day. The outcome counts in both arms. Giving it only to the never arm brings immortal time
+back (@sec-cloning). To check, take a few people with early events and look at both of their clones. *Extra check.*
+
+**Clones with no follow-up.** A person who starts treatment on day 0 leaves the never arm at once but stays in the
+deadline arm, so the arms no longer start with the same people. Fix this in the eligibility criteria
+(@sec-cloning). *Code stops:* `f_clone()` does not accept zero follow-up by default.
+
+**Leaving same-day events to chance.** When an outcome and a treatment share a date, some rule decides which came
+first, even if nobody chose it. State the rule, use it in both arms, and count how often it applies
+(@sec-cloning, @sec-diagnostics). *Diagnostic:* the tie counts.
+
+## The question being answered
+
+**Describing the result as "starting at some point in the first 360 days".** Standard CCW targets a more specific
+strategy: people start when they naturally would, and anyone still untreated starts at the deadline. Strategies
+that spread late starters over the grace period can have clearly different effects (@sec-estimands). Use the wording
+in @sec-reporting. *Review only.*
+
+**Treating the grace period as a tuning setting.** A 90-day and a 360-day deadline are different strategies, and
+their true effects can differ. A changed estimate is not evidence that either analysis is wrong. The width of the *final
+interval* is different: it is part of the approximation at the deadline, so its sensitivity should be reported
+(@sec-estimands, @sec-weights). *Review only.*
+
+**Reporting net risk as if it were cumulative incidence.** Censoring deaths gives the risk in a world where nobody
+dies. That is a different quantity, and it needs further assumptions [@young2020]. One minus a Kaplan-Meier curve
+with deaths censored is a net risk, whatever the axis label says (@sec-estimands, @sec-cif). *Review only.*
+
+## Intervals and covariates
+
+**Having no decision interval.** The deadline weights compare people who start shortly before the deadline with
+people who reach it untreated. If the last interval is as narrow as the others, very few people may start in it, and
+the weights rest on them. An interval that runs across the deadline would mix people who started before it with
+people who started after it (@sec-panels).
+*Code stops* if the grid and the deadline do not line up; a decision interval that is too narrow shows only in the
+positivity *diagnostic*.
+
+**Using covariates measured after the interval began.** A value recorded in the middle of an interval may be a
+result of treatment that started earlier in it. Covariates for an interval should come from before its first day
+(@sec-weights). The code joins whatever values it is given and cannot tell when they were measured, so check the dates
+where the covariate table is built. *Review only.*
+
+**Adding later covariates to the outcome model.** Covariates measured after time zero belong in the censoring models.
+In the outcome model they can adjust away part of the effect of the strategy, and they are not known for everyone at
+time zero, which standardization requires (@sec-rate-models). *Code stops* when the point estimate is run with
+`f_run_all()`, if an outcome-model covariate changes over a person's records. If you call `f_estimate()` directly, set
+`check = TRUE`; by default it returns an estimate without this check. Neither route catches a later value stored once per
+person, so check the dates too.
+
+## Censoring weights
+
+**Leaving out the weights because "all confounding is at baseline".** The outcome model adjusts for baseline
+covariates, so the weights can look redundant. In our simulations with baseline confounding only, leaving them out
+still biased the estimate when treatment had an effect (@sec-weights). The weights also cost precision, so show both
+analyses when they disagree. *Diagnostic:* the comparison itself.
+
+**Fitting the deadline model to the wrong people.** It should include only people still untreated at the start of the
+final interval, and alive, free of the outcome and under observation at the deadline. Two mistakes are easy to make:
+giving weights to people who started long before the deadline, and counting people who died before it as having
+"avoided" censoring (@sec-weights). The first shows in the weights, which should equal one up to the deadline and one
+throughout for early starters. The second does not: the pattern of the weights looks right, but their size is wrong. It
+shows in the balance table, provided the target is the correct decision set and not whoever was in the model
+(@sec-diagnostics). *Diagnostic:* both checks are needed.
+
+**Capping weights to make a positivity problem go away.** A very large weight says that someone with that history
+almost never starts treatment late. A cap hides the message and leaves the problem. Look first at who those people
+are, and whether the strategy is realistic for them (@sec-diagnostics). *Diagnostic:* the predicted probabilities, the
+largest weights, and estimates under several caps.
+
+**Checking balance against the wrong group.** Weighted recent initiators should resemble everyone in the decision set,
+not the baseline cohort and not the other arm. By the deadline some people have died or had the outcome, so the
+baseline cohort is no longer the right comparison (@sec-diagnostics). *Review only:* a balance table does not show
+that its target is wrong.
+
+**Standardizing to survivors, or weighting twice.** Risks are averaged over everyone eligible at time zero. The
+censoring weights are used to fit the models and are not applied again in that average (@sec-cif). *Review only.*
+
+## Uncertainty
+
+**Using the standard errors that the regression reports.** They treat the clones as separate people and the weights as
+known (@sec-bootstrap). *Review only.*
+
+**Resampling clones instead of people.** A person's clones share follow-up and events. Give each person one weight and
+use it for all their clones and records (@sec-bootstrap). *Review only.*
+
+**Estimating the weights once and reusing them.** Every step that uses the data is repeated in every replicate,
+including the censoring models and any cap (@sec-bootstrap). To check, the censoring-model coefficients should differ
+from one replicate to the next. *Extra check.*
+
+**Ignoring failed replicates.** Replicates that fail usually do so where data are sparse, so dropping them quietly can
+move the interval. Report how many failed, and in which arm (@sec-diagnostics). *Diagnostic:* `f_rep_counts()`. It
+counts the replicates that returned a result, not whether every model in them converged.
+
+**Results that change with the number of processors.** Set the random seed from the replicate number, not from the
+worker that happens to run it (@sec-bootstrap). To check, run several replicates with one worker and again with
+several workers, and compare them replicate by replicate. *Extra check.*
+
+## Interpretation and reporting
+
+**Reading good balance as proof of no confounding.** Balance covers only the covariates in the model. It says nothing
+about those that were not measured (@sec-diagnostics, @sec-bias-analysis). *Review only.*
+
+**Calling a method "validated" after one simulated dataset.** One dataset can reveal a gross error, but not a small bias
+or poor interval coverage. Those need many datasets, and the answer holds only for the scenarios simulated
+(@sec-pipeline). *Review only.*
+
+**Publishing small cells.** Clone tables split people by when they started treatment and how follow-up ended, which
+produces small counts quickly. A suppressed count can sometimes be recovered from the totals (@sec-reporting).
+*Diagnostic:* the formatting helpers hide small counts, but not ones that can be recovered by subtraction.
+
+## Things that look like errors but are not
+
+Reviewers and coauthors often question these features. Each one is expected.
+
+- **The arms have identical baseline tables.** They are copies of the same people (@sec-reporting).
+- **The same event appears in both arms.** The person was following both strategies when it happened (@sec-cloning).
+- **The curves nearly overlap before the deadline.** Until then the arms differ only through people who started
+  treatment on their own (@sec-estimands).
+- **Most deadline-arm weights are exactly one.** Only recent initiators are reweighted, and only after the deadline
+  (@sec-weights).
+- **The two arms have different numbers of intervals.** Risks are compared on the same day, not at the same interval
+  number (@sec-panels).
+- **Weighted and unweighted estimates differ.** If they always agreed, the weights would not be needed. Look for the
+  reason, but the difference alone is not a warning sign (@sec-weights).
+
+## A short checklist
+
+Before trusting a CCW result, answer these questions. A "no" or "not sure" points to the section above.
+
+**Design**
+
+1. Do both arms start with exactly the same people, on the same day?
+2. Do events that happen while a person follows both strategies count in both arms?
+3. Is the same-day rule stated, and applied in both arms?
+
+**Question**
+
+4. Does the text say what happens to people still untreated at the deadline?
+5. Is death handled as a competing event, and is any net risk labelled as a different quantity?
+
+**Models and weights**
+
+6. Were all censoring covariates measured before their interval began?
+7. Does the outcome model use baseline covariates only?
+8. Are deadline-arm weights one until the deadline, and above one only for recent initiators after it?
+9. Does the deadline model leave out people who died or had the outcome before the deadline?
+10. Was positivity checked at the deadline, before any cap was considered?
+11. Was balance checked against that same decision set?
+
+**Uncertainty and reporting**
+
+12. Does each person carry one bootstrap weight across all clones and records?
+13. Are the weights and models estimated again in every replicate, and are failures reported?
+14. Is unmeasured confounding addressed by something other than a balance table?
