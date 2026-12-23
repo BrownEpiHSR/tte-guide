@@ -102,6 +102,10 @@ that its target is wrong.
 **Standardizing to survivors, or weighting twice.** Risks are averaged over everyone eligible at time zero. The
 censoring weights are used to fit the models and are not applied again in that average (@sec-cif). *Review only.*
 
+**Assuming that loss to follow-up is harmless.** The weights in this book correct for artificial censoring only. People who
+leave a health plan can differ in health from those who stay [@butler2019disenrollment]. Count the losses by reason and by
+whether treatment had started, and add a second weight if they are related to health (@sec-loss). *Review only.*
+
 ## Uncertainty
 
 **Using the standard errors that the regression reports.** They treat the clones as separate people and the weights as

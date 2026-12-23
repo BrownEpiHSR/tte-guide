@@ -20,7 +20,7 @@ Event times are measured in whole days from time zero, day 0. For person $i$:
 | $t_i^{A}$ | `t_trt` | Day of treatment initiation; $\infty$ (`Inf`) if not observed to initiate |
 | $t_i^{Y}$ | `t_outcome` | Day of the outcome, if it occurred before death; otherwise $\infty$ |
 | $t_i^{M}$ | `t_death` | Day of death; otherwise $\infty$ |
-| $t_i^{E}$ | `t_end` | Last day of available data (administrative end) |
+| $t_i^{E}$ | `t_end` | Last day of available data (loss to follow-up or administrative end) |
 | $H$ | `i_study$horizon` | Analysis horizon (day 1080 in the running example) |
 | $g$ | `grace` | Deadline of the deadline strategy (day 360) |
 | $a$ | `strategy` | Assigned strategy, `never` or `deadline` |
@@ -204,6 +204,8 @@ grace-period regimes in the appendix of @cain2010 and developed in @sec-weights:
   deadline arm this means that, among people still untreated late in the grace period, some do and some do
   not initiate before the deadline. This is not trivial: a common error is a grace period in which
   initiation is too rare to estimate stably.
+
+Artificial censoring is not the same as loss to follow-up, which may need a weight of its own (@sec-loss).
 
 ## Same-day ties
 

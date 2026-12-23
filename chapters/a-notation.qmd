@@ -31,7 +31,7 @@ zero (day 0). $\infty$ (`Inf` in code) means "did not happen".
 | $t_i^{A}$ | `t_trt` | Observed day of treatment initiation |
 | $t_i^{Y}$ | `t_outcome` | Day of the outcome, if before death |
 | $t_i^{M}$ | `t_death` | Day of death |
-| $t_i^{E}$ | `t_end` | Last day of available data |
+| $t_i^{E}$ | `t_end` | Last day of available data (loss to follow-up or administrative end) |
 | $t_i^{C,a}$ | (`cens_art` day) | Day the clone in strategy $a$ is artificially censored |
 | $\tilde T_i^{a}$ | `time` | End of follow-up of the clone of person $i$ in strategy $a$ |
 | $e_{ik}^{a}$ | `ptime` | Observed exposure (days) of that clone in interval $k$ |
