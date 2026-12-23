@@ -1,0 +1,12 @@
+item,value
+os,Windows 11 (build 26300)
+r_version,4.6.1
+r_platform,aarch64-w64-mingw32
+cpu,Snapdragon(R) X Elite - X1E80100 - Qualcomm(R) Oryon(TM) CPU
+cores_physical,12
+cores_logical,12
+ram_gb,31.6
+data.table_threads_main,6
+data.table,1.18.6.1
+fastglm,0.1.4
+date,2026-12-22
