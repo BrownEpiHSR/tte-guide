@@ -1,9 +1,8 @@
 # Common pitfalls {#sec-pitfalls}
 
 Most errors in a clone-censor-weight (CCW) analysis do not stop the code. They return a plausible risk
-difference that answers a different question, or that is more precise on paper than it should be. This chapter
-collects the errors that earlier chapters warn about, in the order they can occur. For each one it says what
-goes wrong and how to find it.
+difference that answers a different question, or that is more precise than it should be. This chapter
+summarizes some of the errors that earlier chapters warn about, in the order they can occur. We summarize what may go wrong, how to identify it and how to correct it if possible. 
 
 The last part matters because diagnostics find only some of these errors. Bookkeeping mistakes can be caught by
 code. Many other errors cannot: an analysis that answers the wrong question can have well-behaved weights and

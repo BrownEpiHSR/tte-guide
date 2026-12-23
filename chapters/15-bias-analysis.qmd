@@ -206,8 +206,7 @@ enough, and then you must judge whether that much is plausible.
 ### What is not established
 
 The E-value was developed for comparing treated with untreated people. Here it is applied to two *strategies* that differ in whether and
-when people start, with death as a competing event. We have not found a published justification for that use. We offer it as a rough
-guide, for two reasons:
+when people start, with death as a competing event, we are not aware of specific justification for that use. However, since the E-value can come from relative risk ratios which are easily derived from the cumulative incidences we feel this is defensible. Two considerations:
 
 - "The confounder's link with treatment" has no single meaning when treatment can start on any day of the grace period.
 - Everyone follows both strategies for part of the early period, which pulls the risk ratio at the horizon toward one
