@@ -1535,7 +1535,9 @@ f_sim_truth <- function(
 }
 
 # One observational dataset in the schema f_clone() expects (Inf = never happened; NA is not allowed)
-f_sim_gen <- function(p, n) {
+#   nco: optional negative-control outcomes, one row each: name, n0, nL, nA, nU. Hazard exp(n0 + nL*L1 + nA*age + nU*U),
+#        never affected by treatment, with death competing. Adds one column t_<name> per row.
+f_sim_gen <- function(p, n, nco = NULL) {
   x <- f_draw_cov(n)
   rv <- exp(p$a0 + p$aL * x$L1 + p$aA * x$age + p$aU * x$U)
   lam <- exp(p$d0 + p$dL * x$L1 + p$dA * x$age + p$dU * x$U)
@@ -1544,7 +1546,7 @@ f_sim_gen <- function(p, n) {
   Td <- ceiling(f_inv_t(rexp(n), lam, exp(p$psi_d), Tv))
   Tm <- ceiling(f_inv_t(rexp(n), mu, exp(p$psi_m), Tv))
   Tv <- ceiling(Tv)
-  data.table::data.table(
+  out <- data.table::data.table(
     id = sprintf('S%07d', seq_len(n)),
     dt_index = as.Date('2019-01-01'),
     L1 = x$L1,
@@ -1554,6 +1556,17 @@ f_sim_gen <- function(p, n) {
     t_trt = ifelse(Tv < Tm, Tv, Inf), # treatment only observed if alive (strictly before death)
     t_end = 1500
   ) # administrative end beyond the horizon
+  if (!is.null(nco)) {
+    f_check_cols(nco, c('name', 'n0', 'nL', 'nA', 'nU'), 'nco')
+    # Drawn after everything else, so the same seed gives the same people, treatment, outcome and death times with or
+    # without negative controls.
+    for (k in seq_len(nrow(nco))) {
+      haz <- exp(nco$n0[k] + nco$nL[k] * x$L1 + nco$nA[k] * x$age + nco$nU[k] * x$U)
+      Tn <- ceiling(rexp(n) / haz)
+      data.table::set(out, j = paste0('t_', nco$name[k]), value = ifelse(Tn <= Tm, Tn, Inf)) # as for t_outcome
+    }
+  }
+  out
 }
 
 # Clone -> panel -> invariant check -> save, for every strategy x outcome. Returns the panel-check summary.
@@ -1601,28 +1614,33 @@ f_prepare_panels <- function(
 # Written out (not the EmpiricalCalibration package) so every step is auditable; cross-check with
 # EmpiricalCalibration::fitNull() / calibrateConfidenceInterval() if you want (VERIFY its API in your version).
 # ASSUMPTION that cannot be tested here: the outcome's systematic error is exchangeable with the NCOs' (see the empirical calibration chapter).
+# Maximum likelihood. For a given tau, the best mu is a weighted mean, so only tau is searched: first on a grid, then
+# refined around the best grid point. tau cannot exceed the range of the estimates. (Until 2026-12-23 a joint search with
+# optim() could stop early and still report convergence.)
+# se_mu treats tau as known. `converged` is always TRUE; it is kept so that the output format does not change.
 f_ec_fit <- function(logrr, se) {
   ok <- is.finite(logrr) & is.finite(se) & se > 0
   logrr <- logrr[ok]
   se <- se[ok]
-  nll <- function(p) {
-    v <- se^2 + exp(p[2])^2
-    0.5 * sum(log(2 * pi * v) + (logrr - p[1])^2 / v)
+  if (length(logrr) < 2L) {
+    stop('f_ec_fit() needs at least two negative controls with a finite estimate and se > 0', call. = FALSE)
   }
-  o <- stats::optim(
-    c(mean(logrr), log(max(stats::sd(logrr), 1e-3))),
-    nll,
-    method = 'BFGS',
-    hessian = TRUE
-  )
-  se_mu <- tryCatch(sqrt(solve(o$hessian)[1, 1]), error = function(e) NA_real_)
-  list(
-    mu = o$par[1],
-    tau = exp(o$par[2]),
-    se_mu = se_mu,
-    n = length(logrr),
-    converged = o$convergence == 0
-  )
+  mu_at <- function(tau) stats::weighted.mean(logrr, 1 / (se^2 + tau^2))
+  nll <- function(tau) {
+    v <- se^2 + tau^2
+    0.5 * sum(log(2 * pi * v) + (logrr - mu_at(tau))^2 / v)
+  }
+  grid <- seq(0, diff(range(logrr)), length.out = 201L)
+  val <- vapply(grid, nll, numeric(1))
+  i <- which.min(val)
+  tau <- grid[i]
+  if (max(grid) > 0) {
+    o <- stats::optimize(nll, grid[c(max(1L, i - 1L), min(length(grid), i + 1L))], tol = 1e-8)
+    if (o$objective < val[i]) {
+      tau <- o$minimum
+    }
+  }
+  list(mu = mu_at(tau), tau = tau, se_mu = sqrt(1 / sum(1 / (se^2 + tau^2))), n = length(logrr), converged = TRUE)
 }
 f_ec_apply <- function(logrr, se, fit, level = 0.95) {
   se_c <- sqrt(se^2 + fit$tau^2)

@@ -57,6 +57,10 @@
     (`mc_pilot.R`, design `s3`), and a grid of confounder strengths (`bias_grid.R`)
   - New chapter: ch. 15 (unmeasured confounding and bias analysis); ch. 16 adds treating the E-value as a test, and appendix B
     lists `f_evalue()` (no estimate changes)
+  - `f_sim_gen()` can add negative-control outcomes (`nco =`); without them its output is unchanged (worked example identical,
+    cache key `6a0222a839b9`). New `sim/nco_demo.R`: empirical calibration with ten simulated negative controls
+  - Fixed `f_ec_fit()`: it could stop before the best fit and still report convergence, which can make calibrated intervals too narrow.
+    No published result used the old version (worked example identical, cache key `124aae772925`)
 
 ## Version 0.1 06/16/2026
   - Switch to BrownEpiHSR github

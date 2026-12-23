@@ -63,3 +63,5 @@ CLAUDE.md
 
 .claude/settings.local.json
 /_freeze/dev/
+# Checkpoints of long simulation scripts
+/_sim_cache/
