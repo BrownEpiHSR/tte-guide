@@ -63,6 +63,9 @@
     No published result used the old version (worked example identical, cache key `124aae772925`)
   - New chapter: ch. 14 (negative-control outcomes and empirical calibration), with a check of controls against known confounders
     (`sim/nco_adjust.R`); ch. 15, ch. 16 and appendix B updated to match (no estimate changes)
+  - Ch. 13 additions: why `fastglm` is faster, weights instead of resampled datasets, an outline of the bootstrap, seeds in
+    parallel runs, and a rule for when to stop adding replicates (advice only; no function, default or estimate changes)
+  - New `sim/boot_checks.R`: the checks behind these additions (weights against copied records, the seed rule, the stopping rule)
 
 ## Version 0.1 06/16/2026
   - Switch to BrownEpiHSR github

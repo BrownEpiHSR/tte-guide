@@ -28,11 +28,25 @@ stopifnot(nrow(one_w) == 1, nrow(best) == 1, best$workers < top_w$workers)
 grow <- val('bootstrap_replicate', n_hi) / val('bootstrap_replicate', n_lo)
 plan_B <- 1000
 plan_min <- plan_B * best$per_rep / 60
+# weights, seeds and stopping rule: sim/boot_checks.R
+bw <- bench('boot_weights.csv')
+bs <- bench('boot_seeds.csv')
+br <- bench('boot_rule.csv')
+med <- function(v) median(bw[[v]])
+rebuild <- val('prepare_panels', n_lo) / val('bootstrap_replicate', n_lo)
+pct <- function(x, d = 0) sprintf(paste0('%.', d, 'f%%'), 100 * x)
+# Monte Carlo SE of a 95% percentile endpoint, as a share of the interval's width, for a normal bootstrap distribution
+end_share <- function(B) sqrt(0.025 * 0.975 / B) / dnorm(qnorm(0.025)) / (2 * qnorm(0.975))
+stopifnot(
+  bw$max_coef_diff < 1e-8, med('copy_secs') < med('fit_secs'), med('copy_mb') > med('weight_mb'),
+  bs$duplicates == 0, abs(bs$cor_sd_ratio - 1) < 0.02, abs(mean(bs$var_ratio) - 1) < 0.05,
+  br$wrong < 0.001
+)
 ```
 
-Even if a single clone-censor-weight estimate takes seconds, a study will need thousands point estimates for uncertainty intervals. Every model is
+Even if a single clone-censor-weight estimate takes seconds, a study will need thousands of point estimates for uncertainty intervals. Every model is
 fitted again in every bootstrap replicate (@sec-bootstrap), often for several outcomes and sensitivity analyses.
-This chapter is meant to help guide an efficient workflow for this process, the example code and careful planning from the study start can lead to significant reductions in computational resources (time and memory use).
+This chapter is meant to help guide an efficient workflow for this process. The example code and careful planning from the study start can lead to significant reductions in computational resources (time and memory use).
 
 The timings come from one laptop (`r cpu`, `r m_val('cores_physical')` cores,
 `r round(as.numeric(m_val('ram_gb')))` GB of memory, R `r m_val('r_version')`) and one simulated example
@@ -40,7 +54,7 @@ The timings come from one laptop (`r cpu`, `r m_val('cores_physical')` cores,
 
 ## Where the size comes from
 
-Cloning and splitting time inflate sizes of the dataset. Each person contributes one clone per strategy, each clone has one
+Cloning and splitting time inflate the size of the dataset. Each person contributes one clone per strategy, each clone has one
 record for every interval it enters, and each outcome has its own panel, because follow-up ends at different times
 for different outcomes (@sec-panels). In the example, `r big(n_lo)` people become
 `r mil(rows_all(n_lo))` records across two strategies and two outcomes: the outcome of interest and all-cause death.
@@ -68,6 +82,36 @@ knitr::kable(
 
 Time grows in step with the number of people. The table gives a simple way to plan: time one replicate on your own data, then multiply.
 
+## Weight people instead of copying them
+
+Many of us first learned the bootstrap as resampling: draw $N$ people with replacement, build a new dataset from them, and repeat the
+analysis. Copying records is not necessary. A person who is drawn twice counts twice, and a person who is not drawn counts zero times. So
+the original dataset with a *weight* for each person gives the same estimate as the resampled dataset:
+
+| Person | Resampled dataset | Ordinary bootstrap as a weight | Bayesian bootstrap weight (example) |
+|:-------|:------------------|-------------------------------:|------------------------------------:|
+| A | one copy | 1 | 0.6 |
+| B | not included | 0 | 0.3 |
+| C | two copies | 2 | 1.9 |
+| D | one copy | 1 | 1.2 |
+
+In a test with `r big(bw$n_people[1])` people, models fitted to copied records and to counts used as weights gave the same coefficients to at
+least ten decimal places. The Bayesian bootstrap used in this book goes one step further and replaces the counts with continuous weights,
+so nobody is left out of a replicate (@sec-bootstrap).
+
+This matters more here than in a simple analysis, because each person has many records. Weighting has three advantages:
+
+- **Nothing is rebuilt.** If people were resampled before cloning, every replicate would have to clone and split time again. In the example,
+  that would add about `r pct(rebuild)` to the time of each replicate.
+- **It needs less memory.** In the test, one strategy's panel had `r mil(bw$rows[1])` records. Copying them took `r round(med('copy_mb'))` MB
+  in each replicate. The weights took `r round(med('weight_mb'))` MB. Every worker running in parallel needs its own copy.
+- **It avoids a common mistake.** In a resampled dataset, a person drawn twice needs two different identifiers. Otherwise a step that
+  groups records by person treats the two copies as one.
+
+Do not expect the models themselves to fit faster. In the test, attaching the weights took `r sprintf('%.2f', med('weight_secs'))` seconds and
+copying the records `r sprintf('%.2f', med('copy_secs'))` seconds, but fitting one model took about `r sprintf('%.0f', med('fit_secs'))` seconds
+either way. The gain in speed comes from not rebuilding the panels. It would be larger with slower tools for copying or splitting.
+
 ## How the code keeps this manageable
 
 Five choices in the library matter most. None of them changes the analysis.
@@ -79,19 +123,45 @@ fits the models.
 **Models are fitted with a fast routine.** The library uses `fastglm` as an alternative to `glm`. `parglm` is also an option. On the largest outcome model at
 `r big(gl$n_people[1])` people (`r mil(gl$rows[1])` records) it was `r sprintf('%.1f', min(gl$ratio))` to
 `r sprintf('%.1f', max(gl$ratio))` times as fast as R's own `glm.fit()`, and the coefficients agreed to at least ten
-decimal places. That is a useful gain, but a modest one. Running replicates in parallel saves more.
+decimal places. Both routines repeat a weighted least-squares fit until the estimates settle. `fastglm` does this in compiled C++ code, and we ask it to use
+a method (Cholesky) that works on a small table with one row and column per model term. `glm.fit()` uses a method (QR) that works on the full
+table of records, which takes more arithmetic but copes better with covariates that are nearly collinear. For that reason the library
+records whether each fit converged and whether any term was dropped (@sec-diagnostics). The gain in speed is useful, but modest. Running replicates in parallel saves more.
 
 **Replicates run in parallel.** Replicates do not depend on each other, so `f_run_bootstrap()` shares them among
 several R processes ("workers"). Each worker reads the panels from disk itself, so these large tables are never copied
 between processes. Each worker is also limited to one `data.table` thread, so that the workers do not compete for the same cores.
 
 **The random seed belongs to the replicate.** Replicate $b$ always uses `set.seed(seed + b)`. It gives the same result
-whichever worker runs it, in whatever order. In the benchmark, one replicate was identical with one and with four workers.
+whichever worker runs it, in whatever order. In the benchmark, one replicate was identical with one and with four workers. The next section explains what can go wrong otherwise.
 
 **Every replicate is saved as soon as it finishes.** Each one writes its own small file, called a checkpoint. If the
 computer restarts, run the same call again and only the missing replicates are computed.
 
-In code, a complete bootstrap is short. The first call is the slow one, and it is safe to interrupt and repeat:
+Put together, the whole bootstrap does the following. This is an outline, not code for any particular language:
+
+```text
+build the panels once and save them to disk
+
+for each replicate b = 1, 2, ..., B          (shared among the workers, in any order)
+    if the file for replicate b already exists, skip it
+    set the random seed to (base seed + b)
+    draw one random weight per person, and scale the weights to average 1
+    for each strategy
+        read the saved panel
+        give every record the weight of its person
+        fit the censoring models using these weights, and calculate the censoring weights
+        fit the outcome and death models using (person weight x censoring weight)
+        calculate the risk, averaged over people using the same person weights
+    save the risks in the file for replicate b
+
+read all the files
+within each replicate, compare the strategies (risk difference, risk ratio)
+the interval runs from the 2.5th to the 97.5th percentile of those comparisons
+```
+
+In the book's library, `f_run_bootstrap()` does everything inside the loop, and `f_read_ckpt()` reads the files back. The first call is the
+slow one, and it is safe to interrupt and repeat:
 
 ```{r}
 #| label: run-bootstrap
@@ -102,6 +172,27 @@ est_boot <- f_read_ckpt(ckpt_dir, 'primary')
 
 `ctx` holds the settings, the list of runs, the baseline cohort and the location of the panels. `f_make_ctx()` builds it
 (@sec-pipeline), and its `runs` table must allow at least `B` replicates (`n_boot`).
+
+## Random seeds in parallel runs {#sec-parallel-seeds}
+
+A seed makes random numbers reproducible. In parallel runs it can also go wrong without any error message:
+
+- **The same seed on every worker.** Each worker then draws the same weights. With eight workers, 1,000 replicates could contain as few as 125
+  different ones. The interval looks normal, but it is much less precise than it claims.
+- **A seed set only in the main session.** Separate worker processes do not see it, so the results cannot be reproduced.
+- **One seed per worker.** The replicates differ, but which replicate gets which random numbers depends on the number of workers and on which
+  one is free first. A run that was interrupted cannot be continued exactly.
+- **Base seeds that are close together.** With our scheme, base seeds 100 and 101 share all but one replicate. Two runs that should be
+  independent need base seeds further apart than the number of replicates.
+
+We avoid the first three by setting the seed inside the replicate, as `seed + b`. The seed is never set per worker. The last one is up to
+the user.
+
+Our scheme has one theoretical weakness. Different seeds do not *guarantee* separate sequences of random numbers, and
+@morris2019simulation advise using separate random-number *streams* for work done in parallel. R offers these through
+`parallel::nextRNGStream()`. We looked for signs of trouble in `r nrow(bs)` sets of `r big(bs$replicates[1])` replicates. No weights were repeated, and
+the replicates were no more correlated than chance would produce. If you need the guarantee, give each *replicate* its own stream, not each
+worker.
 
 ## How many workers?
 
@@ -162,9 +253,74 @@ If the run is still too long, some changes save time without affecting any estim
 Other changes save time by changing the analysis: wider intervals, fewer spline knots, or a random sample of the cohort.
 These may be reasonable, but they are design decisions. Report them, and do not make them only because a run is slow. Also, it is good practice to target a large number of bootstraps for the main analysis to reduce Monte Carlo error, but for sensitivity and other less important analyses a much smaller sample is defensible (e.g. 2000 for main analysis, 500 for sensitivity). 
 
+## Have you run enough replicates? {#sec-enough-replicates}
+
+Another set of random weights would give a slightly different interval. This is Monte Carlo error. It comes from the computer, not from the
+data, and more replicates reduce it. They do *not* make the confidence interval narrower, or remove bias. No single number of replicates suits
+every analysis [@koehler2009mcerror], so it is worth checking two things.
+
+**1. Are the ends of the interval stable?** The ends are the least stable part, because few replicates lie beyond them. If the bootstrap
+distribution is roughly normal, the Monte Carlo standard error of each end is about `r pct(end_share(500), 1)` of the interval's width with 500
+replicates, `r pct(end_share(2000), 1)` with 2,000 and `r pct(end_share(8000), 1)` with 8,000. Halving it takes four times as many replicates.
+The code below estimates the error from your own replicates.
+
+**2. Is the conclusion about the null value stable?** A 95% percentile interval excludes a risk ratio of 1 when fewer than 2.5% of the
+replicates lie on the other side of 1. That percentage is itself an estimate, with standard error $\sqrt{0.025 \times 0.975 / B}$ when the
+true percentage is 2.5%. If the observed percentage is far from 2.5% compared with this error, more replicates are very unlikely to change
+the conclusion.
+
+```{r}
+#| label: enough-replicates
+#| eval: false
+# rr: the bootstrap risk ratios, one per replicate
+B <- length(rr)
+beyond <- min(mean(rr > 1), mean(rr < 1))              # share of replicates on the other side of 1
+z <- (beyond - 0.025) / sqrt(0.025 * 0.975 / B)        # beyond 3.3 or below -3.3: the conclusion is stable
+
+mc_range <- function(p) quantile(rr, p + c(-1.96, 1.96) * sqrt(p * (1 - p) / B))
+mc_range(0.025)                                        # where the lower end could lie with endless replicates
+mc_range(0.975)                                        # the same for the upper end
+```
+
+This leads to a simple stopping rule. Decide it before the run, for the primary contrast:
+
+1. Run 500 replicates.
+2. Stop if *both* are true: $z$ is beyond 3.3 in either direction, and the two Monte Carlo ranges are narrow enough for the precision that
+   you will report.
+3. Otherwise double the number of replicates and check again, up to a maximum fixed in advance, such as 8,000.
+4. If $z$ is still between -3.3 and 3.3 at the maximum, report the interval and say that it is borderline. Do not search for a seed
+   or a number of replicates that settles it.
+
+The part about the null value adapts a procedure that @davidson2000howmany proposed for bootstrap *tests*. It doubles the number of
+replicates until the p-value is clearly above or below 0.05, with a strict cut-off, so that few conclusions are wrong.
+Applying it to the ends of a percentile interval, and adding the check on precision, are our own steps. We have not found them published.
+
+```{r}
+#| label: stopping-rule-table
+#| echo: false
+knitr::kable(
+  br[, .(pct(tail, 1), ifelse(tail < 0.025, 'yes', 'no'), big(round(mean_replicates, -1)), pct(borderline),
+    pct(wrong_fixed_500, 1), pct(wrong_fixed_2000, 1), pct(peeking_excludes))],
+  align = c('r', 'c', rep('r', 5)),
+  col.names = c('True share beyond 1', 'Interval excludes 1?', 'Rule: average replicates', 'Rule: borderline',
+    'Wrong with 500', 'Wrong with 2,000', 'Peeking: says "excludes 1"'),
+  caption = 'The stopping rule compared with a fixed number of replicates and with peeking (simulated). "Wrong" means a different conclusion from endless replicates.'
+)
+```
+
+In this simulation the rule gave the wrong conclusion in fewer than 1 in 1,000 runs. Clear results stopped early. Results close to the boundary used all the
+replicates and were often called borderline, which is a fair description of them.
+
+The last column shows why the rule has to work in both directions. "Peeking" means checking every 100 replicates and stopping as
+soon as the interval excludes 1. When the true share was 3%, so that the interval should *include* 1, peeking still ended with an interval
+that excluded it in `r pct(br[abs(tail - 0.03) < 1e-9, peeking_excludes])` of runs.
+
+Remember what this rule does not do. A stable interval can still be biased, and whether it excludes 1 is only one part of a result. The
+size of the effect and the width of the interval matter more.
+
 ## Two cautions about checkpoints
 
-This workflow is setup presuming that bootstrapping will take a long time, and so replicates are saved and analysis can start again where it was left off (checkpoints). This would be unnecessarily complicated if the estimation step took only a few minutes to complete. However, the complexity of the checkpoint can lead to some issues: 
+This workflow is set up presuming that bootstrapping will take a long time, and so replicates are saved and analysis can start again where it was left off (checkpoints). This would be unnecessarily complicated if the estimation step took only a few minutes to complete. However, the complexity of the checkpoint can lead to some issues: 
 
 **An old checkpoint looks the same as a new one.** In the workflow set-up here, the code skips a replicate if its file exists. It does not check
 that the file came from the current data, settings or code. So, after changes/updates to the estimation procedure, use a new, empty folder. The worked example does this automatically: the folder name is built from its settings and code (`f_cache_key()`), so a change to either
@@ -181,5 +337,7 @@ in the same way: look for the cause first.
 - Panels are built once. Only the weights and models are computed again in each replicate.
 - Parallel replicates give the largest saving, but more workers are not always faster. Measure on your own machine.
 - Memory use is roughly the peak for one process times the number of workers.
-- Seeds tied to the replicate make results independent of the number of workers.
+- Giving each person a weight replaces resampling: the panels are never rebuilt or copied.
+- Seeds tied to the replicate make results independent of the number of workers. Never give every worker the same seed.
+- Check that the interval is stable before you stop. Use a rule fixed in advance that can stop in either direction.
 - Checkpoints make long runs safe to interrupt, provided that a changed analysis starts in an empty folder.

@@ -97,8 +97,9 @@ how many replicates each estimate rests on; check it before reporting intervals 
 
 The interval for a risk or a contrast is formed from the 2.5th and 97.5th percentiles of its distribution
 across replicates. Percentile endpoints are tail quantities and need many replicates to be stable:
-2,000 is a reasonable number for a primary analysis and 500 for sensitivity analyses. The worked example
-uses 100 to keep the book quick to build, which is enough to show the mechanics but not for reporting.
+2,000 is a reasonable number for a primary analysis and 500 for sensitivity analyses.
+@sec-enough-replicates shows how to check whether that is enough. The worked example uses 100 to keep the
+book quick to build, which is enough to show the mechanics but not for reporting.
 
 Each replicate repeats every model fit, so the bootstrap dominates computing time. Replicates are
 independent and run in parallel, with a checkpoint file per replicate so an interrupted run resumes where
