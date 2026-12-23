@@ -32,11 +32,10 @@ plan_min <- plan_B * best$per_rep / 60
 bw <- bench('boot_weights.csv')
 bs <- bench('boot_seeds.csv')
 br <- bench('boot_rule.csv')
+br_counts <- bench('boot_rule_counts.csv')
 med <- function(v) median(bw[[v]])
 rebuild <- val('prepare_panels', n_lo) / val('bootstrap_replicate', n_lo)
 pct <- function(x, d = 0) sprintf(paste0('%.', d, 'f%%'), 100 * x)
-# Monte Carlo SE of a 95% percentile endpoint, as a share of the interval's width, for a normal bootstrap distribution
-end_share <- function(B) sqrt(0.025 * 0.975 / B) / dnorm(qnorm(0.025)) / (2 * qnorm(0.975))
 stopifnot(
   bw$max_coef_diff < 1e-8, med('copy_secs') < med('fit_secs'), med('copy_mb') > med('weight_mb'),
   bs$duplicates == 0, abs(bs$cor_sd_ratio - 1) < 0.02, abs(mean(bs$var_ratio) - 1) < 0.05,
@@ -256,44 +255,61 @@ These may be reasonable, but they are design decisions. Report them, and do not 
 ## Have you run enough replicates? {#sec-enough-replicates}
 
 Another set of random weights would give a slightly different interval. This is Monte Carlo error. It comes from the computer, not from the
-data, and more replicates reduce it. They do *not* make the confidence interval narrower, or remove bias. No single number of replicates suits
-every analysis [@koehler2009mcerror], so it is worth checking two things.
+data, and more replicates reduce it. They do *not* make the confidence interval systematically narrower, or remove bias.
 
-**1. Are the ends of the interval stable?** The ends are the least stable part, because few replicates lie beyond them. If the bootstrap
-distribution is roughly normal, the Monte Carlo standard error of each end is about `r pct(end_share(500), 1)` of the interval's width with 500
-replicates, `r pct(end_share(2000), 1)` with 2,000 and `r pct(end_share(8000), 1)` with 8,000. Halving it takes four times as many replicates.
-The code below estimates the error from your own replicates.
+No single number of replicates suits every analysis [@koehler2009mcerror]. The practical question is whether Monte Carlo error could change
+the conclusion. Suppose the 95% interval for a risk ratio is 1.3 to 1.9. Could another set of random weights have given an interval that
+includes 1? If that is very unlikely, there are enough replicates for that conclusion, even if the ends would still move a little.
 
-**2. Is the conclusion about the null value stable?** A 95% percentile interval excludes a risk ratio of 1 when fewer than 2.5% of the
-replicates lie on the other side of 1. That percentage is itself an estimate, with standard error $\sqrt{0.025 \times 0.975 / B}$ when the
-true percentage is 2.5%. If the observed percentage is far from 2.5% compared with this error, more replicates are very unlikely to change
-the conclusion.
+This can be calculated by counting. A 95% percentile interval excludes 1 when fewer than 2.5% of the replicates lie on the other side of 1.
+So count the replicates on the other side, and ask: if the true share were 2.5%, right on the boundary, how likely would a count this low
+be? If the answer is less than 1 in 10,000, Monte Carlo error is not a believable explanation for the interval excluding 1. The same
+reasoning works the other way, for an interval that includes 1.
 
 ```{r}
 #| label: enough-replicates
 #| eval: false
 # rr: the bootstrap risk ratios, one per replicate
 B <- length(rr)
-beyond <- min(mean(rr > 1), mean(rr < 1))              # share of replicates on the other side of 1
-z <- (beyond - 0.025) / sqrt(0.025 * 0.975 / B)        # beyond 3.3 or below -3.3: the conclusion is stable
-
-mc_range <- function(p) quantile(rr, p + c(-1.96, 1.96) * sqrt(p * (1 - p) / B))
-mc_range(0.025)                                        # where the lower end could lie with endless replicates
-mc_range(0.975)                                        # the same for the upper end
+beyond <- min(sum(rr > 1), sum(rr < 1))                      # replicates on the other side of 1
+p_low <- pbinom(beyond, B, 0.025)                            # chance of so few, if exactly on the boundary
+p_high <- pbinom(beyond - 1, B, 0.025, lower.tail = FALSE)   # chance of so many
+p_low < 1 / 10000                                            # TRUE: excludes 1, and more replicates will not change that
+p_high < 1 / 10000                                           # TRUE: includes 1, and more replicates will not change that
 ```
+
+The table gives the same rule as counts. The last column shows what it means for an interval about as wide as 1.3 to 1.9.
+
+```{r}
+#| label: stopping-counts-table
+#| echo: false
+# an interval as wide, on the log scale, as 1.3 to 1.9; normal bootstrap distribution on that scale
+ex_se <- log(1.9 / 1.3) / (2 * qnorm(0.975))
+cnt <- br_counts[, .(replicates, max_exclude, min_include)]
+cnt[, lower := exp(ex_se * (-qnorm(max_exclude / replicates) - qnorm(0.975)))]
+knitr::kable(
+  cnt[, .(big(replicates), paste(max_exclude, 'or fewer'), paste(min_include, 'or more'), sprintf('%.2f', lower))],
+  align = rep('r', 4),
+  col.names = c('Replicates', 'Stop: excludes 1', 'Stop: includes 1', 'Lower end needed to stop'),
+  caption = 'Number of replicates on the other side of 1 that settles the conclusion. Between the two counts, run more.'
+)
+```
+
+An interval of 1.3 to 1.9 is far beyond what is needed. If the bootstrap distribution is roughly normal on the log scale, only about 2 in a
+million replicates would fall below 1, and 500 replicates are plenty. An interval of 1.02 to 1.49 has the same width on that scale, but
+would usually need 4,000 or more.
 
 This leads to a simple stopping rule. Decide it before the run, for the primary contrast:
 
-1. Run 500 replicates.
-2. Stop if *both* are true: $z$ is beyond 3.3 in either direction, and the two Monte Carlo ranges are narrow enough for the precision that
-   you will report.
+1. Run 500 replicates and count those on the other side of the null value.
+2. Stop if the count settles the conclusion, in *either* direction.
 3. Otherwise double the number of replicates and check again, up to a maximum fixed in advance, such as 8,000.
-4. If $z$ is still between -3.3 and 3.3 at the maximum, report the interval and say that it is borderline. Do not search for a seed
-   or a number of replicates that settles it.
+4. If the conclusion is still not settled at the maximum, report the interval and say that it is borderline. Do not search for a seed or a
+   number of replicates that settles it.
 
-The part about the null value adapts a procedure that @davidson2000howmany proposed for bootstrap *tests*. It doubles the number of
-replicates until the p-value is clearly above or below 0.05, with a strict cut-off, so that few conclusions are wrong.
-Applying it to the ends of a percentile interval, and adding the check on precision, are our own steps. We have not found them published.
+The rule adapts a procedure that @davidson2000howmany proposed for bootstrap *tests*. It doubles the number of replicates until the
+p-value is clearly above or below 0.05, with a strict cut-off, so that few conclusions are wrong. Applying it to a percentile interval is our own
+step. We have not found it published.
 
 ```{r}
 #| label: stopping-rule-table
@@ -304,19 +320,20 @@ knitr::kable(
   align = c('r', 'c', rep('r', 5)),
   col.names = c('True share beyond 1', 'Interval excludes 1?', 'Rule: average replicates', 'Rule: borderline',
     'Wrong with 500', 'Wrong with 2,000', 'Peeking: says "excludes 1"'),
-  caption = 'The stopping rule compared with a fixed number of replicates and with peeking (simulated). "Wrong" means a different conclusion from endless replicates.'
+  caption = 'The stopping rule compared with a fixed number of replicates and with peeking (exact calculation). "Wrong" means a different conclusion from endless replicates.'
 )
 ```
 
-In this simulation the rule gave the wrong conclusion in fewer than 1 in 1,000 runs. Clear results stopped early. Results close to the boundary used all the
-replicates and were often called borderline, which is a fair description of them.
+The cut-off is 1 in 10,000 because the results are checked up to five times. With it, the chance that the whole procedure settles on the wrong
+conclusion is below 1 in 1,000, whatever the true share is. Clear results stop early. Results close to the boundary use all the replicates and are
+often called borderline, which is a fair description of them.
 
 The last column shows why the rule has to work in both directions. "Peeking" means checking every 100 replicates and stopping as
 soon as the interval excludes 1. When the true share was 3%, so that the interval should *include* 1, peeking still ended with an interval
 that excluded it in `r pct(br[abs(tail - 0.03) < 1e-9, peeking_excludes])` of runs.
 
-Remember what this rule does not do. A stable interval can still be biased, and whether it excludes 1 is only one part of a result. The
-size of the effect and the width of the interval matter more.
+Remember what this rule does not do. It looks only at Monte Carlo error, so a settled conclusion can still be biased or wrong. Whether an
+interval excludes 1 is also only one part of a result: its width matters too.
 
 ## Two cautions about checkpoints
 
@@ -339,5 +356,6 @@ in the same way: look for the cause first.
 - Memory use is roughly the peak for one process times the number of workers.
 - Giving each person a weight replaces resampling: the panels are never rebuilt or copied.
 - Seeds tied to the replicate make results independent of the number of workers. Never give every worker the same seed.
-- Check that the interval is stable before you stop. Use a rule fixed in advance that can stop in either direction.
+- Run enough replicates that Monte Carlo error could not plausibly change the conclusion. Use a rule fixed in advance that can stop in either
+  direction.
 - Checkpoints make long runs safe to interrupt, provided that a changed analysis starts in an empty folder.

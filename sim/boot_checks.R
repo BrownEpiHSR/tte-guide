@@ -2,7 +2,7 @@
 # Simulated data only (scenario S2). Timings depend on the machine; the other results do not.
 #
 # Usage:  Rscript sim/boot_checks.R [quick]      (quick: small sizes, results to tempdir(), numbers mean nothing)
-# Writes to sim/results/bench/: boot_weights.csv, boot_seeds.csv, boot_rule.csv
+# Writes to sim/results/bench/: boot_weights.csv, boot_seeds.csv, boot_rule.csv, boot_rule_counts.csv
 
 source(here::here('R', 'ccw_functions.R'))
 scenario <- 'S2_protective'
@@ -80,44 +80,70 @@ res_s <- data.table::rbindlist(lapply(bases, function(s) {
 data.table::fwrite(res_s, file.path(out_dir, 'boot_seeds.csv'))
 print(res_s)
 
-# ---- 3. When to stop: how often is the conclusion about the null value different from that of endless replicates? 
+# ---- 3. When to stop: how often is the conclusion about the null value different from that of endless replicates?
 # tail = the share of an endless bootstrap distribution beyond the null value. The 95% percentile interval excludes the
-# null value when tail < 0.025. Only the number of draws beyond it matters, so binomial draws are enough.
-R <- if (quick) 2000L else 200000L
+# null value when tail < 0.025. Only the number of draws beyond it matters, so the results are exact binomial
+# probabilities, carried from one look to the next. No random numbers are used.
 q <- 0.025
-z_stop <- stats::qnorm(1 - 0.001 / 2)
-row_cumsum <- function(x) {
-  for (j in seq_len(ncol(x))[-1]) {
-    x[, j] <- x[, j] + x[, j - 1]
+cut_off <- 1 / 10000
+looks <- c(500, 1000, 2000, 4000, 8000)
+settles_low <- function(B) stats::pbinom(0:B, B, q) < cut_off # so few beyond: the interval excludes the null value
+settles_high <- function(B) stats::pbinom(0:B - 1, B, q, lower.tail = FALSE) < cut_off # so many: it includes it
+
+res_n <- data.table::data.table(
+  replicates = looks,
+  max_exclude = vapply(looks, function(B) sum(settles_low(B)) - 1, 0),
+  min_include = vapply(looks, function(B) which(settles_high(B))[1] - 1, 0)
+)
+data.table::fwrite(res_n, file.path(out_dir, 'boot_rule_counts.csv'))
+print(res_n)
+
+# Check at each number in `at`; leave when low(B) or high(B) is TRUE for the count so far.
+sequential <- function(tail, at, low, high) {
+  open <- 1 # probabilities of each count, among runs still going
+  B0 <- 0
+  out <- c(excludes = 0, includes = 0, open = 0, mean_B = 0)
+  for (B in at) {
+    open <- pmax(stats::convolve(open, rev(stats::dbinom(0:(B - B0), B - B0, tail)), type = 'open'), 0)
+    lo <- low(B)
+    hi <- high(B)
+    out['excludes'] <- out['excludes'] + sum(open[lo])
+    out['includes'] <- out['includes'] + sum(open[hi])
+    out['mean_B'] <- out['mean_B'] + B * sum(open[lo | hi])
+    open[lo | hi] <- 0
+    B0 <- B
   }
-  x
+  out['open'] <- sum(open)
+  out['mean_B'] <- out['mean_B'] + B0 * sum(open)
+  out
 }
-draws_beyond <- function(tail, looks) {
-  x <- vapply(diff(c(0, looks)), function(m) stats::rbinom(R, m, tail), integer(R))
-  row_cumsum(x)
+never <- function(B) rep(FALSE, B + 1)
+below <- function(B) 0:B < q * B
+fixed_wrong <- function(tail, B) {
+  excludes <- sum(stats::dbinom(0:B, B, tail)[below(B)])
+  if (tail < q) 1 - excludes else excludes
 }
 rule <- function(tail) {
-  looks <- c(500, 1000, 2000, 4000, 8000)
-  share <- sweep(draws_beyond(tail, looks), 2, looks, '/')
-  z <- sweep(share - q, 2, sqrt(q * (1 - q) / looks), '/')
-  clear <- abs(z) >= z_stop
-  stop_at <- max.col(cbind(clear, TRUE), ties.method = 'first') # 6 = never clear
-  open <- stop_at > length(looks)
-  side <- z[cbind(seq_len(R), pmin(stop_at, length(looks)))] < 0
-  # the tempting rule: from 500, every 100, stop as soon as the interval excludes the null value
-  peeks <- seq(500, 8000, by = 100)
-  peek <- draws_beyond(tail, peeks)
+  s <- sequential(tail, looks, settles_low, settles_high)
+  peek <- sequential(tail, seq(500, 8000, by = 100), below, never) # stop as soon as the null value is excluded
   data.table::data.table(
     tail = tail,
-    mean_replicates = mean(ifelse(open, max(looks), looks[pmin(stop_at, length(looks))])),
-    wrong = mean(!open & side != (tail < q)),
-    borderline = mean(open),
-    wrong_fixed_500 = mean((share[, 1] < q) != (tail < q)),
-    wrong_fixed_2000 = mean((share[, 3] < q) != (tail < q)),
-    peeking_excludes = mean(rowSums(sweep(peek, 2, peeks * q, '<')) > 0)
+    mean_replicates = s[['mean_B']],
+    wrong = if (tail < q) s[['includes']] else s[['excludes']],
+    borderline = s[['open']],
+    wrong_fixed_500 = fixed_wrong(tail, 500),
+    wrong_fixed_2000 = fixed_wrong(tail, 2000),
+    peeking_excludes = peek[['excludes']]
   )
 }
-set.seed(5)
 res_r <- data.table::rbindlist(lapply(c(0.005, 0.01, 0.015, 0.02, 0.03, 0.04, 0.05), rule))
 data.table::fwrite(res_r, file.path(out_dir, 'boot_rule.csv'))
 print(res_r)
+
+# The largest possible error is at the boundary itself
+worst <- vapply(c(q - 1e-9, q + 1e-9), function(p) {
+  s <- sequential(p, looks, settles_low, settles_high)
+  if (p < q) s[['includes']] else s[['excludes']]
+}, 0)
+f_log('chance of settling on the wrong conclusion, at worst: ', signif(max(worst), 2))
+stopifnot(worst < 1 / 1000)
