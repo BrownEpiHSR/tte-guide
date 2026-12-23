@@ -69,6 +69,8 @@
   - Ch. 14 says "NCO" throughout, and explains the check with a measured confounder with a worked example and a figure; ch. 8,
     ch. 15 and ch. 16 use the same term (no estimate changes)
   - Ch. 15: the figure on confounder strength is redrawn with a legend and scenario S3 marked, and explained in the text (same results)
+  - Ch. 16 adds pitfalls on parallel seeds, stopping the bootstrap and negative-control outcomes; ch. 13 and ch. 15 wording aligned with
+    the rest of the book (no estimate changes)
 
 ## Version 0.1 06/16/2026
   - Switch to BrownEpiHSR github

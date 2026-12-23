@@ -50,7 +50,7 @@ The methodological approach in this guidebook still is subject to the assumption
 biased, even when every step is done correctly.
 
 This chapter shows what that bias looks like with a known truth (simulation), how to judge how much confounding a result could
-withstand, and how an outcome that treatment should not affect can give a warning. None of these tools removes the bias in practice, it is an intellectual exercise for the benefit of those reading and interpreting the results of studies. The central rhetorical question being asked is: "How much unmeasured confounding would need to be present to invalidate these results?"
+withstand, and how an outcome that treatment should not affect can give a warning. None of these tools removes the bias. They are a structured way to think about it, for the benefit of those reading and interpreting the results of studies. The central rhetorical question being asked is: "How much unmeasured confounding would need to be present to invalidate these results?"
 
 ## What the bias looks like
 
@@ -229,7 +229,9 @@ enough, and then you must judge whether that much is plausible.
 ### What is not established
 
 The E-value was developed for comparing treated with untreated people. Here it is applied to two *strategies* that differ in whether and
-when people start, with death as a competing event, we are not aware of specific justification for that use. However, since the E-value can come from relative risk ratios which are easily derived from the cumulative incidences we feel this is defensible. Two considerations:
+when people start, with death as a competing event. We are not aware of a published justification for that use. The calculation
+needs only a risk ratio, which the cumulative incidences provide, so we think it is reasonable as a rough guide. What the value
+means is less clear, for two reasons:
 
 - "The confounder's link with treatment" has no single meaning when treatment can start on any day of the grace period.
 - Everyone follows both strategies for part of the early period, which pulls the risk ratio at the horizon toward one

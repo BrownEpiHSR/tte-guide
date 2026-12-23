@@ -4,7 +4,7 @@ Most errors in a clone-censor-weight (CCW) analysis do not stop the code. They r
 difference that answers a different question, or that is more precise than it should be. This chapter
 summarizes some of the errors that earlier chapters warn about, in the order they can occur. We summarize what may go wrong, how to identify it and how to correct it if possible. 
 
-The last part matters because diagnostics find only some of these errors. Bookkeeping mistakes can be caught by
+Identifying them is the hard part, because diagnostics find only some of these errors. Bookkeeping mistakes can be caught by
 code. Many other errors cannot: an analysis that answers the wrong question can have well-behaved weights and
 excellent balance. Those have to be found by reading the protocol and the code. Each entry therefore ends with one of
 four labels:
@@ -120,8 +120,16 @@ counts the replicates that returned a result, not whether every model in them co
 does not retry a replicate that failed in only one arm (@sec-computation).
 
 **Results that change with the number of processors.** Set the random seed from the replicate number, not from the
-worker that happens to run it (@sec-bootstrap). To check, run several replicates with one worker and again with
+worker that happens to run it (@sec-parallel-seeds). To check, run several replicates with one worker and again with
 several workers, and compare them replicate by replicate. *Extra check.*
+
+**Giving every parallel worker the same seed.** Each worker then repeats the same random weights. The run looks
+complete, but many replicates are copies, so the interval is less precise than their number suggests
+(@sec-parallel-seeds). To check, look for repeated estimates among the replicates. There should be none. *Extra check.*
+
+**Stopping the bootstrap when the interval looks right.** Adding replicates until the interval excludes no effect
+favours that answer. Fix the number of replicates in advance, or use a rule that can stop in either direction
+(@sec-enough-replicates). *Review only.*
 
 **Reusing old checkpoints after a change.** The bootstrap skips any replicate that already has a file. It does not check
 that the file came from the current data, settings or code, so old and new results can be mixed without any message. Use a
@@ -135,7 +143,14 @@ about those that were not measured (@sec-diagnostics, @sec-bias-analysis). *Revi
 **Treating the E-value as a test.** It says how strong a hidden confounder would have to be, not whether there is one. In our
 simulations, a real effect and a result that was only bias had similar E-values (@sec-bias-analysis). *Review only.*
 
-**Calibrating with negative-control outcomes (NCOs) that do not share the confounding.** Calibration then can move the result
+**Choosing negative-control outcomes (NCOs) by their unadjusted risk ratio.** The unadjusted ratio of the main outcome
+includes any real effect, so matching on it picks NCOs with the wrong amount of confounding. Choose them in advance, by
+the hidden causes that they share with the main outcome (@sec-negative-controls). *Review only.*
+
+**Reading a null NCO as proof of no confounding.** It reassures only about the causes that it shares with the main
+outcome. If its interval is wide, it says nothing (@sec-negative-controls). *Review only.*
+
+**Calibrating with NCOs that do not share the confounding.** Calibration then can move the result
 further from the truth, and leaving the NCOs out one at a time does not reveal it (@sec-negative-controls). Say which hidden causes
 the NCOs share with the main outcome, and report the result before and after calibration. *Review only.*
 
@@ -192,3 +207,4 @@ Before trusting a CCW result, answer these questions. A "no" or "not sure" point
 13. Are the weights and models estimated again in every replicate, and are failures reported?
 14. Is unmeasured confounding addressed by something other than a balance table?
 15. Were all bootstrap replicates produced by the current data, settings and code?
+16. Was the number of bootstrap replicates, or the rule for stopping, fixed in advance?
