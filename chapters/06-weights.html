@@ -337,9 +337,10 @@ window.Quarto = {
   <li><a href="#the-never-strategy-censoring-over-time" id="toc-the-never-strategy-censoring-over-time" class="nav-link" data-scroll-target="#the-never-strategy-censoring-over-time"><span class="header-section-number">6.3</span> The never strategy: censoring over time</a></li>
   <li><a href="#timing-through-interval-or-lagged" id="toc-timing-through-interval-or-lagged" class="nav-link" data-scroll-target="#timing-through-interval-or-lagged"><span class="header-section-number">6.4</span> Timing: through-interval or lagged</a></li>
   <li><a href="#truncation" id="toc-truncation" class="nav-link" data-scroll-target="#truncation"><span class="header-section-number">6.5</span> Truncation</a></li>
-  <li><a href="#what-the-weights-assume" id="toc-what-the-weights-assume" class="nav-link" data-scroll-target="#what-the-weights-assume"><span class="header-section-number">6.6</span> What the weights assume</a></li>
-  <li><a href="#weights-help-even-when-confounding-is-baseline-only" id="toc-weights-help-even-when-confounding-is-baseline-only" class="nav-link" data-scroll-target="#weights-help-even-when-confounding-is-baseline-only"><span class="header-section-number">6.7</span> Weights help even when confounding is baseline only</a></li>
-  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">6.8</span> Summary</a></li>
+  <li><a href="#sec-loss" id="toc-sec-loss" class="nav-link" data-scroll-target="#sec-loss"><span class="header-section-number">6.6</span> Loss to follow-up</a></li>
+  <li><a href="#what-the-weights-assume" id="toc-what-the-weights-assume" class="nav-link" data-scroll-target="#what-the-weights-assume"><span class="header-section-number">6.7</span> What the weights assume</a></li>
+  <li><a href="#weights-help-even-when-confounding-is-baseline-only" id="toc-weights-help-even-when-confounding-is-baseline-only" class="nav-link" data-scroll-target="#weights-help-even-when-confounding-is-baseline-only"><span class="header-section-number">6.8</span> Weights help even when confounding is baseline only</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">6.9</span> Summary</a></li>
   </ul><div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/06-weights.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
@@ -410,9 +411,68 @@ W_i^{a}(k) = \prod_{j=1}^{k} \frac{1 - \hat q_{ij,\text{num}}^{a}}{1 - \hat q_{i
 <span class="header-section-number">6.5</span> Truncation</h2>
 <p>Large weights make estimates unstable. One response is to cap them, replacing <span class="math inline">\(W_i^{a}(k)\)</span> by <span class="math inline">\(\widetilde{W}_i^{a}(k) = \min\{W_i^{a}(k), c\}\)</span>, which trades a little bias for less variance. The primary analysis in this book applies no cap (<code>trunc = 1</code>, so <span class="math inline">\(\widetilde{W}_i^{a}(k) = W_i^{a}(k)\)</span>). Very large weights are a warning about positivity (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>), and capping them would hide the warning without removing the problem. Truncation is instead a sensitivity analysis, and how much the estimate moves across rules is a diagnostic in its own right (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). The <code>trunc</code> argument sets <span class="math inline">\(c\)</span> to a percentile of the weights, for example <code>trunc = 0.999</code> for the 99.9th percentile. The cap is estimated from the data, so when used it is re-estimated in every bootstrap replicate along with the weights themselves (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>).</p>
 <p>When a percentile cap is used, the percentile is unweighted and is taken over all retained records of the fit, including the many whose weight is exactly one: in the deadline arm, every record up to the deadline and every record of a clone that initiated before the final interval. The cap therefore depends on how many records sit at one as well as on the upper tail of the weights. If more than 99.9% of records had weight one, a 99.9th-percentile cap would be one and the weights would be removed entirely. Other conventions are in use, such as taking the percentile among weights greater than one, weighting it by <span class="math inline">\(b_i\)</span>, or truncating at a fixed value <span class="citation" data-cites="cole2008">(<a href="references.html#ref-cole2008" role="doc-biblioref">Cole and Hernán 2008</a>)</span>. None is clearly best, and the choice should be reported and varied in a sensitivity analysis.</p>
-<p>The <strong>analysis weight</strong> that enters both cause-specific rate models is <span class="math inline">\(b_i\, \widetilde{W}_i^{a}(k)\)</span>, the censoring weight (capped, when a cap is used) times the person-level bootstrap weight (<span class="math inline">\(b_i = 1\)</span> for the point estimate). Death is a competing event, not a form of censoring: it gets no inverse-probability factor of its own, and death records enter the cause-specific death model with the same analysis weights as all other records. Administrative end of follow-up gets no factor of its own either: it is assumed to be unrelated to the outcome given the covariates in the model.</p>
-</section><section id="what-the-weights-assume" class="level2" data-number="6.6"><h2 data-number="6.6" class="anchored" data-anchor-id="what-the-weights-assume">
-<span class="header-section-number">6.6</span> What the weights assume</h2>
+<p>The <strong>analysis weight</strong> that enters both cause-specific rate models is <span class="math inline">\(b_i\, \widetilde{W}_i^{a}(k)\)</span>, the censoring weight (capped, when a cap is used) times the person-level bootstrap weight (<span class="math inline">\(b_i = 1\)</span> for the point estimate). Death is a competing event, not a form of censoring: it gets no inverse-probability factor of its own, and death records enter the cause-specific death model with the same analysis weights as all other records. The end of a person’s data (<code>t_end</code>) gets no factor of its own either, whether it comes from loss or from the end of the study: it is assumed to be unrelated to future outcomes and deaths given the covariates in the outcome models (<a href="#sec-loss" class="quarto-xref"><span>Section 6.6</span></a>).</p>
+</section><section id="sec-loss" class="level2" data-number="6.6"><h2 data-number="6.6" class="anchored" data-anchor-id="sec-loss">
+<span class="header-section-number">6.6</span> Loss to follow-up</h2>
+<p>The weights so far deal with censoring that we created. Loss to follow-up is censoring that happened to the data: a person moves away, leaves a health plan, or otherwise stops being observed before the horizon. The problem is common to all failure-time analyses, and cloning does not change it much, so this section is short.</p>
+<p>Three ways that follow-up can stop are easy to confuse:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 26%">
+<col style="width: 38%">
+<col style="width: 35%">
+</colgroup>
+<thead><tr class="header">
+<th>Follow-up ends because of</th>
+<th>What is unknown afterwards</th>
+<th>Handled by</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Artificial censoring</td>
+<td>Nothing; we chose to stop using the data</td>
+<td>The weights in this chapter</td>
+</tr>
+<tr class="even">
+<td>Loss to follow-up</td>
+<td>Whether and when the outcome or death occurred</td>
+<td>A second censoring weight, if needed</td>
+</tr>
+<tr class="odd">
+<td>Death</td>
+<td>Nothing; the outcome can no longer occur</td>
+<td>A competing event, not weighted</td>
+</tr>
+</tbody>
+</table>
+<p>The risk we want is the one that would have been seen had nobody been lost <span class="citation" data-cites="young2020">(<a href="references.html#ref-young2020" role="doc-biblioref">Young et al. 2020</a>)</span>.</p>
+<p><strong>When it matters.</strong> Loss can be ignored if, within an arm and at each time, it is unrelated to future outcomes and deaths given the baseline covariates in the outcome models. That is a strong assumption: it rules out loss that follows a change in health after time zero, if that change also affects the outcome <span class="citation" data-cites="young2020">(<a href="references.html#ref-young2020" role="doc-biblioref">Young et al. 2020</a>)</span>. Insurance data show why it can fail. In a large US commercial claims database, 13% to 14% of adults left their plan during each year, and those with recent hospitalizations, emergency visits or several markers of frailty were more likely to leave. Leaving on December 31 was linked mainly to the type of plan and the region, probably because whole plans left the database <span class="citation" data-cites="butler2019disenrollment">(<a href="references.html#ref-butler2019disenrollment" role="doc-biblioref">Butler et al. 2019</a>)</span>. The study shows that leaving is related to health, not how much bias results. The reason for loss therefore matters as well as the amount.</p>
+<p><strong>What to do.</strong> Estimate a second set of weights for loss and multiply them by the artificial-censoring weights <span class="citation" data-cites="hernan2006dtr maringe2020">(<a href="references.html#ref-hernan2006dtr" role="doc-biblioref">Hernán et al. 2006</a>; <a href="references.html#ref-maringe2020" role="doc-biblioref">Maringe et al. 2020</a>)</span>. With <span class="math inline">\(\hat r_{ij}\)</span> the predicted probability of being lost during interval <span class="math inline">\(j\)</span>, given covariates and treatment history up to the start of <span class="math inline">\(j\)</span>,</p>
+<p><span class="math display">\[
+W_i^{\text{loss}}(k) = \prod_{j=1}^{k} \frac{1}{1 - \hat r_{ij}},
+\qquad
+\text{analysis weight} = b_i\, \widetilde{W}_i^{a}(k)\, W_i^{\text{loss}}(k).
+\]</span></p>
+<p>The two weights multiply because each factor is estimated among people not yet censored for either reason <span class="citation" data-cites="hernan2006dtr">(<a href="references.html#ref-hernan2006dtr" role="doc-biblioref">Hernán et al. 2006</a>)</span>: the probability of following the strategy is estimated among people still under observation, and the probability of loss among people still being followed. The model for loss can have the same form as the never-arm model: a pooled rate model with a time spline and an exposure offset. The choice between through-interval and lagged weights arises again. The product is used in the models for both the outcome and death, and is estimated again in every bootstrap replicate. The assumptions are the same as for the other weights: the covariates must capture why people are lost, everyone must have some chance of remaining, and the model must be adequate. Weights cannot repair loss that depends on something unmeasured.</p>
+<p><strong>Three points specific to clone-censor-weight.</strong></p>
+<ol type="1">
+<li>
+<em>Include current treatment status in the model for loss, not only the strategy.</em> The standard weight for loss conditions on treatment history <span class="citation" data-cites="hernanrobins2020">(<a href="references.html#ref-hernanrobins2020" role="doc-biblioref">Hernán and Robins 2020</a>)</span>. This is easy to miss after cloning, because the strategy column looks like treatment. It is not: during the grace period the deadline arm contains both treated and untreated people. If starting treatment changes the chance of being lost, and also affects the outcome, the people who remain no longer have the mix of treated and untreated time that the strategy would produce. A model with only the strategy cannot correct that.</li>
+<li>
+<em>Do not count a lost person as untreated at the deadline.</em> Someone who leaves the data on day 200 without starting treatment has not been seen to miss a day-360 deadline. They are lost on day 200 in both arms and do not belong in the decision set. The functions in this book do this, provided <code>t_end</code> is the day observation stopped.</li>
+<li>
+<em>Do not follow deaths after treatment can no longer be seen.</em> A death index may still record deaths after a person leaves a health plan, but their treatment is then unknown. A clone in the never arm may have started, and we would not know to censor it. Stop follow-up for every outcome when treatment stops being observed.</li>
+</ol>
+<p><strong>In insurance data,</strong> also check the following.</p>
+<ul>
+<li>Coverage often ends because the person died. If the data do not capture all deaths, as in the study above, some competing events are hidden among the losses, and no weight corrects that.</li>
+<li>Do not require continuous enrollment <em>after</em> time zero. That selects people on their future, which is the problem the weights are meant to solve.</li>
+<li>Model different kinds of loss separately if their causes differ, for example leaving a plan during the year and a whole plan leaving the database. Multiply the resulting weights.</li>
+<li>The end of the data is not loss, but people who enter late have less follow-up. If risk changes over calendar time, include the date of entry among the covariates.</li>
+</ul>
+<p><strong>What the code does.</strong> The functions have no weight for loss. <code>t_end</code> holds the earlier of loss and the end of the data, and both are treated as unrelated to the outcome given the covariates in the outcome model. Before relying on this, count the people lost before the horizon, by reason and by whether they had started treatment, and compare their characteristics with those who remained. If losses are many or clearly related to health, add the second weight and report the results with and without it.</p>
+</section><section id="what-the-weights-assume" class="level2" data-number="6.7"><h2 data-number="6.7" class="anchored" data-anchor-id="what-the-weights-assume">
+<span class="header-section-number">6.7</span> What the weights assume</h2>
 <p>The weights remove selection due to artificial censoring under three conditions.</p>
 <ul>
 <li>
@@ -421,27 +481,34 @@ W_i^{a}(k) = \prod_{j=1}^{k} \frac{1 - \hat q_{ij,\text{num}}^{a}}{1 - \hat q_{i
 <strong>Positivity.</strong> Every covariate pattern in the decision set has a nonzero probability of initiating before the deadline (deadline arm) and of not initiating in each interval (never arm). Near-violations may show up as very large weights.</li>
 <li>
 <strong>Correct censoring models.</strong> The censoring models must describe how censoring depends on <span class="math inline">\(L\)</span> well enough; balance diagnostics check this indirectly (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>).</li>
-</ul></section><section id="weights-help-even-when-confounding-is-baseline-only" class="level2" data-number="6.7"><h2 data-number="6.7" class="anchored" data-anchor-id="weights-help-even-when-confounding-is-baseline-only">
-<span class="header-section-number">6.7</span> Weights help even when confounding is baseline only</h2>
+</ul></section><section id="weights-help-even-when-confounding-is-baseline-only" class="level2" data-number="6.8"><h2 data-number="6.8" class="anchored" data-anchor-id="weights-help-even-when-confounding-is-baseline-only">
+<span class="header-section-number">6.8</span> Weights help even when confounding is baseline only</h2>
 <p>If all confounders are measured at baseline and included in the outcome model, are the censoring weights needed? In our simulations (<a href="09-sim-data.html" class="quarto-xref"><span>Chapter 9</span></a>), omitting them biased the deadline-arm estimate toward the null, by about 4 Monte Carlo standard errors, while the weighted estimate was unbiased. The likely reason is the mild misspecification described in <a href="05-rate-models.html" class="quarto-xref"><span>Chapter 5</span></a>: during the grace period the deadline arm mixes treated and untreated person-time in proportions that depend on the covariates, which a proportional-rates model cannot represent; weighting restores the covariate mix after the deadline, so the standardized risk depends less on the outcome model being exactly right. A related point, in a different setting, appears in the appendix of <span class="citation" data-cites="cain2010">Cain et al. (<a href="references.html#ref-cain2010" role="doc-biblioref">2010</a>)</span>, which shows that weighting can be needed for grace-period regimes even when treatment probabilities do not depend on covariates.</p>
 <p>The weights also cost precision: in the same simulations the empirical standard error was 26% to 29% larger with them (protective and null scenarios). At the sample size of the simulation the unweighted estimator had the smaller mean squared error; if the weighted estimator is consistent for the target, it should have the smaller error in the large cohorts typical of claims data, because the unweighted estimator’s bias does not shrink with sample size while both variances do. The condition matters: if the weighted estimator has a bias of its own, from the approximation at the deadline or from inadequate models, that bias does not shrink either.</p>
 <p>The comparison with the no-weights run used the primary run with the weights capped at the 99.9th percentile, the library’s previous default; the primary analysis in this book applies no cap. The untruncated run on the same 500 datasets gave the same answer: over both scenarios the paired mean difference in the outcome risk difference was at most 0.00001 in absolute value (<span class="math inline">\(|z|\)</span> at most 1.1) and the empirical standard error changed by at most 0.4%, so the cap is not what drives the comparisons above.</p>
-</section><section id="summary" class="level2" data-number="6.8"><h2 data-number="6.8" class="anchored" data-anchor-id="summary">
-<span class="header-section-number">6.8</span> Summary</h2>
+</section><section id="summary" class="level2" data-number="6.9"><h2 data-number="6.9" class="anchored" data-anchor-id="summary">
+<span class="header-section-number">6.9</span> Summary</h2>
 <ul>
 <li>Deadline arm: one binary cloglog model at the deadline, fitted to people untreated at the start of the final interval and available at the deadline; unstabilized weight <span class="math inline">\(1/(1 - \hat q_i)\)</span> for recent initiators, applied from day <span class="math inline">\(g + 1\)</span>.</li>
 <li>Never arm: pooled Poisson rate model for initiation with offset and time spline; stabilized cumulative weights; through-interval by default, lagged as a sensitivity analysis.</li>
 <li>Weights are not truncated by default (<code>trunc = 1</code>); a percentile cap is a sensitivity analysis. Everything, including the cap when one is used, is re-estimated in every bootstrap replicate.</li>
 <li>The weights need no unmeasured confounding of censoring, positivity, and adequate censoring models.</li>
+<li>Loss to follow-up is a separate form of censoring. If it is related to health, estimate a second weight for it and multiply the two; the functions in this book do not do this.</li>
 </ul>
 
 
 <div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-butler2019disenrollment" class="csl-entry" role="listitem">
+Butler, Anne M., Jonathan V. Todd, John M. Sahrmann, Catherine R. Lesko, and M. Alan Brookhart. 2019. <span>“<span class="nocase">Informative censoring by health plan disenrollment among commercially insured adults</span>.”</span> <em>Pharmacoepidemiology and Drug Safety</em> 28 (5): 640–48. <a href="https://doi.org/10.1002/pds.4750">https://doi.org/10.1002/pds.4750</a>.
+</div>
 <div id="ref-cain2010" class="csl-entry" role="listitem">
 Cain, Lauren E., James M. Robins, Emilie Lanoy, Roger Logan, Dominique Costagliola, and Miguel A. Hernán. 2010. <span>“When to start treatment? A systematic approach to the comparison of dynamic regimes using observational data.”</span> <em>The International Journal of Biostatistics</em> 6 (2): Article 18. <a href="https://doi.org/10.2202/1557-4679.1212">https://doi.org/10.2202/1557-4679.1212</a>.
 </div>
 <div id="ref-cole2008" class="csl-entry" role="listitem">
 Cole, Stephen R., and Miguel A. Hernán. 2008. <span>“Constructing Inverse Probability Weights for Marginal Structural Models.”</span> <em>American Journal of Epidemiology</em> 168 (6): 656–64. <a href="https://doi.org/10.1093/aje/kwn164">https://doi.org/10.1093/aje/kwn164</a>.
+</div>
+<div id="ref-hernan2006dtr" class="csl-entry" role="listitem">
+Hernán, Miguel A., Emilie Lanoy, Dominique Costagliola, and James M. Robins. 2006. <span>“Comparison of Dynamic Treatment Regimes via Inverse Probability Weighting.”</span> <em>Basic &amp; Clinical Pharmacology &amp; Toxicology</em> 98 (3): 237–42. <a href="https://doi.org/10.1111/j.1742-7843.2006.pto_329.x">https://doi.org/10.1111/j.1742-7843.2006.pto_329.x</a>.
 </div>
 <div id="ref-hernanrobins2020" class="csl-entry" role="listitem">
 Hernán, Miguel A., and James M. Robins. 2020. <em>Causal Inference: What If</em>. Chapman &amp; Hall/CRC. <a href="https://miguelhernan.org/whatifbook">https://miguelhernan.org/whatifbook</a>.
@@ -452,6 +519,9 @@ Holford, Theodore R. 1980. <span>“The Analysis of Rates and of Survivorship Us
 <div id="ref-laird1981" class="csl-entry" role="listitem">
 Laird, Nan, and Donald Olivier. 1981. <span>“Covariance Analysis of Censored Survival Data Using Log-Linear Analysis Techniques.”</span> <em>Journal of the American Statistical Association</em> 76 (374): 231–40. <a href="https://doi.org/10.1080/01621459.1981.10477634">https://doi.org/10.1080/01621459.1981.10477634</a>.
 </div>
+<div id="ref-maringe2020" class="csl-entry" role="listitem">
+Maringe, Camille, Sara Benitez Majano, Aimilia Exarchakou, et al. 2020. <span>“Reflection on Modern Methods: Trial Emulation in the Presence of Immortal-Time Bias. Assessing the Benefit of Major Surgery for Elderly Lung Cancer Patients Using Observational Data.”</span> <em>International Journal of Epidemiology</em> 49 (5): 1719–29. <a href="https://doi.org/10.1093/ije/dyaa057">https://doi.org/10.1093/ije/dyaa057</a>.
+</div>
 <div id="ref-prentice1978" class="csl-entry" role="listitem">
 Prentice, R. L., and L. A. Gloeckler. 1978. <span>“Regression Analysis of Grouped Survival Data with Application to Breast Cancer Data.”</span> <em>Biometrics</em> 34 (1): 57–67. <a href="https://doi.org/10.2307/2529588">https://doi.org/10.2307/2529588</a>.
 </div>
@@ -460,6 +530,9 @@ Robins, James M., and Dianne M. Finkelstein. 2000. <span>“Correcting for Nonco
 </div>
 <div id="ref-websterclark2025" class="csl-entry" role="listitem">
 Webster-Clark, Michael, Yi Li, Sophie Dell’Aniello, and Robert W. Platt. 2025. <span>“Demystifying Clone-Censor-Weighting to Study Treatment Initiation Windows: An Example Using Publicly Available Synthetic Medicare Claims Data.”</span> <em>Pharmacoepidemiology and Drug Safety</em> 34 (10): e70223. <a href="https://doi.org/10.1002/pds.70223">https://doi.org/10.1002/pds.70223</a>.
+</div>
+<div id="ref-young2020" class="csl-entry" role="listitem">
+Young, Jessica G., Mats J. Stensrud, Eric J. Tchetgen Tchetgen, and Miguel A. Hernán. 2020. <span>“A Causal Framework for Classical Statistical Estimands in Failure-Time Settings with Competing Events.”</span> <em>Statistics in Medicine</em> 39 (8): 1199–236. <a href="https://doi.org/10.1002/sim.8471">https://doi.org/10.1002/sim.8471</a>.
 </div>
 </div>
 </section></main><!-- /main --><script>

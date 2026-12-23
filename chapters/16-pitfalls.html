@@ -390,6 +390,7 @@ div.csl-indent {
 <p><strong>Capping weights to make a positivity problem go away.</strong> A very large weight says that someone with that history almost never starts treatment late. A cap hides the message and leaves the problem. Look first at who those people are, and whether the strategy is realistic for them (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). <em>Diagnostic:</em> the predicted probabilities, the largest weights, and estimates under several caps.</p>
 <p><strong>Checking balance against the wrong group.</strong> Weighted recent initiators should resemble everyone in the decision set, not the baseline cohort and not the other arm. By the deadline some people have died or had the outcome, so the baseline cohort is no longer the right comparison (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). <em>Review only:</em> a balance table does not show that its target is wrong.</p>
 <p><strong>Standardizing to survivors, or weighting twice.</strong> Risks are averaged over everyone eligible at time zero. The censoring weights are used to fit the models and are not applied again in that average (<a href="07-cif.html" class="quarto-xref"><span>Chapter 7</span></a>). <em>Review only.</em></p>
+<p><strong>Assuming that loss to follow-up is harmless.</strong> The weights in this book correct for artificial censoring only. People who leave a health plan can differ in health from those who stay <span class="citation" data-cites="butler2019disenrollment">(<a href="references.html#ref-butler2019disenrollment" role="doc-biblioref">Butler et al. 2019</a>)</span>. Count the losses by reason and by whether treatment had started, and add a second weight if they are related to health (<a href="06-weights.html#sec-loss" class="quarto-xref"><span>Section 6.6</span></a>). <em>Review only.</em></p>
 </section>
 <section id="uncertainty" class="level2" data-number="16.5">
 <h2 data-number="16.5" class="anchored" data-anchor-id="uncertainty"><span class="header-section-number">16.5</span> Uncertainty</h2>
@@ -458,6 +459,9 @@ div.csl-indent {
 
 
 <div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-butler2019disenrollment" class="csl-entry" role="listitem">
+Butler, Anne M., Jonathan V. Todd, John M. Sahrmann, Catherine R. Lesko, and M. Alan Brookhart. 2019. <span>“<span class="nocase">Informative censoring by health plan disenrollment among commercially insured adults</span>.”</span> <em>Pharmacoepidemiology and Drug Safety</em> 28 (5): 640–48. <a href="https://doi.org/10.1002/pds.4750">https://doi.org/10.1002/pds.4750</a>.
+</div>
 <div id="ref-hernan2016jce" class="csl-entry" role="listitem">
 Hernán, Miguel A., Brian C. Sauer, Sonia Hernández-Díaz, Robert Platt, and Ian Shrier. 2016. <span>“Specifying a Target Trial Prevents Immortal Time Bias and Other Self-Inflicted Injuries in Observational Analyses.”</span> <em>Journal of Clinical Epidemiology</em> 79: 70–75. <a href="https://doi.org/10.1016/j.jclinepi.2016.04.014">https://doi.org/10.1016/j.jclinepi.2016.04.014</a>.
 </div>

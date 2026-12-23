@@ -430,7 +430,7 @@ window.Quarto = {
 <tr class="even">
 <td><span class="math inline">\(t_i^{E}\)</span></td>
 <td><code>t_end</code></td>
-<td>Last day of available data (administrative end)</td>
+<td>Last day of available data (loss to follow-up or administrative end)</td>
 </tr>
 <tr class="odd">
 <td><span class="math inline">\(H\)</span></td>
@@ -711,7 +711,9 @@ Figure&nbsp;2.1: Follow-up of the clones of the six people, one panel per strate
 <strong>No unmeasured confounding of censoring:</strong> given the measured covariates used in the censoring model, whether a clone is artificially censored is independent of its future outcome.</li>
 <li>
 <strong>Positivity:</strong> at every covariate pattern there is a nonzero probability of remaining uncensored. For the deadline arm this means that, among people still untreated late in the grace period, some do and some do not initiate before the deadline. This is not trivial: a common error is a grace period in which initiation is too rare to estimate stably.</li>
-</ul></section><section id="same-day-ties" class="level2" data-number="2.7"><h2 data-number="2.7" class="anchored" data-anchor-id="same-day-ties">
+</ul>
+<p>Artificial censoring is not the same as loss to follow-up, which may need a weight of its own (<a href="06-weights.html#sec-loss" class="quarto-xref"><span>Section 6.6</span></a>).</p>
+</section><section id="same-day-ties" class="level2" data-number="2.7"><h2 data-number="2.7" class="anchored" data-anchor-id="same-day-ties">
 <span class="header-section-number">2.7</span> Same-day ties</h2>
 <p>Event times are most often recorded in days, so two things can happen on the same day: a person can initiate and have the outcome, or die on the day of the deadline. Within a day the order is unknown, and a rule is needed. The default (<code>tie_rule = 'event_first'</code>) resolves ties as</p>
 <p><span class="math display">\[
