@@ -13,13 +13,12 @@ cal <- nco_csv('ec_outcome.csv')
 loo <- nco_csv('ec_loo.csv')
 scl <- nco_csv('nco_scale.csv')
 adj <- nco_csv('nco_adjust.csv') # log risk ratios with less adjustment (sim/nco_adjust.R)
-adj[, `:=`(moved = full - crude, age_hidden = no_age - full)]
 f2 <- function(x) sprintf('%.2f', x)
 f3 <- function(x) sprintf('%.3f', x)
 ci <- function(e, lo, hi, f = f2) sprintf('%s (%s, %s)', f(e), f(lo), f(hi))
 cells <- c(
   S2_shared = 'No hidden confounding (S2)',
-  S3_shared = 'Hidden confounding, shared by the controls (S3)',
+  S3_shared = 'Hidden confounding, shared by the NCOs (S3)',
   S3_unshared = 'Hidden confounding, not shared (S3)'
 )
 main <- cal[outcome == 't_outcome']
@@ -38,22 +37,30 @@ stopifnot(
   abs(log(un$rr_cal)) > abs(log(un$rr)), un$hi_cal < 1,          # unshared: further from the truth, which it excludes
   s2$lo_cal < s2$truth_rr, s2$hi_cal > s2$truth_rr
 )
-# average over the controls, or the main outcome, in one S3 setting
-adj_mean <- function(k, v, main = FALSE) adj[cell == k & (outcome == 't_outcome') == main, mean(get(v))]
+# risk ratio of the main outcome, or the (geometric) average over the NCOs, in one S3 setting
+rr_of <- function(k, v, main = FALSE) exp(adj[cell == k & (outcome == 't_outcome') == main, mean(get(v))])
+# NCOs that shift the same way as the main outcome when age is added
+moved <- adj[, .(cell, outcome, up = full > no_age)]
+n_same <- function(k) moved[cell == k & outcome != 't_outcome', sum(up)]
+# the two NCOs with the smallest effect of age in the simulation
+par_age <- nco_csv('nco_par.csv')[design == 'shared'][order(nA)]
+low_age <- paste0('t_', par_age$name[1:2])
+age_cor <- adj[cell != 'S2_shared' & outcome != 't_outcome',
+  .(r = cor(full - no_age, par_age$nA[match(outcome, paste0('t_', par_age$name))])), by = cell]
 stopifnot(
-  adj_mean('S3_shared', 'moved') > 0, adj_mean('S3_unshared', 'moved') > 0,      # both sets move the same way ...
-  adj_mean('S3_shared', 'moved') <= adj_mean('S3_unshared', 'moved'),             # ... the unsuitable set no less
-  adj_mean('S3_shared', 'full') < 0, adj_mean('S3_unshared', 'full') > 0          # but the remaining errors are opposite
+  age_cor$r > 0.9, moved[outcome == 't_outcome', all(up)], n_same('S3_shared') >= 8, n_same('S3_unshared') >= 8,
+  moved[cell != 'S2_shared' & outcome %in% low_age, !any(up)],                  # neither responds like the main outcome
+  rr_of('S3_shared', 'full', TRUE) < 1, rr_of('S3_shared', 'full') < 1, rr_of('S3_unshared', 'full') > 1
 )
 ```
 
 A valid Negative-Control Outcome (NCO) is one that the treatment has no causal relationship with. Under that causal assumption, if an analysis estimates an "effect" on it, something is wrong with the analysis. If the same confounding structure is shared between the NCO and the main outcome of interest, then the same thing may be wrong with the main result.
 
-This chapter shows how to use one negative control as a warning, and how a set of them can be used to adjust the main estimate.
+This chapter shows how to use one NCO as a warning, and how a set of them can be used to adjust the main estimate.
 The first use is simple and widely applicable. The second, called empirical calibration, depends on an assumption that cannot be
 checked, and we show a case where it makes the answer worse.
 
-## One negative control: a warning
+## One NCO: a warning
 
 The idea is old in laboratory science, and @lipsitch2010negctrl set out how it applies to observational studies. The diagrams show when
 it works. In each one, a hidden cause affects both starting treatment and the main outcome, so the main result is confounded.
@@ -61,15 +68,15 @@ it works. In each one, a hidden cause affects both starting treatment and the ma
 ```{r}
 #| label: fig-dags
 #| echo: false
-#| fig-cap: 'When does a control outcome reveal hidden confounding? Orange arrows show what would create an apparent effect of treatment on the control outcome. The dashed arrow is the effect being studied, and the dashed box is not measured. Measured causes are left out because the analysis adjusts for them, and treatment is drawn as one box although it can start at any time.'
+#| fig-cap: 'When does an NCO reveal hidden confounding? Orange arrows show what would create an apparent effect of treatment on the NCO. The dashed arrow is the effect being studied, and the dashed box is not measured. Measured causes are left out because the analysis adjusts for them, and treatment is drawn as one box although it can start at any time.'
 #| fig-width: 7.2
 #| fig-height: 5
 #| fig-pos: 'H'
 # Node positions are shared by the four panels, so only the arrows differ. Orange arrows form the path that links
-# treatment to the control outcome although treatment does not affect it (or, in panel d, the effect itself).
+# treatment to the NCO although treatment does not affect it (or, in panel d, the effect itself).
 node <- data.frame(
   id = c('H', 'T', 'Y', 'N', 'D'),
-  lab = c('Hidden\ncause', 'Treatment', 'Main\noutcome', 'Control\noutcome', 'Death'),
+  lab = c('Hidden\ncause', 'Treatment', 'Main\noutcome', 'NCO', 'Death'),
   x = c(1, 1, 4.2, 4.2, 2.6), y = c(3, 1.2, 1.2, 3, 2.7),
   hw = c(0.46, 0.56, 0.5, 0.5, 0.38), hh = c(0.36, 0.24, 0.36, 0.36, 0.24)
 )
@@ -95,79 +102,78 @@ draw_dag <- function(title, edges, show = c('H', 'T', 'Y', 'N')) {
 }
 op <- par(mfrow = c(2, 2), mar = c(0.4, 0.4, 2, 0.4), cex = 0.85)
 base <- list(c('T', 'Y', 'question'), c('H', 'Y', 'plain'))
-draw_dag('a. Useful: the control shares the hidden cause', c(base, list(c('H', 'T', 'path'), c('H', 'N', 'path'))))
+draw_dag('a. Useful: the NCO shares the hidden cause', c(base, list(c('H', 'T', 'path'), c('H', 'N', 'path'))))
 draw_dag('b. No warning: the hidden cause is not shared', c(base, list(c('H', 'T', 'plain'))))
 draw_dag(
   'c. Misleading: death links them',
   list(c('T', 'Y', 'question'), c('H', 'Y', 'plain'), c('D', 'Y', 'plain'), c('H', 'T', 'path'), c('H', 'D', 'path'), c('D', 'N', 'path')),
   show = c('H', 'T', 'Y', 'N', 'D')
 )
-draw_dag('d. Not a control: treatment affects it', c(base, list(c('H', 'T', 'plain'), c('H', 'N', 'plain'), c('T', 'N', 'path'))))
+draw_dag('d. Not an NCO: treatment affects it', c(base, list(c('H', 'T', 'plain'), c('H', 'N', 'plain'), c('T', 'N', 'path'))))
 par(op)
 ```
 
-- **a. Useful.** The control shares the hidden cause, and treatment does not affect it. An apparent effect on the control reveals the
+- **a. Useful.** The NCO shares the hidden cause, and treatment does not affect it. An apparent effect on the NCO reveals the
   confounding.
-- **b. No warning.** The control does not share the hidden cause. It shows no effect, and the main result is still confounded. A
-  reassuring control can simply be the wrong control.
-- **c. Misleading.** The control does not share the hidden cause directly, but the hidden cause affects death, and death prevents the
-  control outcome. The control shows an apparent effect, which can even point the other way. We show an example below.
-- **d. Not a negative control.** Treatment affects the control outcome. An apparent effect may then be real.
+- **b. No warning.** The NCO does not share the hidden cause. It shows no effect, and the main result is still confounded. A
+  reassuring NCO can simply be the wrong NCO.
+- **c. Misleading.** The NCO does not share the hidden cause directly, but the hidden cause affects death, and death prevents the
+  NCO from occurring. The NCO shows an apparent effect, which can even point the other way. We show an example below.
+- **d. Not an NCO.** Treatment affects this outcome. An apparent effect may then be real.
 
-### Choosing a control
+### Choosing an NCO
 
-@bots2026negctrl give step-by-step guidance on choosing, analysing and reporting negative controls. For the analyses in this book, we
+@bots2026negctrl give step-by-step guidance on choosing, analysing and reporting negative controls of all kinds. For the analyses in this book, we
 suggest these steps:
 
 1. **Name the hidden cause that worries you most.** Frailty and contact with health care are common examples. Without a named cause, you
-   cannot say what a control is meant to detect.
-2. **List outcomes that this cause affects and that treatment cannot affect.** Drug labels, published studies and lists of controls used by
+   cannot say what an NCO is meant to detect.
+2. **List outcomes that this cause affects and that treatment cannot affect.** Drug labels, published studies and lists of NCOs used by
    others are good places to look. Write down why treatment could not plausibly affect each one.
 3. **Draw the diagram,** and include death if it competes with the outcome.
-4. **Prefer controls with the same *known* risk factors as the main outcome.** An outcome that is unrelated to the known confounders is
-   unlikely to share the unknown ones [@lipsitch2010negctrl]. The section on known confounders below shows how to check this, and what the
-   check cannot tell you.
-5. **Check that the control is common enough.** A rare outcome gives a wide interval, which cannot warn you of anything.
+4. **Prefer NCOs with the same *known* risk factors as the main outcome.** An outcome that is unrelated to the known confounders is
+   unlikely to share the unknown ones [@lipsitch2010negctrl]. @sec-nco-known shows how to check this, and what the check cannot tell you.
+5. **Check that the NCO is common enough.** A rare outcome gives a wide interval, which cannot warn you of anything.
 6. **Fix the list, and what you will count as "no effect", before you see any results.**
 
-Do not choose controls because their *unadjusted* risk ratio looks like that of the main outcome. The unadjusted ratio for the main outcome
-mixes confounding with any real effect. If treatment works, matching on it selects controls with the wrong amount of confounding.
+Do not choose NCOs because their *unadjusted* risk ratio looks like that of the main outcome. The unadjusted ratio for the main outcome
+mixes confounding with any real effect. If treatment works, matching on it selects NCOs with the wrong amount of confounding.
 
 ### Reading the result
 
-Analyse the control exactly as you analyse the main outcome: the same people, strategies, weights, models and horizon. In this book's code,
-that means adding a column with the day of the control outcome, and listing it among the outcomes.
+Analyse the NCO exactly as you analyse the main outcome: the same people, strategies, weights, models and horizon. In this book's code,
+that means adding a column with the day of the NCO, and listing it among the outcomes.
 
-| Control outcome | How to read it |
+| NCO result | How to read it |
 |:--------------------------|:--------------------------------------------------------------|
 | No effect, narrow interval | Reassuring about the hidden causes that it shares, and only those |
 | Shifted the same way as the main result | The main result may be partly or wholly bias. Do not subtract one from the other by eye |
 | Shifted the other way | Something is wrong, but it may not be the same problem. If death competes, compare the net risk |
 | Wide interval | No information, whatever the estimate |
 
-**The pattern to hope for** is a clear effect on the main outcome and none on the controls. It is good support for the main result when four
-things are true: the controls were chosen in advance, they plausibly share the hidden cause, their intervals are narrow, and treatment
-cannot affect them. It is not proof. A control can also show no effect because two biases cancel, or because it misses one of the hidden
+**The pattern to hope for** is a clear effect on the main outcome and none on the NCOs. It is good support for the main result when four
+things are true: the NCOs were chosen in advance, they plausibly share the hidden cause, their intervals are narrow, and treatment
+cannot affect them. It is not proof. An NCO can also show no effect because two biases cancel, or because it misses one of the hidden
 causes [@bots2026negctrl].
 
-A control that does show an effect tells you that something is wrong, but not what. The size of its error is generally not the size of the
+An NCO that does show an effect tells you that something is wrong, but not what. The size of its error is generally not the size of the
 error in the main result [@lipsitch2010negctrl].
 
 All-cause death can play this role when treatment cannot affect it (@sec-bias-analysis).
 
-## Several negative controls
+## Several NCOs
 
-One control can be off by chance, or because of something peculiar to it. A set of controls shows the typical error of the analysis and
+One NCO can be off by chance, or because of something peculiar to it. A set of NCOs shows the typical error of the analysis and
 how much it varies.
 
-We simulated `r K` control outcomes, none of them affected by treatment, in three settings. In the first there is no hidden confounding.
+We simulated `r K` NCOs, none of them affected by treatment, in three settings. In the first there is no hidden confounding.
 In the other two, a hidden variable affects both starting treatment and the main outcome, as in scenario S3 (@sec-sim-data), and treatment
-has no effect. These two differ in one respect only: whether the hidden variable also affects the control outcomes.
+has no effect. These two differ in one respect only: whether the hidden variable also affects the NCOs.
 
 ```{r}
 #| label: fig-controls
 #| echo: false
-#| fig-cap: 'Risk ratios at day 1080 for ten negative-control outcomes (grey), and for the main outcome before and after calibration. Bars are 95% intervals. The solid line marks no effect, which is the truth for every control. The diamond marks the true risk ratio of the main outcome. One simulated dataset of 20,000 people per panel.'
+#| fig-cap: 'Risk ratios at day 1080 for ten NCOs (grey), and for the main outcome before and after calibration. Bars are 95% intervals. The solid line marks no effect, which is the truth for every NCO. The diamond marks the true risk ratio of the main outcome. One simulated dataset of 20,000 people per panel.'
 #| fig-width: 7.5
 #| fig-height: 4.1
 #| fig-pos: 'H'
@@ -175,7 +181,7 @@ op <- par(mfrow = c(1, 3), mar = c(4.2, 0.6, 3.4, 0.6), oma = c(0, 7.2, 0, 0), c
 xl <- range(loo$lo, loo$hi, main$lo_cal, main$hi_cal)
 y_ctrl <- seq(12.5, by = -0.75, length.out = K)
 y_main <- c(before = 3.6, after = 2.2)
-ttl <- c('No hidden\nconfounding (S2)', 'Confounder shared\nby the controls (S3)', 'Confounder not shared\nby the controls (S3)')
+ttl <- c('No hidden\nconfounding (S2)', 'Confounder shared\nby the NCOs (S3)', 'Confounder not shared\nby the NCOs (S3)')
 for (j in seq_along(cells)) {
   k <- names(cells)[j]
   g <- loo[cell == k][order(-rr)]
@@ -190,7 +196,7 @@ for (j in seq_along(cells)) {
   points(c(m$rr, m$rr_cal), y_main, pch = c(15, 17), col = c('black', '#0072B2'), cex = 1.2)
   points(rep(m$truth_rr, 2), y_main - 0.55, pch = 5, cex = 0.9)
   if (j == 1) {
-    mtext('Ten negative\ncontrols', side = 2, at = mean(y_ctrl), las = 1, line = 0.4, cex = 0.8)
+    mtext('Ten NCOs', side = 2, at = mean(y_ctrl), las = 1, line = 0.4, cex = 0.8)
     mtext('Main outcome', side = 2, at = y_main[['before']], las = 1, line = 0.4, cex = 0.8)
     mtext('Main outcome,\ncalibrated', side = 2, at = y_main[['after']], las = 1, line = 0.4, cex = 0.8, col = '#0072B2')
   }
@@ -198,54 +204,107 @@ for (j in seq_along(cells)) {
 par(op)
 ```
 
-- **No hidden confounding:** the controls scatter around one. `r n_out('S2_shared')` of `r K` intervals excludes it.
-- **Shared confounding:** the controls are shifted the same way as the main outcome, toward a false benefit.
+- **No hidden confounding:** the NCOs scatter around one. `r n_out('S2_shared')` of `r K` intervals excludes it.
+- **Shared confounding:** the NCOs are shifted the same way as the main outcome, toward a false benefit.
   `r n_out('S3_shared')` of `r K` intervals exclude one. This is a clear warning.
-- **Confounding that is not shared:** `r n_out('S3_unshared')` of `r K` intervals exclude one, but most of the controls are shifted the
+- **Confounding that is not shared:** `r n_out('S3_unshared')` of `r K` intervals exclude one, but most of the NCOs are shifted the
   *other* way. We return to this below.
 
-## A check with known confounders
+## A check using a confounder that you did measure {#sec-nco-known}
 
-Whether a control shares a hidden cause is an untestable assumption due to unmeasured data and causal assumptions needed. However, you can test whether it behaves like the main outcome for the
-confounders that you *did* measure. We suggest two versions. Both are practical suggestions of ours: they follow from the advice
-to match on known risk factors, but we have not found them tested in the literature.
+Whether an NCO shares a *hidden* cause cannot be tested directly, because that cause was not measured. But you can ask a related question about a
+confounder that you did measure: **if we had failed to record it, would these NCOs have warned us?**
 
-- **How far does each estimate move?** Compare the log risk ratio before and after adjusting for the measured confounders, for each control and
-  for the main outcome. Compare the *movement*, not the unadjusted values.
-- **A rehearsal.** Leave out one strong measured confounder, as if it had not been recorded. Do the controls move in the same direction as the
-  main outcome? If they do not, they would have failed to reveal that confounder.
+To find out, pretend that the confounder is missing:
 
-The table applies both to the two S3 settings, where the hidden variable was shared by one set of controls and not by the other.
+1. Choose a strong measured confounder, such as age.
+2. Run the analysis *without* it, for the main outcome and for each NCO. These results are now confounded by age.
+3. Run the full analysis, *with* it.
+4. Compare the two. If leaving age out shifts the main outcome in one direction, a useful NCO shifts in the same direction. An NCO that does
+   not shift would not have warned you about age.
+
+This is a practical suggestion of ours. It follows from the advice to choose NCOs with the same known risk factors as the main outcome, but we
+have not found it tested in the literature.
+
+### An example
+
+We applied this to the two simulated S3 settings. Treatment has no effect on any outcome, so **every risk ratio should be 1**. There are two
+sources of confounding. Age is measured, so we can leave it out or adjust for it. The other confounder is hidden, so no analysis
+can adjust for it. In the figure, each arrow starts at the estimate without age and ends at the estimate with age.
 
 ```{r}
-#| label: known-confounders-table
+#| label: fig-known-confounder
+#| echo: false
+#| fig-cap: 'What happens when age is left out. Each arrow runs from the risk ratio without age (tail) to the risk ratio with age (head). Thin arrows are single NCOs and the thick arrows are the NCO average (grey) and the main outcome (blue). The two orange arrows are the NCOs that depend least on age. The solid line marks no effect, which is the truth for every outcome. S3, one simulated dataset per set of NCOs.'
+#| fig-width: 7.2
+#| fig-height: 4.3
+#| fig-pos: 'H'
+op <- par(mfrow = c(1, 2), mar = c(4.2, 0.6, 3.2, 0.8), oma = c(0, 8.2, 0, 0), cex = 0.85)
+y_n <- seq(11, by = -0.8, length.out = K)
+y_avg <- 2.4
+y_out <- 1
+xl <- exp(range(adj[cell != 'S2_shared', c(no_age, full)]))
+ttl <- c(S3_shared = 'NCOs share the\nhidden confounder', S3_unshared = 'NCOs do not share the\nhidden confounder')
+for (k in names(ttl)) {
+  g <- adj[cell == k & outcome != 't_outcome'][order(full)]
+  m <- adj[cell == k & outcome == 't_outcome']
+  low <- g$outcome %in% low_age
+  plot(NA, xlim = xl, ylim = c(0.6, 11.4), log = 'x', bty = 'n', yaxt = 'n', xaxt = 'n', xlab = 'Risk ratio (log scale)', ylab = '')
+  title(main = ttl[[k]], font.main = 1, cex.main = 1, line = 0.6)
+  axis(1, at = c(0.85, 0.9, 1, 1.1), labels = c('0.85', '0.9', '1', '1.1'))
+  segments(1, 0.6, 1, 11.4)
+  arrows(exp(g$no_age), y_n, exp(g$full), y_n, length = 0.06, lwd = 1.4, col = ifelse(low, '#B35900', 'grey45'))
+  arrows(exp(mean(g$no_age)), y_avg, exp(mean(g$full)), y_avg, length = 0.09, lwd = 3, col = 'grey25')
+  arrows(exp(m$no_age), y_out, exp(m$full), y_out, length = 0.09, lwd = 3, col = '#0072B2')
+  if (k == names(ttl)[1]) {
+    mtext('Ten NCOs', side = 2, at = mean(y_n), las = 1, line = 0.4, cex = 0.85)
+    mtext('Average NCO', side = 2, at = y_avg, las = 1, line = 0.4, cex = 0.85)
+    mtext('Main outcome', side = 2, at = y_out, las = 1, line = 0.4, cex = 0.85, col = '#0072B2')
+  }
+}
+par(op)
+```
+
+**What the check can tell you is in the direction of the arrows.** Adding age moved the main outcome to the right, from a risk ratio of
+`r f2(rr_of('S3_shared', 'no_age', TRUE))` to `r f2(rr_of('S3_shared', 'full', TRUE))`. In other words, leaving age out had made treatment look
+more protective than it should. Most NCOs moved the same way: `r n_same('S3_shared')` of `r K` in the left panel and `r n_same('S3_unshared')` of
+`r K` in the right. They would have warned us about age. The orange arrows are the two NCOs that depend least on age in the simulation, and they
+moved slightly the other way. They would *not* have warned us, and the check identifies them. In general, the more strongly an NCO depended on
+age, the further it moved.
+
+**What the check cannot tell you is where the arrows end.** With age adjusted, every arrow should end at 1. What is left is mostly the effect of
+the hidden confounder, plus some chance because this is one dataset. We can see it only because this is a simulation:
+
+```{r}
+#| label: known-confounder-table
 #| echo: false
 rows <- list(c('S3_shared', TRUE), c('S3_shared', FALSE), c('S3_unshared', FALSE))
 kt <- rbindlist(lapply(rows, function(r) {
-  g <- function(v) sprintf('%+.3f', adj_mean(r[1], v, as.logical(r[2])))
-  data.table(g('moved'), g('age_hidden'), g('full'))
+  g <- function(v) f2(rr_of(r[1], v, as.logical(r[2])))
+  data.table(g('no_age'), g('full'), '1.00')
 }))
 knitr::kable(
-  cbind(c('Main outcome', 'Controls that share the hidden confounder', 'Controls that do not'), kt),
-  align = c('l', 'r', 'r', 'r'),
-  col.names = c('', 'Movement with adjustment', 'Movement when age is hidden', 'Error that remains'),
-  caption = 'Log risk ratios in S3, where the truth is zero (averages over ten controls). One simulated dataset per set of controls.'
+  cbind(c('Main outcome', 'NCOs that share the hidden confounder', 'NCOs that do not share it'), kt,
+    c('Looks protective, but is not', 'Wrong in the same direction: a correct warning', 'Wrong in the other direction: misleading')),
+  align = c('l', 'r', 'r', 'r', 'l'),
+  col.names = c('', 'Age left out', 'Age included', 'Truth', 'What is left after adjusting for age'),
+  caption = 'Risk ratios in S3 (averages over ten NCOs). Treatment has no effect on any of these outcomes.'
 )
 ```
 
-Both sets of controls passed. They moved in the same direction as the main outcome, though less far, and the unsuitable set moved no less
-than the suitable one. Yet the errors that remained after adjustment pointed in opposite directions.
+The two sets of NCOs did about equally well in the check on age, but only the first set gives the right warning about the hidden
+confounder. The second set is shifted the other way, for a reason explained below (@sec-nco-harm).
 
-So the check can *rule out* a poor control, one that ignores the known confounders. It cannot *confirm* a good one, because it says nothing
-about the hidden cause. That judgement has to come from the diagram and from subject knowledge. Individual controls also move erratically, so
-look at the set and not at single values.
+So use the check to *remove* poor NCOs: those that do not respond to a confounder known to matter. Do not use it as proof that the remaining
+NCOs are good. That judgement rests on the diagram and on subject knowledge. With real data, single NCOs also shift by chance, so read
+a small shift in either direction with caution.
 
-## Calibration: using the controls to adjust the estimate
+## Calibration: using NCOs to adjust the estimate
 
-Empirical calibration goes a step further. It treats the errors seen in the controls as a sample of the errors that this analysis makes,
+Empirical calibration goes a step further. It treats the errors seen in the NCOs as a sample of the errors that this analysis makes,
 and adjusts the main result for them [@schuemie2014calibration; @schuemie2018cicalibration].
 
-Let $\hat\theta_j$ be the log risk ratio for control $j$, and $s_j$ its standard error. The true value is zero, so anything beyond chance is
+Let $\hat\theta_j$ be the log risk ratio for NCO $j$, and $s_j$ its standard error. The true value is zero, so anything beyond chance is
 systematic error. The model takes the systematic errors to be normal, with mean $\mu$ and standard deviation $\tau$:
 
 $$
@@ -259,8 +318,8 @@ Calibration therefore *shifts* the estimate and *widens* its interval.
 ```{r}
 #| label: calibrate
 #| eval: false
-fit <- f_ec_fit(log(rr_controls), se_controls)         # mu and tau from the negative controls
-f_ec_apply(log(rr_main), se_main, fit)                 # calibrated risk ratio and interval
+fit <- f_ec_fit(log(rr_nco), se_nco)     # mu and tau from the NCOs
+f_ec_apply(log(rr_main), se_main, fit)   # calibrated risk ratio and interval
 ```
 
 The standard error of each log risk ratio is the standard deviation of its bootstrap replicates (@sec-bootstrap).
@@ -282,23 +341,23 @@ knitr::kable(
 ### When it helped
 
 With shared confounding, the uncalibrated interval excluded the truth: `r ci(sh$rr, sh$lo, sh$hi)`, when treatment had no
-effect. After calibration it was `r ci(sh$rr_cal, sh$lo_cal, sh$hi_cal)`, which includes it. The controls carried a similar
-error to the main outcome, so removing their average error helped. The match was not exact: the controls' error was somewhat
+effect. After calibration it was `r ci(sh$rr_cal, sh$lo_cal, sh$hi_cal)`, which includes it. The NCOs carried a similar
+error to the main outcome, so removing their average error helped. The match was not exact: the NCOs' error was somewhat
 larger, so calibration went slightly past the truth.
 
 With no hidden confounding, there was little to correct. The estimate barely moved, and the interval became slightly wider.
 
-### When it did harm
+### When it did harm {#sec-nco-harm}
 
-When the controls did not share the confounder, calibration moved the estimate *further* from the truth, from `r f2(un$rr)` to
+When the NCOs did not share the confounder, calibration moved the estimate *further* from the truth, from `r f2(un$rr)` to
 `r f2(un$rr_cal)`. The calibrated interval, `r f2(un$lo_cal)` to `r f2(un$hi_cal)`, still excluded it.
 
 The reason is worth understanding, because it is specific to outcomes that compete with death (panel c of the diagrams). The hidden variable had, on average, no
-effect on these controls. It did affect death. People in the deadline arm therefore wrongly appeared to live longer, which gave them more
-time to have *any* outcome, including the controls. That pushed the controls' risk ratios up, and calibration "corrected" the main result
+effect on these NCOs. It did affect death. People in the deadline arm therefore wrongly appeared to live longer, which gave them more
+time to have *any* outcome, including the NCOs. That pushed the NCOs' risk ratios up, and calibration "corrected" the main result
 in the wrong direction.
 
-One comparison supports this explanation. For these controls, the average log risk ratio was
+One comparison supports this explanation. For these NCOs, the average log risk ratio was
 `r f3(scale_of('S3_unshared', 'cif')$mean_logrr)` (standard error `r f3(scale_of('S3_unshared', 'cif')$se)`) for the cumulative
 incidence. The net risk removes the effect of competing death. It is a different estimand (@sec-cif), used here only to find the
 source of the shift. For the net risk, the average was `r f3(scale_of('S3_unshared', 'net')$mean_logrr)`
@@ -306,56 +365,57 @@ source of the shift. For the net risk, the average was `r f3(scale_of('S3_unshar
 
 ### The usual check did not notice
 
-A standard check leaves out each control in turn, calibrates it with the others, and counts how often its interval includes one. Here the
-count was 9 of `r K` in all three settings, including the one where calibration did harm. The check tests the controls against each other.
+A standard check leaves out each NCO in turn, calibrates it with the others, and counts how often its interval includes one. Here the
+count was 9 of `r K` in all three settings, including the one where calibration did harm. The check tests the NCOs against each other.
 It cannot test whether they resemble the main outcome.
 
 ## An open disagreement
 
 Whether calibration should be used routinely is disputed, and the published exchange is worth reading.
 
-- @gruber2016calibration showed by simulation that when the controls have different biases from the main outcome, calibration can produce
+- @gruber2016calibration showed by simulation that when the NCOs have different biases from the main outcome, calibration can produce
   *more* false positives than no calibration. It also misses more true effects.
-- @schuemie2016calibration replied that the failing simulation was unrealistic, because its controls were all strongly biased in nearly the
-  same way. In their view the controls need not share the same confounders. Their errors need only come from the same general distribution.
+- @schuemie2016calibration replied that the failing simulation was unrealistic, because its NCOs were all strongly biased in nearly the
+  same way. In their view the NCOs need not share the same confounders. Their errors need only come from the same general distribution.
   They accept that more true effects will be missed.
 - @hwang2022calibration, in an independent simulation, found that calibration greatly improved interval coverage when the
-  controls shared the unmeasured confounder, and hardly at all when they did not. Their main analysis also used positive
-  controls, which our code does not. For unmeasured confounding, using negative controls only changed coverage by less than 0.1.
+  NCOs shared the unmeasured confounder, and hardly at all when they did not. Their main analysis also used positive-control
+  outcomes (with a known, non-null effect), which our code does not. For unmeasured confounding, using NCOs alone changed coverage by less than 0.1.
 
 Our example agrees with the last finding, but it is a single dataset for each setting.
 
 ## What is not established
 
-- **Calibration after clone-censor-weight.** We are not currently aware of a rigorous NCO evaluation in this setting. Running the whole pipeline for each control follows
-  the general advice to analyse controls exactly like the main outcome.
-- **Controls from the same people.** The model treats the controls as independent. Ours share people and weights. In this example, their
+- **Calibration after clone-censor-weight.** We are not currently aware of a rigorous NCO evaluation in this setting. Running the whole pipeline for each NCO follows
+  the general advice to analyse NCOs exactly like the main outcome.
+- **NCOs from the same people.** The model treats the NCOs as independent. Ours share people and weights. In this example, their
   estimates were only weakly correlated across bootstrap replicates (median `r f2(max(abs(fit$cor_median)))` or less).
-- **The same error at every effect size.** With negative controls only, the method assumes that the error does not depend on how large the
-  true effect is. @schuemie2018cicalibration add simulated *positive* controls to avoid this assumption, and we haven't employed this here. Our
+- **The same error at every effect size.** With NCOs only, the method assumes that the error does not depend on how large the
+  true effect is. @schuemie2018cicalibration add simulated *positive-control* outcomes to avoid this assumption, and we haven't employed this here. Our
   intervals are therefore on firmer ground when the true effect is close to none.
-- **Few controls.** @schuemie2018cicalibration used 50 and suggest that about 30 may be enough. We used `r K` to show the idea. The
+- **Few NCOs.** @schuemie2018cicalibration used 50 and suggest that about 30 may be enough. We used `r K` to show the idea. The
   calculation also treats $\hat\mu$ and $\hat\tau$ as if they were known exactly, which understates the uncertainty when there are few.
 
 ## What to do in practice
 
-1. **Choose the controls before looking at results,** following the steps above, and draw the diagram.
-2. **Say which hidden cause each control shares with the main outcome.** This matters more than the number of controls.
-3. **Check them against the known confounders,** to rule out poor ones.
+1. **Choose the NCOs before looking at results,** following the steps above, and draw the diagram.
+2. **Say which hidden cause each NCO shares with the main outcome.** This matters more than the number of NCOs.
+3. **Check them against a confounder that you measured,** to remove poor ones (@sec-nco-known).
 4. **Analyse them exactly like the main outcome.** This includes the method for the standard errors, because calibration compares them.
 5. **Report all of them,** not only the reassuring ones.
 6. **Use them as a warning first.** If they show large errors, look for a flaw in the design before adjusting for it.
-7. **If death competes with the outcome, report the controls' net risk too,** labelled as a different estimand. A shift in
-   cumulative incidence that disappears in the net risk points to a difference in death, not in the controls themselves.
+7. **If death competes with the outcome, report the NCOs' net risk too,** labelled as a different estimand. A shift in
+   cumulative incidence that disappears in the net risk points to a difference in death, not in the NCOs themselves.
 8. **If you calibrate, show the result before and after,** with the assumption stated next to it. Do not report the calibrated result alone.
 
 ## Summary
 
 - A negative-control outcome cannot be affected by treatment, so an apparent effect on it is a warning.
-- A control is useful only for the hidden causes that it shares with the main outcome. Draw the diagram, and include death.
-- A main effect with null controls is good support if the controls were well chosen, chosen in advance, and precise. It is not proof.
-- Similar behaviour with known confounders can rule out a poor control. It cannot confirm a good one.
-- Calibration shifts and widens the main interval by the errors seen in the controls. It helped when the controls shared the confounder, and
+- An NCO is useful only for the hidden causes that it shares with the main outcome. Draw the diagram, and include death.
+- A main effect with null NCOs is good support if the NCOs were well chosen, chosen in advance, and precise. It is not proof.
+- Leaving out a measured confounder shows which NCOs would have warned you about it. It can rule out a poor NCO, but cannot confirm a good one
+  for causes that were not measured.
+- Calibration shifts and widens the main interval by the errors seen in the NCOs. It helped when the NCOs shared the confounder, and
   did harm when they did not.
-- When death competes, bias in death can shift controls that the hidden variable does not affect.
-- Leaving controls out one at a time does not reveal unsuitable controls.
+- When death competes, bias in death can shift NCOs that the hidden variable does not affect.
+- Leaving NCOs out one at a time does not reveal unsuitable NCOs.

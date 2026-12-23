@@ -46,12 +46,11 @@ stopifnot(
 )
 ```
 
-Every estimate in this book rests on an assumption that the data cannot check: that the measured covariates explain why
-some people start treatment and others do not. If something unmeasured affects both starting and the outcome, the analysis is
+The methodological approach in this guidebook still is subject to the assumption of no unmeasured confounding for valid inference in practical application. If something unmeasured affects both treatment and the outcome, the analysis is
 biased, even when every step is done correctly.
 
-This chapter shows what that bias looks like when we know the truth, how to judge how much confounding a result could
-withstand, and how an outcome that treatment should not affect can give a warning. None of these tools removes the bias.
+This chapter shows what that bias looks like with a known truth (simulation), how to judge how much confounding a result could
+withstand, and how an outcome that treatment should not affect can give a warning. None of these tools removes the bias in practice, it is an intellectual exercise for the benefit of those reading and interpreting the results of studies. The central rhetorical question being asked is: "How much unmeasured confounding would need to be present to invalidate these results?"
 
 ## What the bias looks like
 
@@ -138,9 +137,9 @@ estimates stay near zero. When both are present, the bias grows with each. In th
 effect larger than the real effect in the worked example.
 
 The bias in the outcome is smaller than the bias in death. The simulation gives $V$ a somewhat larger effect on death, and death is
-much more common than the outcome. Competing death probably plays a part too; the negative controls in @sec-negative-controls point
-the same way. If people in the deadline arm wrongly appear to live longer, they also appear to have more time to have the outcome,
-which would hide part of the bias.
+much more common than the outcome. Competing death probably plays a part too; the negative-control outcomes in
+@sec-negative-controls point the same way. If people in the deadline arm wrongly appear to live longer, they also appear to have
+more time to have the outcome, which would hide part of the bias.
 
 ## The E-value
 

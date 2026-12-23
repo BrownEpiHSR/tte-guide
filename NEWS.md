@@ -66,6 +66,8 @@
   - Ch. 13 additions: why `fastglm` is faster, weights instead of resampled datasets, an outline of the bootstrap, seeds in
     parallel runs, and a rule for when to stop adding replicates (advice only; no function, default or estimate changes)
   - New `sim/boot_checks.R`: the checks behind these additions (weights against copied records, the seed rule, the stopping rule)
+  - Ch. 14 says "NCO" throughout, and explains the check with a measured confounder with a worked example and a figure; ch. 8,
+    ch. 15 and ch. 16 use the same term (no estimate changes)
 
 ## Version 0.1 06/16/2026
   - Switch to BrownEpiHSR github

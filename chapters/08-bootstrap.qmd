@@ -111,8 +111,8 @@ The bootstrap reflects sampling variability given the analysis plan. It does not
 
 - choices made after looking at the data (knots, covariate sets, interval widths), unless those choices
   are repeated inside each replicate;
-- unmeasured confounding or other systematic error, which bias analysis and negative controls address
-  (@sec-bias-analysis, @sec-negative-controls);
+- unmeasured confounding or other systematic error, which bias analysis and negative-control outcomes
+  address (@sec-bias-analysis, @sec-negative-controls);
 - model misspecification, which shifts the whole distribution rather than widening it.
 
 Whether the intervals have their nominal 95% coverage in realistic settings is one of the questions of the

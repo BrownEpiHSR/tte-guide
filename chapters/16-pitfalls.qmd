@@ -136,9 +136,9 @@ about those that were not measured (@sec-diagnostics, @sec-bias-analysis). *Revi
 **Treating the E-value as a test.** It says how strong a hidden confounder would have to be, not whether there is one. In our
 simulations, a real effect and a result that was only bias had similar E-values (@sec-bias-analysis). *Review only.*
 
-**Calibrating with controls that do not share the confounding.** Calibration then can move the result further from the truth, and
-leaving the controls out one at a time does not reveal it (@sec-negative-controls). Say which hidden causes the controls share with
-the main outcome, and report the result before and after calibration. *Review only.*
+**Calibrating with negative-control outcomes (NCOs) that do not share the confounding.** Calibration then can move the result
+further from the truth, and leaving the NCOs out one at a time does not reveal it (@sec-negative-controls). Say which hidden causes
+the NCOs share with the main outcome, and report the result before and after calibration. *Review only.*
 
 **Calling a method "validated" after one simulated dataset.** One dataset can reveal a gross error, but not a small bias
 or poor interval coverage. Those need many datasets, and the answer holds only for the scenarios simulated
