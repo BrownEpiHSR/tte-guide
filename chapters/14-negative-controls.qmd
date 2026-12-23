@@ -47,8 +47,7 @@ stopifnot(
 )
 ```
 
-A negative-control outcome is one that the treatment cannot affect. If an analysis finds an "effect" on it, something is wrong with
-the analysis, and the same thing may be wrong with the main result.
+A valid Negative-Control Outcome (NCO) is one that the treatment has no causal relationship with. Under that causal assumption, if an analysis estimates an "effect" on it, something is wrong with the analysis. If the same confounding structure is shared between the NCO and the main outcome of interest, then the same thing may be wrong with the main result.
 
 This chapter shows how to use one negative control as a warning, and how a set of them can be used to adjust the main estimate.
 The first use is simple and widely applicable. The second, called empirical calibration, depends on an assumption that cannot be

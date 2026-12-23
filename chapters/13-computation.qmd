@@ -30,10 +30,9 @@ plan_B <- 1000
 plan_min <- plan_B * best$per_rep / 60
 ```
 
-A single clone-censor-weight estimate takes seconds. A study needs thousands of them, because every model is
+Even if a single clone-censor-weight estimate takes seconds, a study will need thousands point estimates for uncertainty intervals. Every model is
 fitted again in every bootstrap replicate (@sec-bootstrap), often for several outcomes and sensitivity analyses.
-This chapter shows where the time and memory go, how the code in this book keeps both under control, and how to
-plan a long run before starting it.
+This chapter is meant to help guide an efficient workflow for this process, the example code and careful planning from the study start can lead to significant reductions in computational resources (time and memory use).
 
 The timings come from one laptop (`r cpu`, `r m_val('cores_physical')` cores,
 `r round(as.numeric(m_val('ram_gb')))` GB of memory, R `r m_val('r_version')`) and one simulated example
@@ -41,7 +40,7 @@ The timings come from one laptop (`r cpu`, `r m_val('cores_physical')` cores,
 
 ## Where the size comes from
 
-Cloning and splitting time multiply the data. Each person contributes one clone per strategy, each clone has one
+Cloning and splitting time inflate sizes of the dataset. Each person contributes one clone per strategy, each clone has one
 record for every interval it enters, and each outcome has its own panel, because follow-up ends at different times
 for different outcomes (@sec-panels). In the example, `r big(n_lo)` people become
 `r mil(rows_all(n_lo))` records across two strategies and two outcomes: the outcome of interest and all-cause death.
@@ -63,13 +62,11 @@ knitr::kable(
   tab,
   align = rep('r', 6),
   col.names = c('People', 'Records', 'Build panels (s)', 'Point estimate (s)', 'One replicate (s)', 'Peak memory (GB)'),
-  caption = 'Size, time and memory for two strategies and two outcomes, one process'
+  caption = 'Size, time (seconds) and memory for two strategies and two outcomes, one process'
 )
 ```
 
-Time grew in step with the number of people: `r round(n_hi / n_lo)` times as many people took
-`r round(grow)` times as long per replicate. These are mostly single timings, so small differences between them mean
-little. The table gives a simple way to plan: time one replicate on your own data, then multiply.
+Time grows in step with the number of people. The table gives a simple way to plan: time one replicate on your own data, then multiply.
 
 ## How the code keeps this manageable
 
@@ -79,7 +76,7 @@ Five choices in the library matter most. None of them changes the analysis.
 `f_prepare_panels()` builds each panel once and saves it. A replicate reads the panel, attaches its own weights and
 fits the models.
 
-**Models are fitted with a fast routine.** The library uses `fastglm`. On the largest outcome model at
+**Models are fitted with a fast routine.** The library uses `fastglm` as an alternative to `glm`. `parglm` is also an option. On the largest outcome model at
 `r big(gl$n_people[1])` people (`r mil(gl$rows[1])` records) it was `r sprintf('%.1f', min(gl$ratio))` to
 `r sprintf('%.1f', max(gl$ratio))` times as fast as R's own `glm.fit()`, and the coefficients agreed to at least ten
 decimal places. That is a useful gain, but a modest one. Running replicates in parallel saves more.
@@ -108,7 +105,7 @@ est_boot <- f_read_ckpt(ckpt_dir, 'primary')
 
 ## How many workers?
 
-It is tempting to use every core. In our benchmark that was a mistake:
+It is tempting to use every core but that is generally a bad idea:
 
 ```{r}
 #| label: workers-table
@@ -125,9 +122,7 @@ knitr::kable(
 ```
 
 The best result was with `r best$workers` workers, `r sprintf('%.1f', one_w$per_rep / best$per_rep)` times as fast as
-one. With `r top_w$workers`, one fewer than the number of cores, it was slower again. We did not establish why. Processes
-that work through large tables often compete for memory rather than for cores, and laptops can limit their power use, but
-we tested neither explanation.
+one. With `r top_w$workers`, one fewer than the number of cores, it was slower again. Processes that work through large tables often compete for memory rather than for cores, and computers may limit their power use.
 
 The practical advice is to measure. Run 20 to 50 replicates with 4, 6 and 8 workers, and keep the fastest. Use enough
 replicates to give every worker several, or the last few to finish will distort the comparison. Use a separate, empty
@@ -146,9 +141,8 @@ If memory is the limit, use fewer workers. It costs time but does not change the
 
 Multiply the number of replicates by the time per replicate *with the number of workers you will use*. In the example,
 `r big(plan_B)` replicates of `r big(n_lo)` people with `r best$workers` workers would take about
-`r round(plan_min)` minutes. At `r big(n_hi)` people the same run would take about
-`r sprintf('%.0f', plan_min * grow / 60)` hours, if the extra workers help as much there as they do in the smaller
-example, which we did not test.
+`r round(plan_min)` minutes. At `r big(n_hi)` people the same run could take approximately
+`r sprintf('%.0f', plan_min * grow / 60)` hours. These relative comparisons of timing, memory use and computation will vary for each user, particularly those deploying the methods on a cloud server or computing cluster. However, the basic idea of testing and efficiently planning out an analysis still holds. 
 
 Before a long run:
 
@@ -166,13 +160,14 @@ If the run is still too long, some changes save time without affecting any estim
   start, because `f_run_rep()` does not create it.
 
 Other changes save time by changing the analysis: wider intervals, fewer spline knots, or a random sample of the cohort.
-These may be reasonable, but they are design decisions. Report them, and do not make them only because a run is slow.
+These may be reasonable, but they are design decisions. Report them, and do not make them only because a run is slow. Also, it is good practice to target a large number of bootstraps for the main analysis to reduce Monte Carlo error, but for sensitivity and other less important analyses a much smaller sample is defensible (e.g. 2000 for main analysis, 500 for sensitivity). 
 
 ## Two cautions about checkpoints
 
-**An old checkpoint looks the same as a new one.** The code skips a replicate if its file exists. It does not check
-that the file came from the current data, settings or code. After any change, use a new, empty folder. The worked example
-does this automatically: the folder name is built from its settings and code (`f_cache_key()`), so a change to either
+This workflow is setup presuming that bootstrapping will take a long time, and so replicates are saved and analysis can start again where it was left off (checkpoints). This would be unnecessarily complicated if the estimation step took only a few minutes to complete. However, the complexity of the checkpoint can lead to some issues: 
+
+**An old checkpoint looks the same as a new one.** In the workflow set-up here, the code skips a replicate if its file exists. It does not check
+that the file came from the current data, settings or code. So, after changes/updates to the estimation procedure, use a new, empty folder. The worked example does this automatically: the folder name is built from its settings and code (`f_cache_key()`), so a change to either
 starts a new folder. A change to the data file or to a package version would not.
 
 **A partly failed replicate counts as finished.** If a model fails in one arm, the other results of that replicate are still
