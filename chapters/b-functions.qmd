@@ -1,15 +1,130 @@
+---
+execute:
+  # Always read the current library, also when only R/ccw_functions.R has changed. This chapter runs in seconds and needs no
+  # packages beyond knitr and here, so it also runs when the site is published.
+  freeze: false
+---
+
 # Function reference {#sec-functions}
 
-::: {.callout-warning}
-## Draft
-This chapter is a placeholder. Planned content:
+```{r}
+#| label: setup
+#| include: false
+source(here::here('chapters', '_function-reference.R'))
+lib_path <- here::here('R', 'ccw_functions.R')
+lib <- readLines(lib_path, encoding = 'UTF-8')
+exprs <- parse(lib_path, keep.source = TRUE, encoding = 'UTF-8')
+pos <- vapply(attr(exprs, 'srcref'), function(s) as.integer(s)[c(1, 3)], integer(2)) # first and last line of each expression
+is_fn <- vapply(exprs, function(e) is.call(e) && identical(e[[1]], as.name('<-')) && is.call(e[[3]]) &&
+  identical(e[[3]][[1]], as.name('function')), logical(1))
+fns <- data.frame(name = vapply(exprs[is_fn], function(e) as.character(e[[2]]), ''), first = pos[1, is_fn], last = pos[2, is_fn])
+prev_end <- c(0, pos[2, ])[which(is_fn)]
 
-- One line per function in `R/ccw_functions.R`, grouped by step
+# every function has a description, and every description a function
+undocumented <- setdiff(fns$name, names(fn_docs))
+unknown <- setdiff(names(fn_docs), fns$name)
+if (length(undocumented) || length(unknown)) {
+  stop('chapters/_function-reference.R: no description for [', toString(undocumented), ']; not in the library [', toString(unknown), ']')
+}
+bad_args <- unlist(lapply(fn_docs, function(d) setdiff(names(d$args), names(formals(eval(exprs[is_fn][[match(d$name, fns$name)]][[3]]))))))
+if (length(bad_args)) stop('described arguments that do not exist: ', toString(paste(names(bad_args), bad_args)))
+
+# numbered sections of the library ("# 2. Clone")
+sec_line <- grep('^# [0-9]+\\. ', lib)
+sec_line <- sec_line[grepl('^# =+$', lib[sec_line - 1])]
+sec_name <- sub('^# [0-9]+\\. ', '', lib[sec_line])
+sec_name <- sub(' *(\\(override|:| with ).*$', '', sub('\\(null-distribution\\) ', '', sec_name))
+fns$section <- findInterval(fns$first, sec_line)
+
+# comments above a function, without rules, section titles and old file names
+comments_above <- function(i) {
+  x <- lib[seq_len(fns$first[i] - 1)][-seq_len(prev_end[i])]
+  x <- x[!grepl('^# =+$|^# [0-9]+\\. |^# ----.*-+$', x)]
+  x <- sub('^# [a-z_]+\\.R -- ', '# ', x)
+  while (length(x) && x[1] == '') x <- x[-1]
+  while (length(x) && x[length(x)] == '') x <- x[-length(x)]
+  x
+}
+calls <- lapply(seq_len(nrow(fns)), function(i) {
+  body_i <- lib[fns$first[i]:fns$last[i]]
+  setdiff(intersect(fns$name, all.names(parse(text = body_i))), fns$name[i])
+})
+names(calls) <- fns$name
+
+# chapters that mention a function, in the text or in displayed code
+qmds <- sort(list.files(here::here('chapters'), '^[0-9]{2}-.*\\.qmd$', full.names = TRUE))
+txt <- lapply(qmds, readLines, encoding = 'UTF-8')
+sec_id <- vapply(txt, function(x) sub('.*\\{#(sec-[a-z0-9-]+)\\}.*', '\\1', grep('^# .*\\{#sec-', x, value = TRUE)[1]), '')
+build <- readLines(here::here('chapters', '_example-build.R'), encoding = 'UTF-8') # the code shown in the worked example
+txt[[which(sec_id == 'sec-pipeline')]] <- c(txt[[which(sec_id == 'sec-pipeline')]], build)
+txt <- lapply(txt, function(x) x[!grepl('^\\s*#', x)])
+used_in <- function(f) sec_id[vapply(txt, function(x) any(grepl(paste0('\\b', f, '\\b'), x)), logical(1))]
+
+html <- knitr::is_html_output()
+repo_url <- 'https://github.com/BrownEpiHSR/tte-guide/blob/main/R/ccw_functions.R'
+code <- function(x) paste0('`', x, '()`')
+show_function <- function(i) {
+  f <- fns$name[i]
+  d <- fn_docs[[f]]
+  out <- c(sprintf('### `%s()` {#fun-%s .unnumbered}', f, f), '', d$what, '')
+  if (length(d$args)) out <- c(out, sprintf('- `%s`: %s', names(d$args), d$args), '')
+  if (nzchar(d$returns)) out <- c(out, sprintf('**Returns** %s.', d$returns), '')
+  links <- c(
+    if (length(calls[[f]])) paste('**Calls**', paste(code(calls[[f]]), collapse = ', ')),
+    if (length(used_in(f))) paste('**See**', paste0('@', used_in(f), collapse = ', ')),
+    sprintf('[%s](%s#L%d-L%d)', if (html) 'View on GitHub' else 'Code on GitHub', repo_url, fns$first[i], fns$last[i])
+  )
+  out <- c(out, paste(links, collapse = ' | '), '')
+  if (html) out <- c(out, '::: {.fun-source}', '```r', comments_above(i), lib[fns$first[i]:fns$last[i]], '```', ':::', '')
+  out
+}
+```
+
+This appendix describes every function in the book's library, `R/ccw_functions.R`. The functions are plain R code, not a package: load them with
+`source('R/ccw_functions.R')`. Function names in the book link to their entry here.
+
+::: {.content-visible when-format="html"}
+Each entry shows the full code with its comments, taken directly from the library, so it is always the version that the book uses.
 :::
 
-## Other functions in `ccw_functions.R` (not exercised in the worked example)
+::: {.content-visible unless-format="html"}
+To keep this PDF short, the code itself is not printed. Each entry links to it on GitHub, and the
+[online book](https://brownepihsr.github.io/tte-guide/chapters/b-functions.html) shows it with its comments.
+:::
 
-| Section | Functions | Use |
-|---|---|---|
-| 9 | `f_ec_fit`, `f_ec_apply` | Empirical calibration against negative-control outcomes (Schuemie et al. 2014 null model, written out so each step is auditable). Assumes the outcome's systematic error is exchangeable with the NCOs', which cannot be tested. Uses NCOs only, so it assumes the same error at every effect size. |
-| 10 | `f_evalue` | E-value for a risk ratio and for its interval limit closest to one (VanderWeele and Ding 2017). Covers unmeasured confounding only. |
+## Where to start
+
+An analysis needs only a few of these functions. The others are called by them.
+
+| Step | Functions |
+|:-------------------------|:-------------------------------------------------------|
+| Clone, split time, check | `f_prepare_panels()`, which calls `f_clone()`, `f_grid()`, `f_panel()` and `f_panel_checks()` |
+| Estimate                 | `f_make_ctx()` and `f_run_all()`, which calls `f_estimate()` |
+| Bootstrap                | `f_run_bootstrap()`, `f_read_ckpt()`, `f_rep_counts()` |
+| Compare strategies       | `f_effect_draws()`, `f_effect_summary()` |
+| Check balance            | `f_balance_target()`, `f_balance_never()` |
+| Assess hidden bias       | `f_evalue()`, `f_ec_fit()`, `f_ec_apply()` |
+
+## Default settings
+
+The library defines two lists of defaults. Define your own `i_study` or `i_spline` *before* loading it to use other values.
+
+```{r}
+#| label: defaults
+#| echo: false
+#| results: asis
+s <- sec_line[1:2]
+x <- lib[(s[1] + 2):(s[2] - 2)]
+while (x[1] == '') x <- x[-1]
+cat('```r', x, '```', sep = '\n')
+```
+
+```{r}
+#| label: reference
+#| echo: false
+#| results: asis
+for (s in unique(fns$section)) {
+  cat('\n## ', sec_name[s], '\n\n', sep = '')
+  for (i in which(fns$section == s)) cat(show_function(i), sep = '\n')
+}
+```

@@ -71,6 +71,8 @@
   - Ch. 15: the figure on confounder strength is redrawn with a legend and scenario S3 marked, and explained in the text (same results)
   - Ch. 16 adds pitfalls on parallel seeds, stopping the bootstrap and negative-control outcomes; ch. 13 and ch. 15 wording aligned with
     the rest of the book (no estimate changes)
+  - Appendix B is now a function reference: every library function is described, with its code online, and function names in the
+    book link to it (no change to the library or to estimates)
 
 ## Version 0.1 06/16/2026
   - Switch to BrownEpiHSR github

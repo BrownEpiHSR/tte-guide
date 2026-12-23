@@ -58,11 +58,14 @@ book:
     - about.qmd
 
 bibliography: references.bib
+filters:
+  - _filters/function-links.lua
 
 format:
   html:
     theme: cosmo
     css: styles.css
+    include-after-body: _includes/function-links.html
     code-link: true
     code-fold: show
     callout-appearance: simple
