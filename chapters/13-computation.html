@@ -1,12 +1,8 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
-
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="generator" content="quarto-1.11.10">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-
-
 <title>13&nbsp; Computation at scale – Trial by Emulation</title>
 <style>
 /* Default styles provided by pandoc.
@@ -26,8 +22,42 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
-
 
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../site_libs/quarto-nav/headroom.min.js"></script>
@@ -48,8 +78,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-0ae8ebcae01ea02cf18ea78b0702a0fd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script id="quarto-search-options" type="application/json">{
+<link href="../site_libs/bootstrap/bootstrap-0ae8ebcae01ea02cf18ea78b0702a0fd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
   "collapse-after": 3,
@@ -75,18 +104,37 @@ ul.task-list li input[type="checkbox"] {
     "search-submit-button-title": "Submit",
     "search-label": "Search"
   }
-}</script>
-
-
-<link rel="stylesheet" href="../styles.css">
+}</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="../styles.css">
 </head>
-
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top">
-  <nav class="quarto-secondary-nav" aria-label="Toolbar">
-    <div class="container-fluid d-flex">
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav" aria-label="Toolbar"><div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
@@ -97,16 +145,15 @@ ul.task-list li input[type="checkbox"] {
         <i class="bi bi-search"></i>
       </button>
     </div>
-  </nav>
-  <div id="quarto-announcement" data-announcement-id="162192ecc602b6a325f4b00827b92def" class="alert alert-primary hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
+  </nav><div id="quarto-announcement" data-announcement-id="162192ecc602b6a325f4b00827b92def" class="alert alert-primary hidden">
+<i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
 <p><strong>Work in progress.</strong> Chapters and code are being rebuilt; expect changes.</p>
-</div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
-</header>
-<!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+</div>
+<i class="bi bi-x-lg quarto-announcement-action"></i>
+</div>
+</header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
-    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site"><div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="../">Trial by Emulation</a> 
         <div class="sidebar-tools-main tools-wide">
@@ -127,7 +174,7 @@ ul.task-list li input[type="checkbox"] {
         </div>
     <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
-        <li class="sidebar-item">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../index.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Welcome</span></a>
@@ -138,8 +185,8 @@ ul.task-list li input[type="checkbox"] {
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-1-label">Concepts</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/01-why-ccw.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Target trials and why clone-censor-weight</span></span></a>
@@ -158,14 +205,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-2-label">Statistical background</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/04-panels.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Person-time panels and unequal intervals</span></span></a>
@@ -196,14 +243,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-3-label">Worked example</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/09-sim-data.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Simulated data with a known answer</span></span></a>
@@ -228,14 +275,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-4-label">Extensions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/13-computation.html" class="sidebar-item-text sidebar-link active">
  <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Computation at scale</span></span></a>
@@ -260,7 +307,7 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/references.html" class="sidebar-item-text sidebar-link">
@@ -272,8 +319,8 @@ ul.task-list li input[type="checkbox"] {
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-5-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/a-notation.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
@@ -292,20 +339,26 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
     </ul>
-    </div>
-</nav>
-<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li><a href="#where-the-size-comes-from" id="toc-where-the-size-comes-from" class="nav-link active" data-scroll-target="#where-the-size-comes-from"><span class="header-section-number">13.1</span> Where the size comes from</a></li>
+  <li><a href="#how-the-code-keeps-this-manageable" id="toc-how-the-code-keeps-this-manageable" class="nav-link" data-scroll-target="#how-the-code-keeps-this-manageable"><span class="header-section-number">13.2</span> How the code keeps this manageable</a></li>
+  <li><a href="#how-many-workers" id="toc-how-many-workers" class="nav-link" data-scroll-target="#how-many-workers"><span class="header-section-number">13.3</span> How many workers?</a></li>
+  <li><a href="#memory" id="toc-memory" class="nav-link" data-scroll-target="#memory"><span class="header-section-number">13.4</span> Memory</a></li>
+  <li><a href="#planning-a-run" id="toc-planning-a-run" class="nav-link" data-scroll-target="#planning-a-run"><span class="header-section-number">13.5</span> Planning a run</a></li>
+  <li><a href="#two-cautions-about-checkpoints" id="toc-two-cautions-about-checkpoints" class="nav-link" data-scroll-target="#two-cautions-about-checkpoints"><span class="header-section-number">13.6</span> Two cautions about checkpoints</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">13.7</span> Summary</a></li>
+  </ul><div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/13-computation.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1">
-
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/13-computation.html">Extensions</a></li><li class="breadcrumb-item"><a href="../chapters/13-computation.html"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Computation at scale</span></a></li></ol></nav>
-<div class="quarto-title">
+<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/13-computation.html">Extensions</a></li><li class="breadcrumb-item"><a href="../chapters/13-computation.html"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Computation at scale</span></a></li></ol></nav><div class="quarto-title">
 <h1 class="title"><span id="sec-computation" class="quarto-section-identifier"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Computation at scale</span></span></h1>
 </div>
 
@@ -320,32 +373,177 @@ ul.task-list li input[type="checkbox"] {
   
 
 
-</header>
-
-
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+</header><p>A single clone-censor-weight estimate takes seconds. A study needs thousands of them, because every model is fitted again in every bootstrap replicate (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>), often for several outcomes and sensitivity analyses. This chapter shows where the time and memory go, how the code in this book keeps both under control, and how to plan a long run before starting it.</p>
+<p>The timings come from one laptop (Snapdragon X Elite, 12 cores, 32 GB of memory, R 4.6.1) and one simulated example (<a href="09-sim-data.html" class="quarto-xref"><span>Chapter 9</span></a>) with two baseline covariates. Yours will differ. The pattern is more useful than the numbers.</p>
+<section id="where-the-size-comes-from" class="level2" data-number="13.1"><h2 data-number="13.1" class="anchored" data-anchor-id="where-the-size-comes-from">
+<span class="header-section-number">13.1</span> Where the size comes from</h2>
+<p>Cloning and splitting time multiply the data. Each person contributes one clone per strategy, each clone has one record for every interval it enters, and each outcome has its own panel, because follow-up ends at different times for different outcomes (<a href="04-panels.html" class="quarto-xref"><span>Chapter 4</span></a>). In the example, 20,000 people become 1.1 million records across two strategies and two outcomes: the outcome of interest and all-cause death.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Size, time and memory for two strategies and two outcomes, one process</caption>
+<colgroup>
+<col style="width: 8%">
+<col style="width: 14%">
+<col style="width: 18%">
+<col style="width: 20%">
+<col style="width: 19%">
+<col style="width: 18%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: right;">People</th>
+<th style="text-align: right;">Records</th>
+<th style="text-align: right;">Build panels (s)</th>
+<th style="text-align: right;">Point estimate (s)</th>
+<th style="text-align: right;">One replicate (s)</th>
+<th style="text-align: right;">Peak memory (GB)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">20,000</td>
+<td style="text-align: right;">1.1 million</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.6</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">100,000</td>
+<td style="text-align: right;">5.5 million</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">1.8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">200,000</td>
+<td style="text-align: right;">11.0 million</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">3.1</td>
+</tr>
+</tbody>
+</table>
 </div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Draft
+</div>
+<p>Time grew in step with the number of people: 10 times as many people took 10 times as long per replicate. These are mostly single timings, so small differences between them mean little. The table gives a simple way to plan: time one replicate on your own data, then multiply.</p>
+</section><section id="how-the-code-keeps-this-manageable" class="level2" data-number="13.2"><h2 data-number="13.2" class="anchored" data-anchor-id="how-the-code-keeps-this-manageable">
+<span class="header-section-number">13.2</span> How the code keeps this manageable</h2>
+<p>Five choices in the library matter most. None of them changes the analysis.</p>
+<p><strong>Panels are built once and kept on disk.</strong> Cloning and splitting do not depend on the bootstrap weights, so <code>f_prepare_panels()</code> builds each panel once and saves it. A replicate reads the panel, attaches its own weights and fits the models.</p>
+<p><strong>Models are fitted with a fast routine.</strong> The library uses <code>fastglm</code>. On the largest outcome model at 100,000 people (1.3 million records) it was 1.5 to 1.7 times as fast as R’s own <code><a href="https://rdrr.io/r/stats/glm.html">glm.fit()</a></code>, and the coefficients agreed to at least ten decimal places. That is a useful gain, but a modest one. Running replicates in parallel saves more.</p>
+<p><strong>Replicates run in parallel.</strong> Replicates do not depend on each other, so <code>f_run_bootstrap()</code> shares them among several R processes (“workers”). Each worker reads the panels from disk itself, so these large tables are never copied between processes. Each worker is also limited to one <code>data.table</code> thread, so that the workers do not compete for the same cores.</p>
+<p><strong>The random seed belongs to the replicate.</strong> Replicate <span class="math inline">\(b\)</span> always uses <code>set.seed(seed + b)</code>. It gives the same result whichever worker runs it, in whatever order. In the benchmark, one replicate was identical with one and with four workers.</p>
+<p><strong>Every replicate is saved as soon as it finishes.</strong> Each one writes its own small file, called a checkpoint. If the computer restarts, run the same call again and only the missing replicates are computed.</p>
+<p>In code, a complete bootstrap is short. The first call is the slow one, and it is safe to interrupt and repeat:</p>
+<div class="cell">
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">f_run_bootstrap</span><span class="op">(</span><span class="va">ctx</span>, B <span class="op">=</span> <span class="fl">1000</span>, <span class="va">ckpt_dir</span>, <span class="va">fun_file</span>, workers <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span>
+<span><span class="va">est_boot</span> <span class="op">&lt;-</span> <span class="fu">f_read_ckpt</span><span class="op">(</span><span class="va">ckpt_dir</span>, <span class="st">'primary'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p><code>ctx</code> holds the settings, the list of runs, the baseline cohort and the location of the panels. <code>f_make_ctx()</code> builds it (<a href="10-worked-example.html" class="quarto-xref"><span>Chapter 10</span></a>), and its <code>runs</code> table must allow at least <code>B</code> replicates (<code>n_boot</code>).</p>
+</section><section id="how-many-workers" class="level2" data-number="13.3"><h2 data-number="13.3" class="anchored" data-anchor-id="how-many-workers">
+<span class="header-section-number">13.3</span> How many workers?</h2>
+<p>It is tempting to use every core. In our benchmark that was a mistake:</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Time to run 48 bootstrap replicates of 20,000 people, by number of workers</caption>
+<colgroup>
+<col style="width: 10%">
+<col style="width: 20%">
+<col style="width: 31%">
+<col style="width: 37%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: right;">Workers</th>
+<th style="text-align: right;">Total time (s)</th>
+<th style="text-align: right;">Time per replicate (s)</th>
+<th style="text-align: right;">Times as fast as one worker</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">230</td>
+<td style="text-align: right;">4.8</td>
+<td style="text-align: right;">1.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">129</td>
+<td style="text-align: right;">2.7</td>
+<td style="text-align: right;">1.8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">1.6</td>
+<td style="text-align: right;">3.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">1.4</td>
+<td style="text-align: right;">3.4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">1.3</td>
+<td style="text-align: right;">3.6</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">3.1</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
-<div class="callout-body-container callout-body">
-<p>This chapter is a placeholder. Planned content:</p>
+<p>The best result was with 8 workers, 3.6 times as fast as one. With 11, one fewer than the number of cores, it was slower again. We did not establish why. Processes that work through large tables often compete for memory rather than for cores, and laptops can limit their power use, but we tested neither explanation.</p>
+<p>The practical advice is to measure. Run 20 to 50 replicates with 4, 6 and 8 workers, and keep the fastest. Use enough replicates to give every worker several, or the last few to finish will distort the comparison. Use a separate, empty checkpoint folder for each test, because finished replicates are skipped.</p>
+</section><section id="memory" class="level2" data-number="13.4"><h2 data-number="13.4" class="anchored" data-anchor-id="memory">
+<span class="header-section-number">13.4</span> Memory</h2>
+<p>Each worker holds one panel at a time in its own memory, along with the tables needed to fit the models. The total therefore grows with the number of people <em>times</em> the number of workers. At 200,000 people, one process peaked at 3.1 GB, so eight workers could need about 25 GB. When memory runs out, a computer slows down sharply or stops the job.</p>
+<p>If memory is the limit, use fewer workers. It costs time but does not change the result.</p>
+</section><section id="planning-a-run" class="level2" data-number="13.5"><h2 data-number="13.5" class="anchored" data-anchor-id="planning-a-run">
+<span class="header-section-number">13.5</span> Planning a run</h2>
+<p>Multiply the number of replicates by the time per replicate <em>with the number of workers you will use</em>. In the example, 1,000 replicates of 20,000 people with 8 workers would take about 22 minutes. At 200,000 people the same run would take about 4 hours, if the extra workers help as much there as they do in the smaller example, which we did not test.</p>
+<p>Before a long run:</p>
+<ol type="1">
+<li>Run the point estimate and all the diagnostics (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). A bootstrap of a wrong analysis is wasted time.</li>
+<li>Time a few replicates and work out the total.</li>
+<li>Check memory with the full number of workers for a few minutes.</li>
+<li>Run the primary analysis first. Give sensitivity analyses fewer replicates (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>).</li>
+</ol>
+<p>If the run is still too long, some changes save time without affecting any estimate that you keep:</p>
 <ul>
-<li>Panels on disk; fast GLM fitting</li>
-<li>Parallel replicates and checkpointing</li>
-<li>Benchmarks and scaling with N and B</li>
+<li>
+<strong>Leave out panels you do not need.</strong> Every strategy and outcome combination has its own models, so each one you drop saves its share of the time.</li>
+<li>
+<strong>Use a computing cluster.</strong> Because the seed belongs to the replicate, separate jobs can each run different replicates with <code>f_run_rep(b, ctx, ckpt_dir)</code> and write to the same folder. Create that folder before the jobs start, because <code>f_run_rep()</code> does not create it.</li>
 </ul>
-</div>
-</div>
+<p>Other changes save time by changing the analysis: wider intervals, fewer spline knots, or a random sample of the cohort. These may be reasonable, but they are design decisions. Report them, and do not make them only because a run is slow.</p>
+</section><section id="two-cautions-about-checkpoints" class="level2" data-number="13.6"><h2 data-number="13.6" class="anchored" data-anchor-id="two-cautions-about-checkpoints">
+<span class="header-section-number">13.6</span> Two cautions about checkpoints</h2>
+<p><strong>An old checkpoint looks the same as a new one.</strong> The code skips a replicate if its file exists. It does not check that the file came from the current data, settings or code. After any change, use a new, empty folder. The worked example does this automatically: the folder name is built from its settings and code (<code>f_cache_key()</code>), so a change to either starts a new folder. A change to the data file or to a package version would not.</p>
+<p><strong>A partly failed replicate counts as finished.</strong> If a model fails in one arm, the other results of that replicate are still saved, and running the call again does not retry the failure. Check <code>f_rep_counts()</code> at the end, and read the log (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). To retry a replicate, delete its file. The seed is fixed, so the same data and code will usually fail in the same way: look for the cause first.</p>
+</section><section id="summary" class="level2" data-number="13.7"><h2 data-number="13.7" class="anchored" data-anchor-id="summary">
+<span class="header-section-number">13.7</span> Summary</h2>
+<ul>
+<li>Time and memory grow with the number of people, strategies and outcomes. Time then grows with the number of replicates.</li>
+<li>Panels are built once. Only the weights and models are computed again in each replicate.</li>
+<li>Parallel replicates give the largest saving, but more workers are not always faster. Measure on your own machine.</li>
+<li>Memory use is roughly the peak for one process times the number of workers.</li>
+<li>Seeds tied to the replicate make results independent of the number of workers.</li>
+<li>Checkpoints make long runs safe to interrupt, provided that a changed analysis starts in an empty folder.</li>
+</ul>
 
 
-
-</main> <!-- /main -->
-<script id="quarto-html-after-body" type="application/javascript">
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
     const anchorJS = new window.AnchorJS();
@@ -817,12 +1015,9 @@ ul.task-list li input[type="checkbox"] {
       }
     }
   });
-  </script>
-  <script type="application/javascript">
+  </script><script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
-  </script>
-<nav class="page-navigation" aria-label="Page">
-  <div class="nav-page nav-page-previous">
+  </script><nav class="page-navigation" aria-label="Page"><div class="nav-page nav-page-previous">
       <a href="../chapters/12-reporting.html" class="pagination-link" aria-label="Reporting">
         <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Reporting</span></span>
       </a>          
@@ -834,21 +1029,18 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </nav>
 </div> <!-- /content -->
-<footer class="footer">
-  <div class="nav-footer">
+<footer class="footer"><div class="nav-footer">
     <div class="nav-footer-left">
 <p>Trial by Emulation, by Kevin W. McConeghy. Text and figures <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; code <a href="https://github.com/BrownEpiHSR/tte-guide/blob/main/LICENSE">MIT</a>.</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/13-computation.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/13-computation.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
 <p>Built with <a href="https://quarto.org/">Quarto</a>.</p>
 </div>
   </div>
 </footer>
-
-
 
 
 </body></html>

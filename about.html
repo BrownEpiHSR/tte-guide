@@ -415,6 +415,12 @@ window.Quarto = {
 <li>Text: ch.&nbsp;5 justifies one rate model per cause; ch.&nbsp;5-6 now separate published results from unproved steps in the never-arm model and weights (no code or estimate changes)</li>
 <li>Text: ch.&nbsp;8 cites the theory for the person-level Bayesian bootstrap and states what it does not cover (no code or estimate changes)</li>
 <li><strong>Default changed:</strong> Never-arm censoring model: Poisson rate model with offset log(ptime) replaces the binomial cloglog model (analytic default change; exact likelihood for exposure cut short at initiation; S1/S2 check in <code>sim/results/pilot500_poisson</code>). <code>f_ipcw_pooled(family = 'cloglog')</code> keeps the old model for comparisons. The worked example’s primary horizon CIF risk difference is unchanged at -0.0171 (-0.0260, -0.0099) (cache key <code>e0ac85c23e7a</code>); the deadline-arm model is unchanged</li>
+<li>New chapter: ch.&nbsp;16 (common pitfalls), with a short checklist (no code or estimate changes)</li>
+<li>New chapter: ch.&nbsp;13 (computation at scale), with every number read from saved benchmarks (<code>sim/bench_scaling.R</code>, <code>sim/results/bench/</code>); the worker benchmark now covers 1 to 11 workers with 48 replicates each</li>
+<li>Text: ch.&nbsp;5 gives the measured speed of <code>fastglm</code>; ch.&nbsp;16 adds reused checkpoints and replicates that are not retried (no code or estimate changes)</li>
+<li><code>f_estimate()</code> now checks by default that outcome-model covariates do not change over a person’s records (<code>check = TRUE</code>, was <code>FALSE</code>); it only validates the input, so no estimate changes (worked example identical, cache key <code>b7d1bce0bc1d</code>). Ch. 16 updated to match</li>
+<li>New function <code>f_evalue()</code> (E-value for a risk ratio and its interval)</li>
+<li>Simulations with unmeasured confounding in <code>sim/</code>: scenario S3 on one dataset (<code>s3_demo.R</code>) and over 200 datasets (<code>mc_pilot.R</code>, design <code>s3</code>), and a grid of confounder strengths (<code>bias_grid.R</code>)</li>
 </ul>
 </section>
 <section id="version-0.1-06162026" class="level2" data-number="C.3">

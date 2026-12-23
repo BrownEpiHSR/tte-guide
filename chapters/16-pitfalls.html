@@ -26,7 +26,26 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
@@ -298,8 +317,21 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#design-and-time-zero" id="toc-design-and-time-zero" class="nav-link active" data-scroll-target="#design-and-time-zero"><span class="header-section-number">16.1</span> Design and time zero</a></li>
+  <li><a href="#the-question-being-answered" id="toc-the-question-being-answered" class="nav-link" data-scroll-target="#the-question-being-answered"><span class="header-section-number">16.2</span> The question being answered</a></li>
+  <li><a href="#intervals-and-covariates" id="toc-intervals-and-covariates" class="nav-link" data-scroll-target="#intervals-and-covariates"><span class="header-section-number">16.3</span> Intervals and covariates</a></li>
+  <li><a href="#censoring-weights" id="toc-censoring-weights" class="nav-link" data-scroll-target="#censoring-weights"><span class="header-section-number">16.4</span> Censoring weights</a></li>
+  <li><a href="#uncertainty" id="toc-uncertainty" class="nav-link" data-scroll-target="#uncertainty"><span class="header-section-number">16.5</span> Uncertainty</a></li>
+  <li><a href="#interpretation-and-reporting" id="toc-interpretation-and-reporting" class="nav-link" data-scroll-target="#interpretation-and-reporting"><span class="header-section-number">16.6</span> Interpretation and reporting</a></li>
+  <li><a href="#things-that-look-like-errors-but-are-not" id="toc-things-that-look-like-errors-but-are-not" class="nav-link" data-scroll-target="#things-that-look-like-errors-but-are-not"><span class="header-section-number">16.7</span> Things that look like errors but are not</a></li>
+  <li><a href="#a-short-checklist" id="toc-a-short-checklist" class="nav-link" data-scroll-target="#a-short-checklist"><span class="header-section-number">16.8</span> A short checklist</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/16-pitfalls.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -323,24 +355,113 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Draft
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This chapter is a placeholder. Planned content:</p>
+<p>Most errors in a clone-censor-weight (CCW) analysis do not stop the code. They return a plausible risk difference that answers a different question, or that is more precise on paper than it should be. This chapter collects the errors that earlier chapters warn about, in the order they can occur. For each one it says what goes wrong and how to find it.</p>
+<p>The last part matters because diagnostics find only some of these errors. Bookkeeping mistakes can be caught by code. Many other errors cannot: an analysis that answers the wrong question can have well-behaved weights and excellent balance. Those have to be found by reading the protocol and the code. Each entry therefore ends with one of four labels:</p>
 <ul>
-<li>A checklist of errors seen in CCW analyses and how the diagnostics catch them</li>
+<li><strong>Code stops:</strong> the functions in this book stop with an error.</li>
+<li><strong>Diagnostic:</strong> a table or figure shows it, if someone looks.</li>
+<li><strong>Extra check:</strong> the usual output does not show it, but the test described in the entry does.</li>
+<li><strong>Review only:</strong> nothing in the output shows it.</li>
 </ul>
-</div>
-</div>
+<section id="design-and-time-zero" class="level2" data-number="16.1">
+<h2 data-number="16.1" class="anchored" data-anchor-id="design-and-time-zero"><span class="header-section-number">16.1</span> Design and time zero</h2>
+<p><strong>Sorting people into arms by the treatment they went on to receive.</strong> The time before treatment then becomes immortal: people had to survive it, free of the outcome, to be counted as treated <span class="citation" data-cites="suissa2008 hernan2016jce">(<a href="references.html#ref-suissa2008" role="doc-biblioref">Suissa 2008</a>; <a href="references.html#ref-hernan2016jce" role="doc-biblioref">Hernán et al. 2016</a>)</span>. In a cloned dataset every eligible person appears once in each arm, so the arms have the same size and the same baseline table. If yours differ, someone was assigned, or dropped from one arm, using information from after time zero (<a href="01-why-ccw.html" class="quarto-xref"><span>Chapter 1</span></a>). <em>Diagnostic:</em> the clone table of <a href="12-reporting.html" class="quarto-xref"><span>Chapter 12</span></a> shows the size of each arm.</p>
+<p><strong>Starting follow-up at the deadline.</strong> A landmark analysis avoids immortal time but drops the early outcomes and deaths, and compares only people who survived to the landmark. It answers a narrower question (<a href="01-why-ccw.html" class="quarto-xref"><span>Chapter 1</span></a>). <em>Review only.</em></p>
+<p><strong>Counting early events in one arm only.</strong> Someone who has the outcome on day 150, untreated, was following both strategies on that day. The outcome counts in both arms. Giving it only to the never arm brings immortal time back (<a href="02-cloning-censoring.html" class="quarto-xref"><span>Chapter 2</span></a>). To check, take a few people with early events and look at both of their clones. <em>Extra check.</em></p>
+<p><strong>Clones with no follow-up.</strong> A person who starts treatment on day 0 leaves the never arm at once but stays in the deadline arm, so the arms no longer start with the same people. Fix this in the eligibility criteria (<a href="02-cloning-censoring.html" class="quarto-xref"><span>Chapter 2</span></a>). <em>Code stops:</em> <code>f_clone()</code> does not accept zero follow-up by default.</p>
+<p><strong>Leaving same-day events to chance.</strong> When an outcome and a treatment share a date, some rule decides which came first, even if nobody chose it. State the rule, use it in both arms, and count how often it applies (<a href="02-cloning-censoring.html" class="quarto-xref"><span>Chapter 2</span></a>, <a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). <em>Diagnostic:</em> the tie counts.</p>
+</section>
+<section id="the-question-being-answered" class="level2" data-number="16.2">
+<h2 data-number="16.2" class="anchored" data-anchor-id="the-question-being-answered"><span class="header-section-number">16.2</span> The question being answered</h2>
+<p><strong>Describing the result as “starting at some point in the first 360 days”.</strong> Standard CCW targets a more specific strategy: people start when they naturally would, and anyone still untreated starts at the deadline. Strategies that spread late starters over the grace period can have clearly different effects (<a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>). Use the wording in <a href="12-reporting.html" class="quarto-xref"><span>Chapter 12</span></a>. <em>Review only.</em></p>
+<p><strong>Treating the grace period as a tuning setting.</strong> A 90-day and a 360-day deadline are different strategies, and their true effects can differ. A changed estimate is not evidence that either analysis is wrong. The width of the <em>final interval</em> is different: it is part of the approximation at the deadline, so its sensitivity should be reported (<a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>, <a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>). <em>Review only.</em></p>
+<p><strong>Reporting net risk as if it were cumulative incidence.</strong> Censoring deaths gives the risk in a world where nobody dies. That is a different quantity, and it needs further assumptions <span class="citation" data-cites="young2020">(<a href="references.html#ref-young2020" role="doc-biblioref">Young et al. 2020</a>)</span>. One minus a Kaplan-Meier curve with deaths censored is a net risk, whatever the axis label says (<a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>, <a href="07-cif.html" class="quarto-xref"><span>Chapter 7</span></a>). <em>Review only.</em></p>
+</section>
+<section id="intervals-and-covariates" class="level2" data-number="16.3">
+<h2 data-number="16.3" class="anchored" data-anchor-id="intervals-and-covariates"><span class="header-section-number">16.3</span> Intervals and covariates</h2>
+<p><strong>Having no decision interval.</strong> The deadline weights compare people who start shortly before the deadline with people who reach it untreated. If the last interval is as narrow as the others, very few people may start in it, and the weights rest on them. An interval that runs across the deadline would mix people who started before it with people who started after it (<a href="04-panels.html" class="quarto-xref"><span>Chapter 4</span></a>). <em>Code stops</em> if the grid and the deadline do not line up; a decision interval that is too narrow shows only in the positivity <em>diagnostic</em>.</p>
+<p><strong>Using covariates measured after the interval began.</strong> A value recorded in the middle of an interval may be a result of treatment that started earlier in it. Covariates for an interval should come from before its first day (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>). The code joins whatever values it is given and cannot tell when they were measured, so check the dates where the covariate table is built. <em>Review only.</em></p>
+<p><strong>Adding later covariates to the outcome model.</strong> Covariates measured after time zero belong in the censoring models. In the outcome model they can adjust away part of the effect of the strategy, and they are not known for everyone at time zero, which standardization requires (<a href="05-rate-models.html" class="quarto-xref"><span>Chapter 5</span></a>). <em>Code stops</em> at the point estimate if an outcome-model covariate changes over a person’s records. This does not catch a later value stored once per person, so check the dates too.</p>
+</section>
+<section id="censoring-weights" class="level2" data-number="16.4">
+<h2 data-number="16.4" class="anchored" data-anchor-id="censoring-weights"><span class="header-section-number">16.4</span> Censoring weights</h2>
+<p><strong>Leaving out the weights because “all confounding is at baseline”.</strong> The outcome model adjusts for baseline covariates, so the weights can look redundant. In our simulations with baseline confounding only, leaving them out still biased the estimate when treatment had an effect (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>). The weights also cost precision, so show both analyses when they disagree. <em>Diagnostic:</em> the comparison itself.</p>
+<p><strong>Fitting the deadline model to the wrong people.</strong> It should include only people still untreated at the start of the final interval, and alive, free of the outcome and under observation at the deadline. Two mistakes are easy to make: giving weights to people who started long before the deadline, and counting people who died before it as having “avoided” censoring (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>). The first shows in the weights, which should equal one up to the deadline and one throughout for early starters. The second does not: the pattern of the weights looks right, but their size is wrong. It shows in the balance table, provided the target is the correct decision set and not whoever was in the model (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). <em>Diagnostic:</em> both checks are needed.</p>
+<p><strong>Capping weights to make a positivity problem go away.</strong> A very large weight says that someone with that history almost never starts treatment late. A cap hides the message and leaves the problem. Look first at who those people are, and whether the strategy is realistic for them (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). <em>Diagnostic:</em> the predicted probabilities, the largest weights, and estimates under several caps.</p>
+<p><strong>Checking balance against the wrong group.</strong> Weighted recent initiators should resemble everyone in the decision set, not the baseline cohort and not the other arm. By the deadline some people have died or had the outcome, so the baseline cohort is no longer the right comparison (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). <em>Review only:</em> a balance table does not show that its target is wrong.</p>
+<p><strong>Standardizing to survivors, or weighting twice.</strong> Risks are averaged over everyone eligible at time zero. The censoring weights are used to fit the models and are not applied again in that average (<a href="07-cif.html" class="quarto-xref"><span>Chapter 7</span></a>). <em>Review only.</em></p>
+</section>
+<section id="uncertainty" class="level2" data-number="16.5">
+<h2 data-number="16.5" class="anchored" data-anchor-id="uncertainty"><span class="header-section-number">16.5</span> Uncertainty</h2>
+<p><strong>Using the standard errors that the regression reports.</strong> They treat the clones as separate people and the weights as known (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>). <em>Review only.</em></p>
+<p><strong>Resampling clones instead of people.</strong> A person’s clones share follow-up and events. Give each person one weight and use it for all their clones and records (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>). <em>Review only.</em></p>
+<p><strong>Estimating the weights once and reusing them.</strong> Every step that uses the data is repeated in every replicate, including the censoring models and any cap (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>). To check, the censoring-model coefficients should differ from one replicate to the next. <em>Extra check.</em></p>
+<p><strong>Ignoring failed replicates.</strong> Replicates that fail usually do so where data are sparse, so dropping them quietly can move the interval. Report how many failed, and in which arm (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>). <em>Diagnostic:</em> <code>f_rep_counts()</code>. It counts the replicates that returned a result, not whether every model in them converged. Running the bootstrap again does not retry a replicate that failed in only one arm (<a href="13-computation.html" class="quarto-xref"><span>Chapter 13</span></a>).</p>
+<p><strong>Results that change with the number of processors.</strong> Set the random seed from the replicate number, not from the worker that happens to run it (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>). To check, run several replicates with one worker and again with several workers, and compare them replicate by replicate. <em>Extra check.</em></p>
+<p><strong>Reusing old checkpoints after a change.</strong> The bootstrap skips any replicate that already has a file. It does not check that the file came from the current data, settings or code, so old and new results can be mixed without any message. Use a new, empty folder after every change (<a href="13-computation.html" class="quarto-xref"><span>Chapter 13</span></a>). <em>Review only.</em></p>
+</section>
+<section id="interpretation-and-reporting" class="level2" data-number="16.6">
+<h2 data-number="16.6" class="anchored" data-anchor-id="interpretation-and-reporting"><span class="header-section-number">16.6</span> Interpretation and reporting</h2>
+<p><strong>Reading good balance as proof of no confounding.</strong> Balance covers only the covariates in the model. It says nothing about those that were not measured (<a href="11-diagnostics.html" class="quarto-xref"><span>Chapter 11</span></a>, <a href="15-bias-analysis.html" class="quarto-xref"><span>Chapter 15</span></a>). <em>Review only.</em></p>
+<p><strong>Calling a method “validated” after one simulated dataset.</strong> One dataset can reveal a gross error, but not a small bias or poor interval coverage. Those need many datasets, and the answer holds only for the scenarios simulated (<a href="10-worked-example.html" class="quarto-xref"><span>Chapter 10</span></a>). <em>Review only.</em></p>
+<p><strong>Publishing small cells.</strong> Clone tables split people by when they started treatment and how follow-up ended, which produces small counts quickly. A suppressed count can sometimes be recovered from the totals (<a href="12-reporting.html" class="quarto-xref"><span>Chapter 12</span></a>). <em>Diagnostic:</em> the formatting helpers hide small counts, but not ones that can be recovered by subtraction.</p>
+</section>
+<section id="things-that-look-like-errors-but-are-not" class="level2" data-number="16.7">
+<h2 data-number="16.7" class="anchored" data-anchor-id="things-that-look-like-errors-but-are-not"><span class="header-section-number">16.7</span> Things that look like errors but are not</h2>
+<p>Reviewers and coauthors often question these features. Each one is expected.</p>
+<ul>
+<li><strong>The arms have identical baseline tables.</strong> They are copies of the same people (<a href="12-reporting.html" class="quarto-xref"><span>Chapter 12</span></a>).</li>
+<li><strong>The same event appears in both arms.</strong> The person was following both strategies when it happened (<a href="02-cloning-censoring.html" class="quarto-xref"><span>Chapter 2</span></a>).</li>
+<li><strong>The curves nearly overlap before the deadline.</strong> Until then the arms differ only through people who started treatment on their own (<a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>).</li>
+<li><strong>Most deadline-arm weights are exactly one.</strong> Only recent initiators are reweighted, and only after the deadline (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>).</li>
+<li><strong>The two arms have different numbers of intervals.</strong> Risks are compared on the same day, not at the same interval number (<a href="04-panels.html" class="quarto-xref"><span>Chapter 4</span></a>).</li>
+<li><strong>Weighted and unweighted estimates differ.</strong> If they always agreed, the weights would not be needed. Look for the reason, but the difference alone is not a warning sign (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>).</li>
+</ul>
+</section>
+<section id="a-short-checklist" class="level2" data-number="16.8">
+<h2 data-number="16.8" class="anchored" data-anchor-id="a-short-checklist"><span class="header-section-number">16.8</span> A short checklist</h2>
+<p>Before trusting a CCW result, answer these questions. A “no” or “not sure” points to the section above.</p>
+<p><strong>Design</strong></p>
+<ol type="1">
+<li>Do both arms start with exactly the same people, on the same day?</li>
+<li>Do events that happen while a person follows both strategies count in both arms?</li>
+<li>Is the same-day rule stated, and applied in both arms?</li>
+</ol>
+<p><strong>Question</strong></p>
+<ol start="4" type="1">
+<li>Does the text say what happens to people still untreated at the deadline?</li>
+<li>Is death handled as a competing event, and is any net risk labelled as a different quantity?</li>
+</ol>
+<p><strong>Models and weights</strong></p>
+<ol start="6" type="1">
+<li>Were all censoring covariates measured before their interval began?</li>
+<li>Does the outcome model use baseline covariates only?</li>
+<li>Are deadline-arm weights one until the deadline, and above one only for recent initiators after it?</li>
+<li>Does the deadline model leave out people who died or had the outcome before the deadline?</li>
+<li>Was positivity checked at the deadline, before any cap was considered?</li>
+<li>Was balance checked against that same decision set?</li>
+</ol>
+<p><strong>Uncertainty and reporting</strong></p>
+<ol start="12" type="1">
+<li>Does each person carry one bootstrap weight across all clones and records?</li>
+<li>Are the weights and models estimated again in every replicate, and are failures reported?</li>
+<li>Is unmeasured confounding addressed by something other than a balance table?</li>
+<li>Were all bootstrap replicates produced by the current data, settings and code?</li>
+</ol>
 
 
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-hernan2016jce" class="csl-entry" role="listitem">
+Hernán, Miguel A., Brian C. Sauer, Sonia Hernández-Díaz, Robert Platt, and Ian Shrier. 2016. <span>“Specifying a Target Trial Prevents Immortal Time Bias and Other Self-Inflicted Injuries in Observational Analyses.”</span> <em>Journal of Clinical Epidemiology</em> 79: 70–75. <a href="https://doi.org/10.1016/j.jclinepi.2016.04.014">https://doi.org/10.1016/j.jclinepi.2016.04.014</a>.
+</div>
+<div id="ref-suissa2008" class="csl-entry" role="listitem">
+Suissa, S. 2008. <span>“Immortal Time Bias in Pharmacoepidemiology.”</span> <em>American Journal of Epidemiology</em> 167 (4): 492–99. <a href="https://doi.org/10.1093/aje/kwm324">https://doi.org/10.1093/aje/kwm324</a>.
+</div>
+<div id="ref-young2020" class="csl-entry" role="listitem">
+Young, Jessica G., Mats J. Stensrud, Eric J. Tchetgen Tchetgen, and Miguel A. Hernán. 2020. <span>“A Causal Framework for Classical Statistical Estimands in Failure-Time Settings with Competing Events.”</span> <em>Statistics in Medicine</em> 39 (8): 1199–236. <a href="https://doi.org/10.1002/sim.8471">https://doi.org/10.1002/sim.8471</a>.
+</div>
+</div>
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -839,7 +960,7 @@ ul.task-list li input[type="checkbox"] {
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/16-pitfalls.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/16-pitfalls.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
 <p>Built with <a href="https://quarto.org/">Quarto</a>.</p>
 </div>
