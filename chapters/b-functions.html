@@ -364,7 +364,12 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td>9</td>
 <td><code>f_ec_fit</code>, <code>f_ec_apply</code></td>
-<td>Empirical calibration against negative-control outcomes (Schuemie et al.&nbsp;2014 null model, written out so each step is auditable). Assumes the outcome’s systematic error is exchangeable with the negative controls’, which cannot be tested.</td>
+<td>Empirical calibration against negative-control outcomes (Schuemie et al.&nbsp;2014 null model, written out so each step is auditable). Assumes the outcome’s systematic error is exchangeable with the negative controls’, which cannot be tested. Uses negative controls only, so it assumes the same error at every effect size.</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td><code>f_evalue</code></td>
+<td>E-value for a risk ratio and for its interval limit closest to one (VanderWeele and Ding 2017). Covers unmeasured confounding only.</td>
 </tr>
 </tbody>
 </table>

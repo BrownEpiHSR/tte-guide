@@ -421,6 +421,10 @@ window.Quarto = {
 <li><code>f_estimate()</code> now checks by default that outcome-model covariates do not change over a person’s records (<code>check = TRUE</code>, was <code>FALSE</code>); it only validates the input, so no estimate changes (worked example identical, cache key <code>b7d1bce0bc1d</code>). Ch. 16 updated to match</li>
 <li>New function <code>f_evalue()</code> (E-value for a risk ratio and its interval)</li>
 <li>Simulations with unmeasured confounding in <code>sim/</code>: scenario S3 on one dataset (<code>s3_demo.R</code>) and over 200 datasets (<code>mc_pilot.R</code>, design <code>s3</code>), and a grid of confounder strengths (<code>bias_grid.R</code>)</li>
+<li>New chapter: ch.&nbsp;15 (unmeasured confounding and bias analysis); ch.&nbsp;16 adds treating the E-value as a test, and appendix B lists <code>f_evalue()</code> (no estimate changes)</li>
+<li><code>f_sim_gen()</code> can add negative-control outcomes (<code>nco =</code>); without them its output is unchanged (worked example identical, cache key <code>6a0222a839b9</code>). New <code>sim/nco_demo.R</code>: empirical calibration with ten simulated negative controls</li>
+<li>Fixed <code>f_ec_fit()</code>: it could stop before the best fit and still report convergence, which can make calibrated intervals too narrow. No published result used the old version (worked example identical, cache key <code>124aae772925</code>)</li>
+<li>New chapter: ch.&nbsp;14 (negative-control outcomes and empirical calibration), with a check of controls against known confounders (<code>sim/nco_adjust.R</code>); ch.&nbsp;15, ch.&nbsp;16 and appendix B updated to match (no estimate changes)</li>
 </ul>
 </section>
 <section id="version-0.1-06162026" class="level2" data-number="C.3">

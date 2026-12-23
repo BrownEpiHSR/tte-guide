@@ -1,12 +1,8 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
-
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="generator" content="quarto-1.11.10">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-
-
 <title>14&nbsp; Negative-control outcomes and empirical calibration – Trial by Emulation</title>
 <style>
 /* Default styles provided by pandoc.
@@ -26,8 +22,61 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
-
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../site_libs/quarto-nav/headroom.min.js"></script>
@@ -48,8 +97,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-0ae8ebcae01ea02cf18ea78b0702a0fd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script id="quarto-search-options" type="application/json">{
+<link href="../site_libs/bootstrap/bootstrap-0ae8ebcae01ea02cf18ea78b0702a0fd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
   "collapse-after": 3,
@@ -75,18 +123,37 @@ ul.task-list li input[type="checkbox"] {
     "search-submit-button-title": "Submit",
     "search-label": "Search"
   }
-}</script>
-
-
-<link rel="stylesheet" href="../styles.css">
+}</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="../styles.css">
 </head>
-
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top">
-  <nav class="quarto-secondary-nav" aria-label="Toolbar">
-    <div class="container-fluid d-flex">
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav" aria-label="Toolbar"><div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
@@ -97,16 +164,15 @@ ul.task-list li input[type="checkbox"] {
         <i class="bi bi-search"></i>
       </button>
     </div>
-  </nav>
-  <div id="quarto-announcement" data-announcement-id="162192ecc602b6a325f4b00827b92def" class="alert alert-primary hidden"><i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
+  </nav><div id="quarto-announcement" data-announcement-id="162192ecc602b6a325f4b00827b92def" class="alert alert-primary hidden">
+<i class="bi bi-info-circle quarto-announcement-icon"></i><div class="quarto-announcement-content">
 <p><strong>Work in progress.</strong> Chapters and code are being rebuilt; expect changes.</p>
-</div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
-</header>
-<!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+</div>
+<i class="bi bi-x-lg quarto-announcement-action"></i>
+</div>
+</header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
-    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site"><div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="../">Trial by Emulation</a> 
         <div class="sidebar-tools-main tools-wide">
@@ -127,7 +193,7 @@ ul.task-list li input[type="checkbox"] {
         </div>
     <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
-        <li class="sidebar-item">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../index.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Welcome</span></a>
@@ -138,8 +204,8 @@ ul.task-list li input[type="checkbox"] {
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-1-label">Concepts</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/01-why-ccw.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Target trials and why clone-censor-weight</span></span></a>
@@ -158,14 +224,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-2-label">Statistical background</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/04-panels.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Person-time panels and unequal intervals</span></span></a>
@@ -196,14 +262,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-3-label">Worked example</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/09-sim-data.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Simulated data with a known answer</span></span></a>
@@ -228,14 +294,14 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-4-label">Extensions</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/13-computation.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Computation at scale</span></span></a>
@@ -260,7 +326,7 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/references.html" class="sidebar-item-text sidebar-link">
@@ -272,8 +338,8 @@ ul.task-list li input[type="checkbox"] {
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-5-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../chapters/a-notation.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
@@ -292,20 +358,40 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </li>
       </ul>
-  </li>
+</li>
     </ul>
-    </div>
-</nav>
-<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active"><h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+<li>
+<a href="#one-negative-control-a-warning" id="toc-one-negative-control-a-warning" class="nav-link active" data-scroll-target="#one-negative-control-a-warning"><span class="header-section-number">14.1</span> One negative control: a warning</a>
+  <ul class="collapse">
+<li><a href="#choosing-a-control" id="toc-choosing-a-control" class="nav-link" data-scroll-target="#choosing-a-control"><span class="header-section-number">14.1.1</span> Choosing a control</a></li>
+  <li><a href="#reading-the-result" id="toc-reading-the-result" class="nav-link" data-scroll-target="#reading-the-result"><span class="header-section-number">14.1.2</span> Reading the result</a></li>
+  </ul>
+</li>
+  <li><a href="#several-negative-controls" id="toc-several-negative-controls" class="nav-link" data-scroll-target="#several-negative-controls"><span class="header-section-number">14.2</span> Several negative controls</a></li>
+  <li><a href="#a-check-with-known-confounders" id="toc-a-check-with-known-confounders" class="nav-link" data-scroll-target="#a-check-with-known-confounders"><span class="header-section-number">14.3</span> A check with known confounders</a></li>
+  <li>
+<a href="#calibration-using-the-controls-to-adjust-the-estimate" id="toc-calibration-using-the-controls-to-adjust-the-estimate" class="nav-link" data-scroll-target="#calibration-using-the-controls-to-adjust-the-estimate"><span class="header-section-number">14.4</span> Calibration: using the controls to adjust the estimate</a>
+  <ul class="collapse">
+<li><a href="#when-it-helped" id="toc-when-it-helped" class="nav-link" data-scroll-target="#when-it-helped"><span class="header-section-number">14.4.1</span> When it helped</a></li>
+  <li><a href="#when-it-did-harm" id="toc-when-it-did-harm" class="nav-link" data-scroll-target="#when-it-did-harm"><span class="header-section-number">14.4.2</span> When it did harm</a></li>
+  <li><a href="#the-usual-check-did-not-notice" id="toc-the-usual-check-did-not-notice" class="nav-link" data-scroll-target="#the-usual-check-did-not-notice"><span class="header-section-number">14.4.3</span> The usual check did not notice</a></li>
+  </ul>
+</li>
+  <li><a href="#an-open-disagreement" id="toc-an-open-disagreement" class="nav-link" data-scroll-target="#an-open-disagreement"><span class="header-section-number">14.5</span> An open disagreement</a></li>
+  <li><a href="#what-is-not-established" id="toc-what-is-not-established" class="nav-link" data-scroll-target="#what-is-not-established"><span class="header-section-number">14.6</span> What is not established</a></li>
+  <li><a href="#what-to-do-in-practice" id="toc-what-to-do-in-practice" class="nav-link" data-scroll-target="#what-to-do-in-practice"><span class="header-section-number">14.7</span> What to do in practice</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">14.8</span> Summary</a></li>
+  </ul><div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/14-negative-controls.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1">
-
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/13-computation.html">Extensions</a></li><li class="breadcrumb-item"><a href="../chapters/14-negative-controls.html"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Negative-control outcomes and empirical calibration</span></a></li></ol></nav>
-<div class="quarto-title">
+<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/13-computation.html">Extensions</a></li><li class="breadcrumb-item"><a href="../chapters/14-negative-controls.html"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Negative-control outcomes and empirical calibration</span></a></li></ol></nav><div class="quarto-title">
 <h1 class="title"><span id="sec-negative-controls" class="quarto-section-identifier"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Negative-control outcomes and empirical calibration</span></span></h1>
 </div>
 
@@ -320,32 +406,312 @@ ul.task-list li input[type="checkbox"] {
   
 
 
-</header>
-
-
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+</header><p>A negative-control outcome is one that the treatment cannot affect. If an analysis finds an “effect” on it, something is wrong with the analysis, and the same thing may be wrong with the main result.</p>
+<p>This chapter shows how to use one negative control as a warning, and how a set of them can be used to adjust the main estimate. The first use is simple and widely applicable. The second, called empirical calibration, depends on an assumption that cannot be checked, and we show a case where it makes the answer worse.</p>
+<section id="one-negative-control-a-warning" class="level2" data-number="14.1"><h2 data-number="14.1" class="anchored" data-anchor-id="one-negative-control-a-warning">
+<span class="header-section-number">14.1</span> One negative control: a warning</h2>
+<p>The idea is old in laboratory science, and <span class="citation" data-cites="lipsitch2010negctrl">Lipsitch et al. (<a href="references.html#ref-lipsitch2010negctrl" role="doc-biblioref">2010</a>)</span> set out how it applies to observational studies. The diagrams show when it works. In each one, a hidden cause affects both starting treatment and the main outcome, so the main result is confounded.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-dags" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-dags-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="14-negative-controls_files/figure-html/fig-dags-1.png" class="img-fluid figure-img" data-fig-pos="H" width="691">
 </div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Draft
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dags-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;14.1: When does a control outcome reveal hidden confounding? Orange arrows show what would create an apparent effect of treatment on the control outcome. The dashed arrow is the effect being studied, and the dashed box is not measured. Measured causes are left out because the analysis adjusts for them, and treatment is drawn as one box although it can start at any time.
+</figcaption></figure>
 </div>
 </div>
-<div class="callout-body-container callout-body">
-<p>This chapter is a placeholder. Planned content:</p>
+</div>
 <ul>
-<li>Choosing negative-control outcomes</li>
-<li>The null-distribution model (<code>f_ec_fit</code>, <code>f_ec_apply</code>)</li>
-<li>The untestable exchangeability assumption</li>
+<li>
+<strong>a. Useful.</strong> The control shares the hidden cause, and treatment does not affect it. An apparent effect on the control reveals the confounding.</li>
+<li>
+<strong>b. No warning.</strong> The control does not share the hidden cause. It shows no effect, and the main result is still confounded. A reassuring control can simply be the wrong control.</li>
+<li>
+<strong>c.&nbsp;Misleading.</strong> The control does not share the hidden cause directly, but the hidden cause affects death, and death prevents the control outcome. The control shows an apparent effect, which can even point the other way. We show an example below.</li>
+<li>
+<strong>d.&nbsp;Not a negative control.</strong> Treatment affects the control outcome. An apparent effect may then be real.</li>
 </ul>
+<section id="choosing-a-control" class="level3" data-number="14.1.1"><h3 data-number="14.1.1" class="anchored" data-anchor-id="choosing-a-control">
+<span class="header-section-number">14.1.1</span> Choosing a control</h3>
+<p><span class="citation" data-cites="bots2026negctrl">Bots et al. (<a href="references.html#ref-bots2026negctrl" role="doc-biblioref">2026</a>)</span> give step-by-step guidance on choosing, analysing and reporting negative controls. For the analyses in this book, we suggest these steps:</p>
+<ol type="1">
+<li>
+<strong>Name the hidden cause that worries you most.</strong> Frailty and contact with health care are common examples. Without a named cause, you cannot say what a control is meant to detect.</li>
+<li>
+<strong>List outcomes that this cause affects and that treatment cannot affect.</strong> Drug labels, published studies and lists of controls used by others are good places to look. Write down why treatment could not plausibly affect each one.</li>
+<li>
+<strong>Draw the diagram,</strong> and include death if it competes with the outcome.</li>
+<li>
+<strong>Prefer controls with the same <em>known</em> risk factors as the main outcome.</strong> An outcome that is unrelated to the known confounders is unlikely to share the unknown ones <span class="citation" data-cites="lipsitch2010negctrl">(<a href="references.html#ref-lipsitch2010negctrl" role="doc-biblioref">Lipsitch et al. 2010</a>)</span>. The section on known confounders below shows how to check this, and what the check cannot tell you.</li>
+<li>
+<strong>Check that the control is common enough.</strong> A rare outcome gives a wide interval, which cannot warn you of anything.</li>
+<li><strong>Fix the list, and what you will count as “no effect”, before you see any results.</strong></li>
+</ol>
+<p>Do not choose controls because their <em>unadjusted</em> risk ratio looks like that of the main outcome. The unadjusted ratio for the main outcome mixes confounding with any real effect. If treatment works, matching on it selects controls with the wrong amount of confounding.</p>
+</section><section id="reading-the-result" class="level3" data-number="14.1.2"><h3 data-number="14.1.2" class="anchored" data-anchor-id="reading-the-result">
+<span class="header-section-number">14.1.2</span> Reading the result</h3>
+<p>Analyse the control exactly as you analyse the main outcome: the same people, strategies, weights, models and horizon. In this book’s code, that means adding a column with the day of the control outcome, and listing it among the outcomes.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 70%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Control outcome</th>
+<th style="text-align: left;">How to read it</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">No effect, narrow interval</td>
+<td style="text-align: left;">Reassuring about the hidden causes that it shares, and only those</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Shifted the same way as the main result</td>
+<td style="text-align: left;">The main result may be partly or wholly bias. Do not subtract one from the other by eye</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Shifted the other way</td>
+<td style="text-align: left;">Something is wrong, but it may not be the same problem. If death competes, compare the net risk</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Wide interval</td>
+<td style="text-align: left;">No information, whatever the estimate</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The pattern to hope for</strong> is a clear effect on the main outcome and none on the controls. It is good support for the main result when four things are true: the controls were chosen in advance, they plausibly share the hidden cause, their intervals are narrow, and treatment cannot affect them. It is not proof. A control can also show no effect because two biases cancel, or because it misses one of the hidden causes <span class="citation" data-cites="bots2026negctrl">(<a href="references.html#ref-bots2026negctrl" role="doc-biblioref">Bots et al. 2026</a>)</span>.</p>
+<p>A control that does show an effect tells you that something is wrong, but not what. The size of its error is generally not the size of the error in the main result <span class="citation" data-cites="lipsitch2010negctrl">(<a href="references.html#ref-lipsitch2010negctrl" role="doc-biblioref">Lipsitch et al. 2010</a>)</span>.</p>
+<p>All-cause death can play this role when treatment cannot affect it (<a href="15-bias-analysis.html" class="quarto-xref"><span>Chapter 15</span></a>).</p>
+</section></section><section id="several-negative-controls" class="level2" data-number="14.2"><h2 data-number="14.2" class="anchored" data-anchor-id="several-negative-controls">
+<span class="header-section-number">14.2</span> Several negative controls</h2>
+<p>One control can be off by chance, or because of something peculiar to it. A set of controls shows the typical error of the analysis and how much it varies.</p>
+<p>We simulated 10 control outcomes, none of them affected by treatment, in three settings. In the first there is no hidden confounding. In the other two, a hidden variable affects both starting treatment and the main outcome, as in scenario S3 (<a href="09-sim-data.html" class="quarto-xref"><span>Chapter 9</span></a>), and treatment has no effect. These two differ in one respect only: whether the hidden variable also affects the control outcomes.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-controls" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="H">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-controls-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="14-negative-controls_files/figure-html/fig-controls-1.png" class="img-fluid figure-img" data-fig-pos="H" width="720">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-controls-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;14.2: Risk ratios at day 1080 for ten negative-control outcomes (grey), and for the main outcome before and after calibration. Bars are 95% intervals. The solid line marks no effect, which is the truth for every control. The diamond marks the true risk ratio of the main outcome. One simulated dataset of 20,000 people per panel.
+</figcaption></figure>
 </div>
 </div>
+</div>
+<ul>
+<li>
+<strong>No hidden confounding:</strong> the controls scatter around one. 1 of 10 intervals excludes it.</li>
+<li>
+<strong>Shared confounding:</strong> the controls are shifted the same way as the main outcome, toward a false benefit. 7 of 10 intervals exclude one. This is a clear warning.</li>
+<li>
+<strong>Confounding that is not shared:</strong> 4 of 10 intervals exclude one, but most of the controls are shifted the <em>other</em> way. We return to this below.</li>
+</ul></section><section id="a-check-with-known-confounders" class="level2" data-number="14.3"><h2 data-number="14.3" class="anchored" data-anchor-id="a-check-with-known-confounders">
+<span class="header-section-number">14.3</span> A check with known confounders</h2>
+<p>Whether a control shares a hidden cause cannot be tested directly. Methods that try to assess it from the data have been proposed <span class="citation" data-cites="bots2026negctrl">(<a href="references.html#ref-bots2026negctrl" role="doc-biblioref">Bots et al. 2026</a>)</span>, but we have not evaluated them. You can test whether it behaves like the main outcome for the confounders that you <em>did</em> measure. We suggest two versions. Both are practical suggestions of ours: they follow from the advice to match on known risk factors, but we have not found them tested in the literature.</p>
+<ul>
+<li>
+<strong>How far does each estimate move?</strong> Compare the log risk ratio before and after adjusting for the measured confounders, for each control and for the main outcome. Compare the <em>movement</em>, not the unadjusted values.</li>
+<li>
+<strong>A rehearsal.</strong> Leave out one strong measured confounder, as if it had not been recorded. Do the controls move in the same direction as the main outcome? If they do not, they would have failed to reveal that confounder.</li>
+</ul>
+<p>The table applies both to the two S3 settings, where the hidden variable was shared by one set of controls and not by the other.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Log risk ratios in S3, where the truth is zero (averages over ten controls). One simulated dataset per set of controls.</caption>
+<colgroup>
+<col style="width: 36%">
+<col style="width: 21%">
+<col style="width: 24%">
+<col style="width: 16%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Movement with adjustment</th>
+<th style="text-align: right;">Movement when age is hidden</th>
+<th style="text-align: right;">Error that remains</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Main outcome</td>
+<td style="text-align: right;">+0.059</td>
+<td style="text-align: right;">-0.051</td>
+<td style="text-align: right;">-0.075</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Controls that share the hidden confounder</td>
+<td style="text-align: right;">+0.025</td>
+<td style="text-align: right;">-0.019</td>
+<td style="text-align: right;">-0.101</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Controls that do not</td>
+<td style="text-align: right;">+0.039</td>
+<td style="text-align: right;">-0.029</td>
+<td style="text-align: right;">+0.047</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Both sets of controls passed. They moved in the same direction as the main outcome, though less far, and the unsuitable set moved no less than the suitable one. Yet the errors that remained after adjustment pointed in opposite directions.</p>
+<p>So the check can <em>rule out</em> a poor control, one that ignores the known confounders. It cannot <em>confirm</em> a good one, because it says nothing about the hidden cause. That judgement has to come from the diagram and from subject knowledge. Individual controls also move erratically, so look at the set and not at single values.</p>
+</section><section id="calibration-using-the-controls-to-adjust-the-estimate" class="level2" data-number="14.4"><h2 data-number="14.4" class="anchored" data-anchor-id="calibration-using-the-controls-to-adjust-the-estimate">
+<span class="header-section-number">14.4</span> Calibration: using the controls to adjust the estimate</h2>
+<p>Empirical calibration goes a step further. It treats the errors seen in the controls as a sample of the errors that this analysis makes, and adjusts the main result for them <span class="citation" data-cites="schuemie2014calibration schuemie2018cicalibration">(<a href="references.html#ref-schuemie2014calibration" role="doc-biblioref">Schuemie et al. 2014</a>, <a href="references.html#ref-schuemie2018cicalibration" role="doc-biblioref">2018</a>)</span>.</p>
+<p>Let <span class="math inline">\(\hat\theta_j\)</span> be the log risk ratio for control <span class="math inline">\(j\)</span>, and <span class="math inline">\(s_j\)</span> its standard error. The true value is zero, so anything beyond chance is systematic error. The model takes the systematic errors to be normal, with mean <span class="math inline">\(\mu\)</span> and standard deviation <span class="math inline">\(\tau\)</span>:</p>
+<p><span class="math display">\[
+\hat\theta_j \sim N\left(\mu,\ s_j^2 + \tau^2\right).
+\]</span></p>
+<p><span class="math inline">\(\mu\)</span> is the typical error, and <span class="math inline">\(\tau\)</span> is how much the error varies from one outcome to another. For the main outcome, with log risk ratio <span class="math inline">\(\hat\theta\)</span> and standard error <span class="math inline">\(s\)</span>, the calibrated estimate is <span class="math inline">\(\hat\theta - \hat\mu\)</span>, with standard error <span class="math inline">\(\sqrt{s^2 + \hat\tau^2}\)</span>. Calibration therefore <em>shifts</em> the estimate and <em>widens</em> its interval.</p>
+<div class="cell">
+<details open="" class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">f_ec_fit</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">rr_controls</span><span class="op">)</span>, <span class="va">se_controls</span><span class="op">)</span>         <span class="co"># mu and tau from the negative controls</span></span>
+<span><span class="fu">f_ec_apply</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">rr_main</span><span class="op">)</span>, <span class="va">se_main</span>, <span class="va">fit</span><span class="op">)</span>                 <span class="co"># calibrated risk ratio and interval</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The standard error of each log risk ratio is the standard deviation of its bootstrap replicates (<a href="08-bootstrap.html" class="quarto-xref"><span>Chapter 8</span></a>).</p>
+<div class="cell" data-tbl-colwidths="[30,12,12,19,19,8]">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Risk ratio of the main outcome before and after calibration (95% intervals). Error and spread are on the log scale.</caption>
+<colgroup>
+<col style="width: 30%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 19%">
+<col style="width: 19%">
+<col style="width: 8%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Setting</th>
+<th style="text-align: right;">Typical error</th>
+<th style="text-align: right;">Spread</th>
+<th style="text-align: center;">Before</th>
+<th style="text-align: center;">After</th>
+<th style="text-align: right;">Truth</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">No hidden confounding (S2)</td>
+<td style="text-align: right;">-0.006</td>
+<td style="text-align: right;">0.016</td>
+<td style="text-align: center;">0.88 (0.83, 0.94)</td>
+<td style="text-align: center;">0.89 (0.83, 0.95)</td>
+<td style="text-align: right;">0.83</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Hidden confounding, shared by the controls (S3)</td>
+<td style="text-align: right;">-0.107</td>
+<td style="text-align: right;">0.022</td>
+<td style="text-align: center;">0.93 (0.87, 0.99)</td>
+<td style="text-align: center;">1.03 (0.96, 1.12)</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Hidden confounding, not shared (S3)</td>
+<td style="text-align: right;">0.040</td>
+<td style="text-align: right;">0.039</td>
+<td style="text-align: center;">0.93 (0.87, 0.99)</td>
+<td style="text-align: center;">0.89 (0.81, 0.99)</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<section id="when-it-helped" class="level3" data-number="14.4.1"><h3 data-number="14.4.1" class="anchored" data-anchor-id="when-it-helped">
+<span class="header-section-number">14.4.1</span> When it helped</h3>
+<p>With shared confounding, the uncalibrated interval excluded the truth: 0.93 (0.87, 0.99), when treatment had no effect. After calibration it was 1.03 (0.96, 1.12), which includes it. The controls carried a similar error to the main outcome, so removing their average error helped. The match was not exact: the controls’ error was somewhat larger, so calibration went slightly past the truth.</p>
+<p>With no hidden confounding, there was little to correct. The estimate barely moved, and the interval became slightly wider.</p>
+</section><section id="when-it-did-harm" class="level3" data-number="14.4.2"><h3 data-number="14.4.2" class="anchored" data-anchor-id="when-it-did-harm">
+<span class="header-section-number">14.4.2</span> When it did harm</h3>
+<p>When the controls did not share the confounder, calibration moved the estimate <em>further</em> from the truth, from 0.93 to 0.89. The calibrated interval, 0.81 to 0.99, still excluded it.</p>
+<p>The reason is worth understanding, because it is specific to outcomes that compete with death (panel c of the diagrams). The hidden variable had, on average, no effect on these controls. It did affect death. People in the deadline arm therefore wrongly appeared to live longer, which gave them more time to have <em>any</em> outcome, including the controls. That pushed the controls’ risk ratios up, and calibration “corrected” the main result in the wrong direction.</p>
+<p>One comparison supports this explanation. For these controls, the average log risk ratio was 0.047 (standard error 0.012) for the cumulative incidence. The net risk removes the effect of competing death. It is a different estimand (<a href="07-cif.html" class="quarto-xref"><span>Chapter 7</span></a>), used here only to find the source of the shift. For the net risk, the average was 0.002 (0.013), close to zero.</p>
+</section><section id="the-usual-check-did-not-notice" class="level3" data-number="14.4.3"><h3 data-number="14.4.3" class="anchored" data-anchor-id="the-usual-check-did-not-notice">
+<span class="header-section-number">14.4.3</span> The usual check did not notice</h3>
+<p>A standard check leaves out each control in turn, calibrates it with the others, and counts how often its interval includes one. Here the count was 9 of 10 in all three settings, including the one where calibration did harm. The check tests the controls against each other. It cannot test whether they resemble the main outcome.</p>
+</section></section><section id="an-open-disagreement" class="level2" data-number="14.5"><h2 data-number="14.5" class="anchored" data-anchor-id="an-open-disagreement">
+<span class="header-section-number">14.5</span> An open disagreement</h2>
+<p>Whether calibration should be used routinely is disputed, and the published exchange is worth reading.</p>
+<ul>
+<li>
+<span class="citation" data-cites="gruber2016calibration">Gruber and Tchetgen Tchetgen (<a href="references.html#ref-gruber2016calibration" role="doc-biblioref">2016</a>)</span> showed by simulation that when the controls have different biases from the main outcome, calibration can produce <em>more</em> false positives than no calibration. It also misses more true effects.</li>
+<li>
+<span class="citation" data-cites="schuemie2016calibration">Schuemie et al. (<a href="references.html#ref-schuemie2016calibration" role="doc-biblioref">2016</a>)</span> replied that the failing simulation was unrealistic, because its controls were all strongly biased in nearly the same way. In their view the controls need not share the same confounders. Their errors need only come from the same general distribution. They accept that more true effects will be missed.</li>
+<li>
+<span class="citation" data-cites="hwang2022calibration">Hwang et al. (<a href="references.html#ref-hwang2022calibration" role="doc-biblioref">2022</a>)</span>, in an independent simulation, found that calibration greatly improved interval coverage when the controls shared the unmeasured confounder, and hardly at all when they did not. Their main analysis also used positive controls, which our code does not. For unmeasured confounding, using negative controls only changed coverage by less than 0.1.</li>
+</ul>
+<p>Our example agrees with the last finding, but it is a single dataset for each setting.</p>
+</section><section id="what-is-not-established" class="level2" data-number="14.6"><h2 data-number="14.6" class="anchored" data-anchor-id="what-is-not-established">
+<span class="header-section-number">14.6</span> What is not established</h2>
+<ul>
+<li>
+<strong>Calibration after clone-censor-weight.</strong> We have not found a published study of it. Running the whole pipeline for each control follows the general advice to analyse controls exactly like the main outcome.</li>
+<li>
+<strong>Controls from the same people.</strong> The model treats the controls as independent. Ours share people and weights. In this example, their estimates were only weakly correlated across bootstrap replicates (median 0.05 or less).</li>
+<li>
+<strong>The same error at every effect size.</strong> With negative controls only, the method assumes that the error does not depend on how large the true effect is. <span class="citation" data-cites="schuemie2018cicalibration">Schuemie et al. (<a href="references.html#ref-schuemie2018cicalibration" role="doc-biblioref">2018</a>)</span> add simulated <em>positive</em> controls to avoid this assumption, and our code does not. Our intervals are therefore on firmer ground when the true effect is close to none.</li>
+<li>
+<strong>Few controls.</strong> <span class="citation" data-cites="schuemie2018cicalibration">Schuemie et al. (<a href="references.html#ref-schuemie2018cicalibration" role="doc-biblioref">2018</a>)</span> used 50 and suggest that about 30 may be enough. We used 10 to show the idea. The calculation also treats <span class="math inline">\(\hat\mu\)</span> and <span class="math inline">\(\hat\tau\)</span> as if they were known exactly, which understates the uncertainty when there are few.</li>
+</ul></section><section id="what-to-do-in-practice" class="level2" data-number="14.7"><h2 data-number="14.7" class="anchored" data-anchor-id="what-to-do-in-practice">
+<span class="header-section-number">14.7</span> What to do in practice</h2>
+<ol type="1">
+<li>
+<strong>Choose the controls before looking at results,</strong> following the steps above, and draw the diagram.</li>
+<li>
+<strong>Say which hidden cause each control shares with the main outcome.</strong> This matters more than the number of controls.</li>
+<li>
+<strong>Check them against the known confounders,</strong> to rule out poor ones.</li>
+<li>
+<strong>Analyse them exactly like the main outcome.</strong> This includes the method for the standard errors, because calibration compares them.</li>
+<li>
+<strong>Report all of them,</strong> not only the reassuring ones.</li>
+<li>
+<strong>Use them as a warning first.</strong> If they show large errors, look for a flaw in the design before adjusting for it.</li>
+<li>
+<strong>If death competes with the outcome, report the controls’ net risk too,</strong> labelled as a different estimand. A shift in cumulative incidence that disappears in the net risk points to a difference in death, not in the controls themselves.</li>
+<li>
+<strong>If you calibrate, show the result before and after,</strong> with the assumption stated next to it. Do not report the calibrated result alone.</li>
+</ol></section><section id="summary" class="level2" data-number="14.8"><h2 data-number="14.8" class="anchored" data-anchor-id="summary">
+<span class="header-section-number">14.8</span> Summary</h2>
+<ul>
+<li>A negative-control outcome cannot be affected by treatment, so an apparent effect on it is a warning.</li>
+<li>A control is useful only for the hidden causes that it shares with the main outcome. Draw the diagram, and include death.</li>
+<li>A main effect with null controls is good support if the controls were well chosen, chosen in advance, and precise. It is not proof.</li>
+<li>Similar behaviour with known confounders can rule out a poor control. It cannot confirm a good one.</li>
+<li>Calibration shifts and widens the main interval by the errors seen in the controls. It helped when the controls shared the confounder, and did harm when they did not.</li>
+<li>When death competes, bias in death can shift controls that the hidden variable does not affect.</li>
+<li>Leaving controls out one at a time does not reveal unsuitable controls.</li>
+</ul>
 
 
-
-</main> <!-- /main -->
-<script id="quarto-html-after-body" type="application/javascript">
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-bots2026negctrl" class="csl-entry" role="listitem">
+Bots, Sophie H., Anna Schultze, Romin Pajouheshnia, et al. 2026. <span>“<span class="nocase">Negative controls and how to use them: a guidance paper</span>.”</span> <em>International Journal of Epidemiology</em> 55 (5): dyag163. <a href="https://doi.org/10.1093/ije/dyag163">https://doi.org/10.1093/ije/dyag163</a>.
+</div>
+<div id="ref-gruber2016calibration" class="csl-entry" role="listitem">
+Gruber, Susan, and Eric Tchetgen Tchetgen. 2016. <span>“<span class="nocase">Limitations of empirical calibration of p-values using observational data</span>.”</span> <em>Statistics in Medicine</em> 35 (22): 3869–82. <a href="https://doi.org/10.1002/sim.6936">https://doi.org/10.1002/sim.6936</a>.
+</div>
+<div id="ref-hwang2022calibration" class="csl-entry" role="listitem">
+Hwang, Hon, Juan C. Quiroz, and Blanca Gallego. 2022. <span>“<span class="nocase">Assessing the effectiveness of empirical calibration under different bias scenarios</span>.”</span> <em>BMC Medical Research Methodology</em> 22 (1): 208. <a href="https://doi.org/10.1186/s12874-022-01687-6">https://doi.org/10.1186/s12874-022-01687-6</a>.
+</div>
+<div id="ref-lipsitch2010negctrl" class="csl-entry" role="listitem">
+Lipsitch, Marc, Eric Tchetgen Tchetgen, and Ted Cohen. 2010. <span>“<span>Negative Controls</span>.”</span> <em>Epidemiology</em> 21 (3): 383–88. <a href="https://doi.org/10.1097/EDE.0b013e3181d61eeb">https://doi.org/10.1097/EDE.0b013e3181d61eeb</a>.
+</div>
+<div id="ref-schuemie2016calibration" class="csl-entry" role="listitem">
+Schuemie, Martijn J., George Hripcsak, Patrick B. Ryan, David Madigan, and Marc A. Suchard. 2016. <span>“<span class="nocase">Robust empirical calibration of p-values using observational data</span>.”</span> <em>Statistics in Medicine</em> 35 (22): 3883–88. <a href="https://doi.org/10.1002/sim.6977">https://doi.org/10.1002/sim.6977</a>.
+</div>
+<div id="ref-schuemie2018cicalibration" class="csl-entry" role="listitem">
+Schuemie, Martijn J., George Hripcsak, Patrick B. Ryan, David Madigan, and Marc A. Suchard. 2018. <span>“<span class="nocase">Empirical confidence interval calibration for population-level effect estimation studies in observational healthcare data</span>.”</span> <em>Proceedings of the National Academy of Sciences</em> 115 (11): 2571–77. <a href="https://doi.org/10.1073/pnas.1708282114">https://doi.org/10.1073/pnas.1708282114</a>.
+</div>
+<div id="ref-schuemie2014calibration" class="csl-entry" role="listitem">
+Schuemie, Martijn J., Patrick B. Ryan, William DuMouchel, Marc A. Suchard, and David Madigan. 2014. <span>“<span class="nocase">Interpreting observational studies: why empirical calibration is needed to correct p-values</span>.”</span> <em>Statistics in Medicine</em> 33 (2): 209–18. <a href="https://doi.org/10.1002/sim.5925">https://doi.org/10.1002/sim.5925</a>.
+</div>
+</div>
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
     const anchorJS = new window.AnchorJS();
@@ -817,12 +1183,9 @@ ul.task-list li input[type="checkbox"] {
       }
     }
   });
-  </script>
-  <script type="application/javascript">
+  </script><script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
-  </script>
-<nav class="page-navigation" aria-label="Page">
-  <div class="nav-page nav-page-previous">
+  </script><nav class="page-navigation" aria-label="Page"><div class="nav-page nav-page-previous">
       <a href="../chapters/13-computation.html" class="pagination-link" aria-label="Computation at scale">
         <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Computation at scale</span></span>
       </a>          
@@ -834,21 +1197,18 @@ ul.task-list li input[type="checkbox"] {
   </div>
 </nav>
 </div> <!-- /content -->
-<footer class="footer">
-  <div class="nav-footer">
+<footer class="footer"><div class="nav-footer">
     <div class="nav-footer-left">
 <p>Trial by Emulation, by Kevin W. McConeghy. Text and figures <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; code <a href="https://github.com/BrownEpiHSR/tte-guide/blob/main/LICENSE">MIT</a>.</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/14-negative-controls.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/14-negative-controls.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
 <p>Built with <a href="https://quarto.org/">Quarto</a>.</p>
 </div>
   </div>
 </footer>
-
-
 
 
 </body></html>
