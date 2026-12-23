@@ -71,10 +71,9 @@ where the covariate table is built. *Review only.*
 
 **Adding later covariates to the outcome model.** Covariates measured after time zero belong in the censoring models.
 In the outcome model they can adjust away part of the effect of the strategy, and they are not known for everyone at
-time zero, which standardization requires (@sec-rate-models). *Code stops* when the point estimate is run with
-`f_run_all()`, if an outcome-model covariate changes over a person's records. If you call `f_estimate()` directly, set
-`check = TRUE`; by default it returns an estimate without this check. Neither route catches a later value stored once per
-person, so check the dates too.
+time zero, which standardization requires (@sec-rate-models). *Code stops* at the point estimate if an
+outcome-model covariate changes over a person's records. This does not catch a later value stored once per person, so
+check the dates too.
 
 ## Censoring weights
 

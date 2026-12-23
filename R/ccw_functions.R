@@ -17,6 +17,7 @@
 #   7. Balance diagnostics      SMDs targeted at the CCW pseudo-populations
 #   8. Simulation               known-truth data-generating process
 #   9. Empirical calibration    negative-control null model
+#  10. Bias analysis            E-value
 # =============================================================================
 suppressPackageStartupMessages({
   library(data.table)
@@ -808,6 +809,8 @@ f_cif_std <- function(fit_d, fit_m, pop, om_vars, bb_pop, grid, tk, bk) {
 #          (the cap is the maximum); e.g. 0.999 = cap at the 99.9th percentile, a sensitivity analysis.
 #          1 is the library default only: an analysis sets its own rule (i_study$trunc in the worked
 #          example) and passes it here, because f_estimate() does not read i_study$trunc
+# check  : TRUE (default) stops if an outcome-model covariate changes over a person's records. It only validates
+#          the input; f_run_all() switches it off in bootstrap replicates, which reuse a panel already checked.
 f_estimate <- function(
   file,
   spec,
@@ -821,7 +824,7 @@ f_estimate <- function(
   tk = i_spline$tk,
   bk = i_spline$bk,
   keep_weights = FALSE,
-  check = FALSE
+  check = TRUE
 ) {
   type <- spec$type
   outcome <- spec$outcome
@@ -1650,4 +1653,32 @@ f_event_window <- function(idx, ev, window_days) {
   i[, any := as.integer(n > 0L)]
   i[, win_start := NULL]
   i[]
+}
+
+
+# =============================================================================
+# 10. Bias analysis
+# =============================================================================
+
+# E-value (VanderWeele and Ding 2017, doi:10.7326/M16-2607, Table 1): the smallest risk ratio that an unmeasured
+# confounder would need with both treatment and outcome, given the measured covariates, to explain away an
+# observed risk ratio. E = RR + sqrt(RR * (RR - 1)) for RR >= 1; a ratio below 1 is inverted first.
+#   rr     : risk ratio(s), here the ratio of the two cumulative incidences at the horizon
+#   lo, hi : interval limits. evalue_ci uses the limit closest to 1 and is 1 if the interval includes 1;
+#            NA if no limits are given.
+f_evalue <- function(rr, lo = NA_real_, hi = NA_real_) {
+  if (any(c(rr, lo, hi) <= 0, na.rm = TRUE) || any(lo > hi, na.rm = TRUE)) {
+    stop('risk ratios must be positive, with lo <= hi', call. = FALSE)
+  }
+  e <- function(r) {
+    r <- pmax(r, 1 / r)
+    r + sqrt(r * (r - 1))
+  }
+  near <- data.table::fcase(
+    lo <= 1 & hi >= 1, 1,
+    lo > 1, as.numeric(lo),
+    hi < 1, as.numeric(hi),
+    default = NA_real_
+  )
+  data.table::data.table(evalue_est = e(rr), evalue_ci = e(near))
 }

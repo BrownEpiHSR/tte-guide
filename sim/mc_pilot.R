@@ -1,5 +1,6 @@
 # Monte Carlo pilot: bias of the point estimator of the day-1080 CIF risk difference (deadline minus never)
-# in scenarios S1 (null) and S2 (protective), against the three deadline truths.
+# in scenarios S1 (null) and S2 (protective), against the three deadline truths. Design 's3' runs scenario S3
+# (no effect, unmeasured confounding) instead: there the bias is the result, not an error of the pipeline.
 #
 # Point estimates only (no bootstrap). Each repetition is saved to sim/results/<design>/<scenario>_<r>.rds and
 # skipped if already present, so an interrupted run resumes by running the script again.
@@ -7,7 +8,7 @@
 # Usage:  Rscript sim/mc_pilot.R [R] [workers] [design]
 #   R        repetitions per scenario (default 100)
 #   workers  parallel workers (default: physical cores - 1)
-#   design   'pilot' (default; R = 100 pilot) or 'pilot500' (see `designs` below); also the output folder name
+#   design   'pilot' (default; R = 100 pilot), 'pilot500', 's3', ... (see `designs` below); also the output folder name
 
 fun_file <- here::here('R', 'ccw_functions.R')
 source(fun_file)
@@ -45,6 +46,12 @@ designs <- list(
   pilot500_poisson = list(
     seed_base = c(S1_null = 5000L, S2_protective = 15000L),
     run_ids = 'notrunc'
+  ),
+  # Unmeasured confounding: the default analysis (notrunc) and the same analysis without censoring weights,
+  # to show that weights built from measured covariates cannot remove it.
+  s3 = list(
+    seed_base = c(S3_null_U_confound = 25000L),
+    run_ids = c('notrunc', 'noipcw')
   )
 )
 if (!design %in% names(designs)) {
@@ -55,7 +62,7 @@ seed_base <- designs[[design]]$seed_base
 out_dir <- here::here('sim', 'results', design)
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
-# ---- Design (parameters exactly as in chapters/10-worked-example.qmd) -----------------------------------
+# ---- Design (parameters exactly as in chapters/_example-dgp.R; keep the two in sync) ---------------------
 N <- 20000L
 H <- 1080L
 grace <- 360
@@ -69,8 +76,10 @@ base_par <- list(
 )
 scen <- list(
   S1_null = base_par,
-  S2_protective = modifyList(base_par, list(psi_d = log(0.7)))
+  S2_protective = modifyList(base_par, list(psi_d = log(0.7))),
+  S3_null_U_confound = modifyList(base_par, list(aU = -0.5, dU = 0.4, mU = 0.5))
 )
+scen <- scen[names(seed_base)] # only the scenarios of this design
 
 strategies <- tibble::tribble(
   ~strategy, ~type, ~grace, ~final_window,

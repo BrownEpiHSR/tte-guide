@@ -49,6 +49,12 @@
     `sim/results/bench/`); the worker benchmark now covers 1 to 11 workers with 48 replicates each
   - Text: ch. 5 gives the measured speed of `fastglm`; ch. 16 adds reused checkpoints and replicates that are not retried
     (no code or estimate changes)
+  - `f_estimate()` now checks by default that outcome-model covariates do not change over a person's records
+    (`check = TRUE`, was `FALSE`); it only validates the input, so no estimate changes (worked example identical, cache key
+    `b7d1bce0bc1d`). Ch. 16 updated to match
+  - New function `f_evalue()` (E-value for a risk ratio and its interval)
+  - Simulations with unmeasured confounding in `sim/`: scenario S3 on one dataset (`s3_demo.R`) and over 200 datasets
+    (`mc_pilot.R`, design `s3`), and a grid of confounder strengths (`bias_grid.R`)
 
 ## Version 0.1 06/16/2026
   - Switch to BrownEpiHSR github

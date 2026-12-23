@@ -4,7 +4,8 @@
 # Usage:  Rscript sim/mc_pilot_summary.R [design]
 #   design  results folder under sim/results/ (default 'pilot')
 # Writes: sim/results/<design>_summary.csv (one row per scenario x run x outcome) and, if a 'noipcw' run is
-#         present, sim/results/<design>_paired.csv (primary minus noipcw, paired within repetition)
+#         present, sim/results/<design>_paired.csv (primary minus noipcw, paired within repetition).
+#         Design 's3' also gets mean_rr, rr_geo = exp(mean log RR) and the E-value of rr_geo.
 
 library(data.table)
 
@@ -33,7 +34,7 @@ smry <- merge(smry, truth_w, by = c('scenario', 'outcome'))
 # own Monte Carlo SD is about 0.00025 (20 truth seeds, n = 4e5), roughly half the MCSE here, so |z| is
 # somewhat overstated. In S1 the truth RD is exactly 0 (no effect -> identical event times under every strategy).
 # z_adj adds the truth's own Monte Carlo SD: 0.00025 for the S2 outcome RD (measured in the R = 100 pilot);
-# 0 where the truth RD is exactly 0 (all S1 rows; S2 death, as treatment has no effect on death).
+# 0 where the truth RD is exactly 0 (all S1 and S3 rows; S2 death, as treatment has no effect on death).
 smry[, mcse_bias := emp_se / sqrt(n_rep)]
 smry[, truth_sd := fifelse(scenario == 'S2_protective' & outcome == 't_outcome', 0.00025, 0)]
 for (tg in c('end', 'window', 'any')) {
@@ -49,6 +50,18 @@ setcolorder(smry, c(
   'truth_any', 'bias_any', 'z_any', 'zadj_any'
 ))
 setorder(smry, scenario, outcome, run_id)
+
+if (design == 's3') {
+  source(here::here('R', 'ccw_functions.R')) # f_evalue()
+  rr <- reps[,
+    .(mean_rr = mean(risk_deadline / risk_never), rr_geo = exp(mean(log(risk_deadline / risk_never)))),
+    by = .(scenario, run_id, outcome)
+  ]
+  rr[, evalue_rr_geo := f_evalue(rr_geo)$evalue_est]
+  smry <- merge(smry, rr, by = c('scenario', 'run_id', 'outcome'))
+  setorder(smry, scenario, outcome, run_id)
+  print(smry[, .(run_id, outcome, mean_rr, rr_geo, evalue_rr_geo)], digits = 4)
+}
 
 fwrite(smry, here::here('sim', 'results', paste0(design, '_summary.csv')))
 print(smry[, .(
