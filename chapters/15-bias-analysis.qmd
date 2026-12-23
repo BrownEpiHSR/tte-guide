@@ -92,49 +92,72 @@ Three points follow.
 
 ## How strong does the confounder have to be?
 
-The figure repeats the analysis for hidden variables of different strengths. Treatment still has no effect, so any distance from
-zero is bias.
+A hidden variable $V$ confounds the result through two links: its effect on *starting treatment*, and its effect on *the outcome*. We repeated the
+simulation for all combinations of four strengths of each. $V$ also affects death, and we made that effect stronger together with its effect on
+the outcome. Treatment never has an effect, so the correct risk difference is always zero and
+anything else is bias.
 
 ```{r}
 #| label: fig-bias-grid
 #| echo: false
-#| fig-cap: !expr sprintf('Bias from a hidden confounder when treatment has no effect. Each point is the mean risk difference over %d simulated datasets of 20,000 people; bars are 95%% Monte Carlo intervals. Each line is one strength of the link between the confounder and starting treatment, given as the rate ratio per standard deviation. The dashed line on the left is the real effect in the worked example (S2). The vertical scales differ.', grid$n_rep[1])
+#| fig-cap: !expr sprintf('False effect created by a hidden confounder. Treatment has no effect, so every point should be at zero. Moving right, the confounder has a stronger effect on the outcome (left panel) or on death (right panel). The four lines are four strengths of its effect on starting treatment. The circled points are scenario S3. The dashed line is the size of the real effect in the worked example (S2), for comparison. Each point is the mean of %d simulated datasets of 20,000 people; bars are 95%% Monte Carlo intervals. The vertical scales differ.', grid$n_rep[1])
 #| fig-width: 7.5
-#| fig-height: 3.9
+#| fig-height: 4.9
 #| fig-pos: 'H'
-op <- par(mfrow = c(1, 2), mar = c(4.6, 4.4, 2, 3.6), las = 1, cex = 0.85)
+layout(matrix(c(1, 2, 3, 3), 2, byrow = TRUE), heights = c(3.7, 1.2))
+op <- par(mar = c(4.6, 4.8, 2, 0.8), las = 1, cex = 0.85)
 lev <- sort(unique(grid$aU), decreasing = TRUE)
+strength <- c('No effect', 'Weak', 'Moderate', 'Strong')
+stopifnot(length(lev) == length(strength), lev[1] == 0)
 pch_v <- c(1, 15, 17, 19)
 lty_v <- c(3, 1, 1, 1)
-col_v <- c('grey45', '#0072B2', '#B35900', 'black')
+col_v <- c('grey45', '#56A0D3', '#B35900', 'black')
 for (o in c('t_outcome', 't_death')) {
   g <- grid[outcome == o]
   g[, x := exp(if (o == 't_outcome') dU else mU)]
   low <- min(g$mean_rd - 2 * g$mcse_rd)
-  plot(NA, xlim = range(g$x) + c(-0.04, 0.04) * diff(range(g$x)), ylim = c(1.06 * low, -0.12 * low), bty = 'l', ylab = '',
-       xlab = sprintf('Hazard ratio of the confounder\nfor %s, per SD', c(t_outcome = 'the outcome', t_death = 'death')[o]),
-       main = c(t_outcome = 'Outcome', t_death = 'All-cause death')[o], font.main = 1, cex.main = 1, mgp = c(3.4, 0.7, 0))
-  title(ylab = 'Mean risk difference (truth: 0)', line = 3.5)
-  segments(par('usr')[1], 0, max(g$x), 0, col = 'grey70') # stops short of the line labels
+  plot(NA, xlim = range(g$x), ylim = c(1.06 * low, -0.15 * low), bty = 'l', ylab = '',
+       xlab = sprintf('Effect of the hidden confounder on %s\n(hazard ratio per SD; 1 = none)', c(t_outcome = 'the outcome', t_death = 'death')[o]),
+       main = c(t_outcome = 'Outcome', t_death = 'All-cause death')[o], font.main = 1, cex.main = 1, mgp = c(3.3, 0.7, 0))
+  title(ylab = 'False effect (risk difference)', line = 3.7)
+  abline(h = 0, col = 'grey70')
+  text(max(g$x), -0.12 * low, 'correct answer: 0', adj = c(1, 0.5), cex = 0.85, col = 'grey35')
   if (o == 't_outcome') {
     abline(h = real_rd, lty = 2)
-    text(1, real_rd - 0.0008, 'real effect in S2', adj = c(0, 1), cex = 0.85)
+    text(1, real_rd - 0.0006, 'size of the real effect in S2', adj = c(0, 1), cex = 0.85)
   }
   for (j in seq_along(lev)) {
     h <- g[aU == lev[j]][order(x)]
     lines(h$x, h$mean_rd, lty = lty_v[j], col = col_v[j], lwd = 1.5)
     segments(h$x, h$mean_rd - 1.96 * h$mcse_rd, h$x, h$mean_rd + 1.96 * h$mcse_rd, col = col_v[j])
     points(h$x, h$mean_rd, pch = pch_v[j], col = col_v[j])
-    text(max(h$x), h$mean_rd[nrow(h)], f2(exp(lev[j])), pos = 4, offset = 0.8, col = col_v[j], xpd = NA)
   }
-  mtext('Rate ratio\nfor starting', side = 4, line = 0.3, at = -0.12 * low, cex = 0.7, las = 1, adj = 0)
+  s3 <- g[abs(aU - s3_par$aU) < 1e-9 & abs(dU - s3_par$dU) < 1e-9]
+  points(s3$x, s3$mean_rd, pch = 1, cex = 2.6, lwd = 1.5)
+  text(s3$x, s3$mean_rd, 'S3', pos = 1, offset = 0.9, cex = 0.85)
 }
+par(mar = c(0, 0, 0, 0))
+plot.new()
+legend(
+  'center', bty = 'n', ncol = 2, cex = 1.05, lty = lty_v, pch = pch_v, col = col_v, lwd = 1.5, seg.len = 3,
+  title = 'Effect of the hidden confounder on starting treatment (rate ratio per SD)',
+  legend = sprintf('%s (%s)', strength, f2(exp(lev)))
+)
 par(op)
+layout(1)
 ```
 
-A hidden variable causes bias only when it affects *both* starting treatment and the outcome. When either link is missing, the
-estimates stay near zero. When both are present, the bias grows with each. In this simulation, the strongest combination gave a false
-effect larger than the real effect in the worked example.
+To read the figure, start with the circled point in the left panel, which is scenario S3. Each standard deviation of $V$ multiplies the
+rate of starting treatment by `r f2(exp(s3_par$aU))` (the "moderate" line) and the outcome hazard by `r f2(exp(s3_par$dU))` (the horizontal axis). Together
+they create a false risk difference of about `r f3(grid[aU == s3_par$aU & dU == s3_par$dU & outcome == 't_outcome', mean_rd])`.
+
+Three things stand out:
+
+- **Both links are needed.** On the dotted line, $V$ does not affect starting treatment. At the left edge of each panel, it does not affect the
+  outcome or death. In both cases the bias is close to zero.
+- **The bias grows with each link.** It gets larger to the right along a line, and from one line to the next.
+- **It can be as large as a real effect.** The strongest combination gave a false effect larger than the real effect in the worked
+  example.
 
 The bias in the outcome is smaller than the bias in death. The simulation gives $V$ a somewhat larger effect on death, and death is
 much more common than the outcome. Competing death probably plays a part too; the negative-control outcomes in
