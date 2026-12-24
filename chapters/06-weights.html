@@ -62,7 +62,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-0ae8ebcae01ea02cf18ea78b0702a0fd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+<link href="../site_libs/bootstrap/bootstrap-9b189e539b86c5c5aaa26182b02dcd98.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
   "collapse-after": 3,
@@ -359,7 +359,7 @@ window.Quarto = {
   
 
 
-</header><p>Artificial censoring removes clones when their data stop matching their strategy (<a href="02-cloning-censoring.html" class="quarto-xref"><span>Chapter 2</span></a>). Who is censored depends on treatment decisions, and treatment decisions depend on indication, prognosis, access and other factors, so the clones that remain are a selected group. Inverse-probability-of-censoring weights (IPCW) reweight them to stand in for the clones that were censored <span class="citation" data-cites="robins2000ipcw">(<a href="references.html#ref-robins2000ipcw" role="doc-biblioref">Robins and Finkelstein 2000</a>)</span>. This chapter derives the weights for the two strategies, which are built very differently, and then covers timing, truncation, and what the weights assume.</p>
+</header><p>Artificial censoring removes clones when their data stop matching their strategy (<a href="02-cloning-censoring.html" class="quarto-xref"><span>Chapter 2</span></a>). Who is censored depends on treatment decisions, and treatment decisions depend on indication, prognosis, access and other factors, so the clones that remain are a selected group. Inverse-probability-of-censoring weights (IPCW) reweight them to stand in for the clones that were censored <span class="citation" data-cites="robins2000ipcw">(<a href="references.html#ref-robins2000ipcw" role="doc-biblioref">Robins and Finkelstein 2000</a>)</span>. This chapter derives the weights for the two strategies, which are built very differently, and then covers timing, truncation, loss to follow-up, and what the weights assume.</p>
 <section id="the-idea-in-one-line" class="level2" data-number="6.1"><h2 data-number="6.1" class="anchored" data-anchor-id="the-idea-in-one-line">
 <span class="header-section-number">6.1</span> The idea in one line</h2>
 <p>If a clone with history <span class="math inline">\(\bar L\)</span> had probability <span class="math inline">\(P(\text{uncensored through } k \mid \bar L)\)</span> of still being followed in interval <span class="math inline">\(k\)</span>, giving it weight <span class="math inline">\(1 / P(\text{uncensored through } k \mid \bar L)\)</span> makes it count for itself and for the similar clones that were censored. When censoring depends only on measured history, the weighted clones represent the full cloned cohort, as if nobody had been artificially censored.</p>
@@ -414,7 +414,7 @@ W_i^{a}(k) = \prod_{j=1}^{k} \frac{1 - \hat q_{ij,\text{num}}^{a}}{1 - \hat q_{i
 <p>The <strong>analysis weight</strong> that enters both cause-specific rate models is <span class="math inline">\(b_i\, \widetilde{W}_i^{a}(k)\)</span>, the censoring weight (capped, when a cap is used) times the person-level bootstrap weight (<span class="math inline">\(b_i = 1\)</span> for the point estimate). Death is a competing event, not a form of censoring: it gets no inverse-probability factor of its own, and death records enter the cause-specific death model with the same analysis weights as all other records. The end of a person’s data (<code>t_end</code>) gets no factor of its own either, whether it comes from loss or from the end of the study: it is assumed to be unrelated to future outcomes and deaths given the covariates in the outcome models (<a href="#sec-loss" class="quarto-xref"><span>Section 6.6</span></a>).</p>
 </section><section id="sec-loss" class="level2" data-number="6.6"><h2 data-number="6.6" class="anchored" data-anchor-id="sec-loss">
 <span class="header-section-number">6.6</span> Loss to follow-up</h2>
-<p>The weights so far deal with censoring that we created. Loss to follow-up is censoring that happened to the data: a person moves away, leaves a health plan, or otherwise stops being observed before the horizon. The problem is common to all failure-time analyses, and cloning does not change it much, so this section is short.</p>
+<p>The weights so far deal with censoring that was artificially inflicted on the data. Loss to follow-up is censoring that occurs in the data: a person moves away, leaves a health plan, or otherwise stops being observed before the horizon. The problem is common to all failure-time analyses, and cloning does not change it much, so this section is short.</p>
 <p>Three ways that follow-up can stop are easy to confuse:</p>
 <table class="caption-top table">
 <colgroup>
@@ -465,12 +465,12 @@ W_i^{\text{loss}}(k) = \prod_{j=1}^{k} \frac{1}{1 - \hat r_{ij}},
 </ol>
 <p><strong>In insurance data,</strong> also check the following.</p>
 <ul>
-<li>Coverage often ends because the person died. If the data do not capture all deaths, as in the study above, some competing events are hidden among the losses, and no weight corrects that.</li>
+<li>Coverage can end because the person died <span class="citation" data-cites="butler2019disenrollment">(<a href="references.html#ref-butler2019disenrollment" role="doc-biblioref">Butler et al. 2019</a>)</span>. If the data do not capture all deaths, as in the study above, some competing events are hidden among the losses, and no weight corrects that.</li>
 <li>Do not require continuous enrollment <em>after</em> time zero. That selects people on their future, which is the problem the weights are meant to solve.</li>
 <li>Model different kinds of loss separately if their causes differ, for example leaving a plan during the year and a whole plan leaving the database. Multiply the resulting weights.</li>
 <li>The end of the data is not loss, but people who enter late have less follow-up. If risk changes over calendar time, include the date of entry among the covariates.</li>
 </ul>
-<p><strong>What the code does.</strong> The functions have no weight for loss. <code>t_end</code> holds the earlier of loss and the end of the data, and both are treated as unrelated to the outcome given the covariates in the outcome model. Before relying on this, count the people lost before the horizon, by reason and by whether they had started treatment, and compare their characteristics with those who remained. If losses are many or clearly related to health, add the second weight and report the results with and without it.</p>
+<p><strong>What the code does.</strong> The functions have no weight for loss. <code>t_end</code> holds the earlier of loss and the end of the data, and both are treated as unrelated to future outcomes and deaths given the covariates in the outcome models. Before relying on this, count the people lost before the horizon, by reason and by whether they had started treatment, and compare their characteristics with those who remained. If losses are many or clearly related to health, add the second weight and report the results with and without it.</p>
 </section><section id="what-the-weights-assume" class="level2" data-number="6.7"><h2 data-number="6.7" class="anchored" data-anchor-id="what-the-weights-assume">
 <span class="header-section-number">6.7</span> What the weights assume</h2>
 <p>The weights remove selection due to artificial censoring under three conditions.</p>
