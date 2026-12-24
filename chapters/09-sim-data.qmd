@@ -233,14 +233,15 @@ minutes. It leaves out several features of real data:
 
 - **Time-varying confounding.** All confounders are measured at baseline. The censoring weights therefore
   only have to correct for baseline differences, which the outcome model also adjusts for. Even so, the
-  weights matter here (@sec-weights), but a time-varying confounder of initiation would test them far more.
+  weights matter here (@sec-weights), but a confounder that changes during follow-up
+  tests them far more; @sec-tvc reports a separate simulation of that case.
 - **Constant hazards and an immediate, constant effect.** The rate models have a flexible baseline in time
   and a constant covariate effect, which matches this process well. An effect that builds up after
   initiation would stress the final-interval approximation of @sec-estimands.
 - **No administrative censoring or loss to follow-up**, and no same-day ties other than those created by
   rounding to whole days.
 
-These are the extensions planned for the simulation study. Until then, the worked example shows that the
+The worked example shows that the
 pipeline recovers the truth in an easy case, which is necessary but not sufficient.
 
 @sec-pipeline runs the pipeline on `d` and compares its estimate with `truth_rd`.

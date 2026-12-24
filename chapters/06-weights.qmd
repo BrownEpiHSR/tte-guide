@@ -169,10 +169,10 @@ remaining uncensored to the *start* of the interval.
 Both are approximations to a continuous-time process observed in discrete intervals; they differ in how
 they treat censoring and outcomes that occur in the same interval. The library's default
 (`lag_wt = FALSE`) is the through-interval weight; the lagged version is available as a sensitivity
-analysis. In a pilot of `r pl_n` simulated datasets the mean estimates of the outcome risk difference
-differed by at most `r sprintf('%.5f', lag_gap)`. With wider intervals,
-or a strong association between initiation and outcome risk within an interval, they can differ, and the
-result should be shown both ways.
+analysis. In a pilot of `r pl_n` simulated datasets with baseline confounding only, the mean estimates of the outcome risk difference
+differed by at most `r sprintf('%.5f', lag_gap)`. When a confounder changed during follow-up, the choice mattered: through-interval
+weights removed nearly all of the confounding and lagged weights did not (@sec-tvc). We prefer the through-interval weight for
+that reason, and suggest reporting the lagged version as a sensitivity analysis.
 
 The deadline weights are always applied from the next interval, as described above.
 
@@ -319,6 +319,141 @@ risk difference was at most `r sprintf('%.5f', cap_diff)` in absolute value ($|z
 `r sprintf('%.1f', cap_z)`) and the empirical standard error changed by at most
 `r sprintf('%.1f', cap_se)`%, so the cap is not what drives the comparisons above.
 
+## When confounders change during follow-up {#sec-tvc}
+
+```{r}
+#| label: tvc-numbers
+#| include: false
+# Results of sim/mc_tvc.R (summarised by sim/mc_tvc_summary.R) and sim/tvc_lag.R, as average risks per 1,000 people.
+# model = by_S0: every model fitted separately by illness at time zero; constant: the library's standard models.
+tvc <- read.csv(here::here('sim', 'results', 'tvc_risk.csv'))
+tvc_rd <- read.csv(here::here('sim', 'results', 'tvc_rd.csv'))
+tvc_lag <- read.csv(here::here('sim', 'results', 'tvc_lag.csv'))
+tvc_who <- c(
+  noconf_null = 'Ill and well people at the same rate', more_null = 'Ill people 4 times as often', less_null = 'Well people 5 times as often'
+)
+f_tvc <- function(arm, weights, window = NA, model = 'by_S0', what = 'estimate') {
+  z <- tvc[tvc$arm == arm & tvc$weights == weights & tvc$model == model & (if (is.na(window)) is.na(tvc$window) else tvc$window %in% window), ]
+  z <- z[match(names(tvc_who), z$scenario), ]
+  stopifnot(!anyNA(z$estimate), z$n == 200)
+  1000 * z[[what]]
+}
+f_tvc_rd <- function(weights, what = 'estimate') {
+  z <- tvc_rd[tvc_rd$scenario == 'more_feedback' & tvc_rd$window == 120 & tvc_rd$weights == weights & tvc_rd$model == 'by_S0', ]
+  stopifnot(nrow(z) == 1)
+  1000 * z[[what]]
+}
+# lagged weights were run on the first 20 datasets only: shift the 200-dataset through-interval mean by the paired difference
+tvc_shift <- 1000 * tapply(tvc_lag$lagged - tvc_lag$through, tvc_lag$scenario, mean)[names(tvc_who)]
+tvc_lag_n <- unique(table(tvc_lag$scenario))
+stopifnot(length(tvc_lag_n) == 1, abs(tvc_shift[['noconf_null']]) < 0.05)
+tvc_std <- range(-f_tvc('never', 'updated', model = 'constant', what = 'error')) # standard models, never arm: how far too low
+stopifnot(tvc_std > 0)
+tvc_sd <- sqrt(200) * sapply(c(120, 60, 30), function(w) f_tvc('deadline', 'updated', w, what = 'mcse')[2]) # SD over datasets, ill start more
+tvc_mcse <- max(sapply(c(120, 60, 30), function(w) f_tvc('deadline', 'updated', w, what = 'mcse')))
+```
+
+In the simulations above every confounder was fixed at time zero. That is the easy case, because the outcome model adjusts
+for the same covariates. A second simulation adds an illness that comes and goes. About one person in five is ill at any time,
+an episode lasts ten months on average, and illness multiplies the rate of the outcome by five and the rate of death by three.
+These effects are large on purpose, so that any errors are easy to see.
+
+In the three scenarios shown in the tables, treatment does nothing, so the true risk is the same in both arms. They differ in who starts
+treatment: ill and well people at the same rate, ill people at four times the rate of well people, or well people at five times
+the rate of ill people. The true risks come from imposing each strategy on the simulated people, the approach
+recommended by @keogh2021simulating. Each scenario has 200 datasets of 50,000 people (`sim/mc_tvc.R`).
+
+Every number in the tables is an average estimated risk of the outcome by day 1,080, per 1,000 people. A good method gives a
+number close to the true risk. To show what the weights do on their own, the tables fit all models separately for people
+who were ill and people who were well at time zero. The last part of this section returns to the standard models.
+
+### The weights need current values
+
+```{r}
+#| label: tvc-current
+#| echo: false
+knitr::kable(
+  data.frame(tvc_who, f_tvc('never', 'updated', what = 'truth'), f_tvc('never', 'baseline'), f_tvc('never', 'updated')),
+  digits = 1, row.names = FALSE,
+  col.names = c('Who starts treatment', 'True risk', 'Weights use illness at time zero only', 'Weights use current illness'),
+  caption = 'Never arm: average estimated risk per 1,000 people, by the illness information used in the weights'
+)
+```
+
+When ill people start treatment more often, the clones left in the never arm are healthier than the full cohort, and the estimated
+risk is too low. When well people start more often, it is too high. Weights that know only who was ill at time zero cannot see
+this happening: their estimates were nearly the same as with no weights at all
+(`r sprintf('%.1f', f_tvc('never', 'none')[2])` and `r sprintf('%.1f', f_tvc('never', 'none')[3])` in the last two rows). Weights that use
+current illness removed nearly all of the error.
+
+The mistake can reverse a conclusion. In a further scenario, ill people start treatment more often and treatment prevents some
+illness, so the true risk difference is `r sprintf('%.1f', f_tvc_rd('updated', 'truth'))` per 1,000. The average estimate was
+`r sprintf('%+.1f', f_tvc_rd('baseline'))` with weights based on time zero, which suggests harm, and
+`r sprintf('%.1f', f_tvc_rd('updated'))` with weights based on current illness.
+
+### A long final interval can add bias
+
+```{r}
+#| label: tvc-window
+#| echo: false
+knitr::kable(
+  data.frame(tvc_who, f_tvc('deadline', 'updated', 120, what = 'truth'), f_tvc('deadline', 'updated', 120),
+    f_tvc('deadline', 'updated', 60), f_tvc('deadline', 'updated', 30)),
+  digits = 1, row.names = FALSE,
+  col.names = c('Who starts treatment', 'True risk', '120 days', '60 days', '30 days'),
+  caption = 'Deadline arm: average estimated risk per 1,000 people, by length of the final interval (weights use current illness)'
+)
+```
+
+The decision model sees illness on the first day of the final interval. Some people then fall ill or recover before the
+deadline. If ill people start treatment more often, those who start during the interval have become sicker, on average,
+than the people they stand in for, and the estimated risk is too high. The longer the interval, the more time there is for this
+to happen. Shorter intervals have a cost: in the second row the standard deviation of the estimates across datasets
+rose from `r sprintf('%.1f', tvc_sd[1])` per 1,000 with 120 days to `r sprintf('%.1f', tvc_sd[3])` with 30 days. The averages are uncertain too, by a
+Monte Carlo standard error of up to `r sprintf('%.1f', tvc_mcse)`, so the small differences between the 60-day and 30-day columns should not be
+interpreted.
+
+These numbers illustrate a trade-off. They do not say which length to use. That depends on how quickly health changes, how
+strongly it affects treatment and the outcome, how many people start treatment near the deadline, how common the outcome
+is, and the computing time available. The 120 days used in this book is an example, not a recommendation. Choose a length for the
+project at hand, give the reason, and show the results for others [@websterclark2025].
+
+### Through-interval weights did better than lagged weights
+
+```{r}
+#| label: tvc-timing
+#| echo: false
+knitr::kable(
+  data.frame(tvc_who, f_tvc('never', 'updated', what = 'truth'), f_tvc('never', 'updated'), f_tvc('never', 'updated') + tvc_shift),
+  digits = 1, row.names = FALSE,
+  col.names = c('Who starts treatment', 'True risk', 'Through-interval weights', 'Lagged weights'),
+  caption = 'Never arm: average estimated risk per 1,000 people, by timing of the weights (weights use current illness)'
+)
+```
+
+Lagged weights left an error of about one per 1,000 when starting treatment depended on illness. A likely reason is that they take no
+account of people who start treatment during the interval itself, although those people stop contributing time and events within it.
+(Lagged weights were run on `r tvc_lag_n` datasets per scenario; the last column adds the average difference between the two
+methods on those datasets to the through-interval result, `sim/tvc_lag.R`.)
+
+### The standard outcome model adds an error of its own
+
+The tables above fitted the models separately by illness at time zero. The standard models in this book give each baseline
+covariate one effect for the whole of follow-up (@sec-rate-models). Here that is wrong, because being ill at time zero matters less as
+people recover and others fall ill. With the standard models and current illness in the weights, the never-arm risk was
+`r sprintf('%.1f', tvc_std[1])` to `r sprintf('%.1f', tvc_std[2])` per 1,000 too low, even when illness had no effect on who started treatment. If a baseline
+condition strongly predicts the outcome and is likely to come and go, refit the models separately by that condition and compare the
+results.
+
+This also shows why closeness to the truth in one scenario is weak evidence for a method. With the standard models, this error sometimes
+offset another one, so that analyses with no weights, or with lagged weights, could look better than they were.
+
+### What this simulation leaves out
+
+It has one confounder that changes over time, measured without error, and it changes only at the start of a 30-day interval. Real
+health changes on any day and is recorded late or not at all. The simulation checks point estimates, not confidence intervals.
+Its results show what can go wrong and in which direction, not how large the errors will be in another study.
+
 ## Summary
 
 - Deadline arm: one binary cloglog model at the deadline, fitted to people untreated at the start of the
@@ -326,6 +461,10 @@ risk difference was at most `r sprintf('%.5f', cap_diff)` in absolute value ($|z
   initiators, applied from day $g + 1$.
 - Never arm: pooled Poisson rate model for initiation with offset and time spline; stabilized cumulative weights;
   through-interval by default, lagged as a sensitivity analysis.
+- If a confounder changes during follow-up, the weights need its current values. Values from time zero left most of the
+  confounding in our simulation (@sec-tvc).
+- A long final interval can add bias when health changes within it; a short one gives less precise estimates. The right length
+  depends on the study.
 - Weights are not truncated by default (`trunc = 1`); a percentile cap is a sensitivity analysis. Everything,
   including the cap when one is used, is re-estimated in every bootstrap replicate.
 - The weights need no unmeasured confounding of censoring, positivity, and adequate censoring models.

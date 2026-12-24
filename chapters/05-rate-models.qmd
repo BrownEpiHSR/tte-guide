@@ -114,7 +114,7 @@ in practice they usually overlap heavily.
 ## What the specification assumes
 
 The model above is deliberately simple: a smooth function of time, plus covariate effects that are the
-same at every time (proportional rates). Two cautions follow.
+same at every time (proportional rates). Three cautions follow.
 
 - **Covariate effects can change over follow-up.** In the deadline arm, the grace period mixes treated and
   not-yet-treated person-time, and the treated fraction depends on the covariates that drive initiation.
@@ -123,6 +123,10 @@ same at every time (proportional rates). Two cautions follow.
   misspecification biased the estimate when the censoring weights were omitted, and the bias disappeared
   with weights (@sec-weights). More flexible specifications, such as covariate-by-period terms, are an
   option; whether they should be recommended alongside the weights is still being evaluated.
+- **Baseline conditions can lose their meaning.** People recover, and others fall ill, so a condition recorded at time zero may
+  predict the outcome strongly at first and weakly later. One coefficient averages over this. In a simulation with an illness
+  that comes and goes, this biased the never-arm risk even without confounding (@sec-tvc). As a check, refit the models separately by any
+  such condition that strongly predicts the outcome.
 - **The spline must be flexible enough** for the baseline rate. Knots placed at the deadline and at
   clinically meaningful times are a reasonable default; sensitivity analyses should show that the results do
   not change much with them.

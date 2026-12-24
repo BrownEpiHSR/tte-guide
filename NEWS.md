@@ -76,6 +76,8 @@
   - Text: ch. 6 has a section on loss to follow-up; ch. 2, ch. 16 and appendix A agree with it (no code or estimate changes)
   - Simulation check with a time-varying confounder (`sim/tvc_generator.R`, `sim/mc_tvc.R`): 200 datasets in each of 5 scenarios,
     point estimates only; results in `sim/results/tvc_risk.csv` and `tvc_rd.csv` (no change to the library or to defaults)
+  - Ch. 6 has a section on confounders that change during follow-up, with these results and a check of lagged weights
+    (`sim/tvc_lag.R`); ch. 3, 5, 9 and 16 agree with it (no change to the library, defaults or existing estimates)
 
 ## Version 0.1 06/16/2026
   - Switch to BrownEpiHSR github

@@ -63,6 +63,10 @@ people who started after it (@sec-panels).
 *Code stops* if the grid and the deadline do not line up; a decision interval that is too narrow shows only in the
 positivity *diagnostic*.
 
+**Copying the length of the final interval from another study.** No length suits every study. A long interval gives more recent
+initiators but more time for their health to change; a short one leaves few (@sec-estimands, @sec-tvc). Choose it for the
+project, give the reason, and show the results for other lengths. *Diagnostic:* estimates and largest weights by length.
+
 **Using covariates measured after the interval began.** A value recorded in the middle of an interval may be a
 result of treatment that started earlier in it. Covariates for an interval should come from before its first day
 (@sec-weights). The code joins whatever values it is given and cannot tell when they were measured, so check the dates
@@ -80,6 +84,10 @@ check the dates too.
 covariates, so the weights can look redundant. In our simulations with baseline confounding only, leaving them out
 still biased the estimate when treatment had an effect (@sec-weights). The weights also cost precision, so show both
 analyses when they disagree. *Diagnostic:* the comparison itself.
+
+**Weighting with baseline values when health changes.** If illness during follow-up affects who starts treatment, weights that use
+only values from time zero leave that confounding in place. In one of our simulations they reversed the direction of the
+risk difference (@sec-tvc). List the conditions that could prompt treatment later, and ask whether the data update them. *Review only.*
 
 **Fitting the deadline model to the wrong people.** It should include only people still untreated at the start of the
 final interval, and alive, free of the outcome and under observation at the deadline. Two mistakes are easy to make:
@@ -198,7 +206,8 @@ Before trusting a CCW result, answer these questions. A "no" or "not sure" point
 
 **Models and weights**
 
-6. Were all censoring covariates measured before their interval began?
+6. Were censoring covariates
+   updated during follow-up where they change, and each measured before its interval began?
 7. Does the outcome model use baseline covariates only?
 8. Are deadline-arm weights one until the deadline, and above one only for recent initiators after it?
 9. Does the deadline model leave out people who died or had the outcome before the deadline?

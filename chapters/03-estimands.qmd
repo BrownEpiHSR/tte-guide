@@ -113,6 +113,10 @@ this book with all confounders measured (S1 and S2, @sec-sim-data) found no dete
 `deadline_end`, but they do not stress this approximation: the effect starts at once and does not change over
 time, and treatment has no effect on death.
 
+A third reason concerns health that changes during the final interval. The weights use covariates measured at its start. If
+people fall ill later in the interval, and illness affects both starting treatment and the outcome, recent initiators no longer
+match the people they stand in for. @sec-tvc shows this in a simulation.
+
 **Exchangeability.** Because the natural rule depends on natural treatment values, its identification can
 require stronger no-unmeasured-confounding conditions than a stochastic strategy when treatment affects
 survival: @wanis2024grace show that an unmeasured common cause of treatment decisions at different times
