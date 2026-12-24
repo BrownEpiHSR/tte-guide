@@ -172,7 +172,9 @@ they treat censoring and outcomes that occur in the same interval. The library's
 analysis. In a pilot of `r pl_n` simulated datasets with baseline confounding only, the mean estimates of the outcome risk difference
 differed by at most `r sprintf('%.5f', lag_gap)`. When a confounder changed during follow-up, the choice mattered: through-interval
 weights removed nearly all of the confounding and lagged weights did not (@sec-tvc). We prefer the through-interval weight for
-that reason, and suggest reporting the lagged version as a sensitivity analysis.
+that reason, and suggest reporting the lagged version as a sensitivity analysis. This applies to the
+models in this book, which count exact days at risk and end a never-arm record on the day treatment starts. It is not a general
+rule for data laid out in fixed rows.
 
 The deadline weights are always applied from the next interval, as described above.
 
@@ -410,8 +412,8 @@ deadline. If ill people start treatment more often, those who start during the i
 than the people they stand in for, and the estimated risk is too high. The longer the interval, the more time there is for this
 to happen. Shorter intervals have a cost: in the second row the standard deviation of the estimates across datasets
 rose from `r sprintf('%.1f', tvc_sd[1])` per 1,000 with 120 days to `r sprintf('%.1f', tvc_sd[3])` with 30 days. The 30-day averages are also the least certain, with a
-Monte Carlo standard error of up to `r sprintf('%.1f', tvc_mcse)`. In the last two rows they fall slightly below the true risk, and we
-cannot tell whether that is chance.
+Monte Carlo standard error of up to `r sprintf('%.1f', tvc_mcse)`. In the last two rows they fall slightly below the true risk.
+This may be more than chance, but we have no explanation for it.
 
 These numbers illustrate a trade-off. They do not say which length to use. That depends on how quickly health changes, how
 strongly it affects treatment and the outcome, how many people start treatment near the deadline, how common the outcome
