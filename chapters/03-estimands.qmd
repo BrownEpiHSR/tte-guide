@@ -101,8 +101,8 @@ approximation, not an exact intervention on day $g$. It is adequate when the eff
 depend strongly on exactly when, within the final interval, it started, and when the covariates measured at
 the start of the final interval capture how recent initiators differ from those who reach the deadline
 untreated. A wider final interval gives more recent initiators but leans harder on that approximation.
-A narrower interval relies less on the approximation but has fewer initiators, so its weights are less
-precise; a wider one is a pragmatic compromise when initiation is sparse.
+A narrower interval relies less on the approximation but has fewer initiators, so its estimates are less
+precise. The right length depends on the study (@sec-tvc).
 
 There is a second reason for caution. By day $g$, recent initiators have been treated for up to
 `final_window` days. Treatment may already have changed their risk of the outcome or of death during the
@@ -152,8 +152,8 @@ $z = `r sprintf('%.1f', pw$z_diff)`$). The largest change in any one dataset was
 
 Two cautions about this simulation. It favours the final-interval approximation: treatment acts at full
 strength immediately after initiation, so recent initiators are good stand-ins for initiation at day $g$.
-And it has no unmeasured confounding of initiation. Harder scenarios are part of the simulation study
-(@sec-sim-data).
+And it has no unmeasured confounding of initiation. @sec-tvc reports a harder case, in which a confounder
+changes during follow-up.
 
 If the question of interest is a stochastic strategy, the standard CCW implementation does not answer it.
 @wanis2024grace estimate risks under stochastic grace-period strategies with the g-formula,

@@ -409,9 +409,9 @@ The decision model sees illness on the first day of the final interval. Some peo
 deadline. If ill people start treatment more often, those who start during the interval have become sicker, on average,
 than the people they stand in for, and the estimated risk is too high. The longer the interval, the more time there is for this
 to happen. Shorter intervals have a cost: in the second row the standard deviation of the estimates across datasets
-rose from `r sprintf('%.1f', tvc_sd[1])` per 1,000 with 120 days to `r sprintf('%.1f', tvc_sd[3])` with 30 days. The averages are uncertain too, by a
-Monte Carlo standard error of up to `r sprintf('%.1f', tvc_mcse)`, so the small differences between the 60-day and 30-day columns should not be
-interpreted.
+rose from `r sprintf('%.1f', tvc_sd[1])` per 1,000 with 120 days to `r sprintf('%.1f', tvc_sd[3])` with 30 days. The 30-day averages are also the least certain, with a
+Monte Carlo standard error of up to `r sprintf('%.1f', tvc_mcse)`. In the last two rows they fall slightly below the true risk, and we
+cannot tell whether that is chance.
 
 These numbers illustrate a trade-off. They do not say which length to use. That depends on how quickly health changes, how
 strongly it affects treatment and the outcome, how many people start treatment near the deadline, how common the outcome

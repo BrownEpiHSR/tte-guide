@@ -116,7 +116,7 @@ The bootstrap reflects sampling variability given the analysis plan. It does not
 - model misspecification, which shifts the whole distribution rather than widening it.
 
 Whether the intervals have their nominal 95% coverage in realistic settings is one of the questions of the
-simulation study planned for this book (@sec-sim-data). Until that study is complete, the intervals should be
+simulation study planned for this book. Until that study is complete, the intervals should be
 read as approximate.
 
 ## Summary
