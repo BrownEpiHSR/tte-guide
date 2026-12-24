@@ -437,9 +437,10 @@ window.Quarto = {
 </section>
 <section id="what-the-specification-assumes" class="level2" data-number="5.7">
 <h2 data-number="5.7" class="anchored" data-anchor-id="what-the-specification-assumes"><span class="header-section-number">5.7</span> What the specification assumes</h2>
-<p>The model above is deliberately simple: a smooth function of time, plus covariate effects that are the same at every time (proportional rates). Two cautions follow.</p>
+<p>The model above is deliberately simple: a smooth function of time, plus covariate effects that are the same at every time (proportional rates). Three cautions follow.</p>
 <ul>
 <li><strong>Covariate effects can change over follow-up.</strong> In the deadline arm, the grace period mixes treated and not-yet-treated person-time, and the treated fraction depends on the covariates that drive initiation. If treatment works, the covariates’ association with the outcome rate then differs between the grace period and the time after it, which a single coefficient cannot capture. In our simulations this mild misspecification biased the estimate when the censoring weights were omitted, and the bias disappeared with weights (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>). More flexible specifications, such as covariate-by-period terms, are an option; whether they should be recommended alongside the weights is still being evaluated.</li>
+<li><strong>Baseline conditions can lose their meaning.</strong> People recover, and others fall ill, so a condition recorded at time zero may predict the outcome strongly at first and weakly later. One coefficient averages over this. In a simulation with an illness that comes and goes, this biased the never-arm risk even without confounding (<a href="06-weights.html#sec-tvc" class="quarto-xref"><span>Section 6.9</span></a>). As a check, refit the models separately by any such condition that strongly predicts the outcome.</li>
 <li><strong>The spline must be flexible enough</strong> for the baseline rate. Knots placed at the deadline and at clinically meaningful times are a reasonable default; sensitivity analyses should show that the results do not change much with them.</li>
 </ul>
 </section>

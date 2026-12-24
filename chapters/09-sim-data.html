@@ -679,13 +679,13 @@ h_i^{M}(t) = \exp(\nu_0 + \nu_{\mathrm{L1}}\, \mathrm{L1}_i + \nu_{\mathrm{age}}
 <p>The generator is deliberately simple, so that the truth is easy to compute and the worked example runs in minutes. It leaves out several features of real data:</p>
 <ul>
 <li>
-<strong>Time-varying confounding.</strong> All confounders are measured at baseline. The censoring weights therefore only have to correct for baseline differences, which the outcome model also adjusts for. Even so, the weights matter here (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>), but a time-varying confounder of initiation would test them far more.</li>
+<strong>Time-varying confounding.</strong> All confounders are measured at baseline. The censoring weights therefore only have to correct for baseline differences, which the outcome model also adjusts for. Even so, the weights matter here (<a href="06-weights.html" class="quarto-xref"><span>Chapter 6</span></a>), but a confounder that changes during follow-up tests them far more; <a href="06-weights.html#sec-tvc" class="quarto-xref"><span>Section 6.9</span></a> reports a separate simulation of that case.</li>
 <li>
 <strong>Constant hazards and an immediate, constant effect.</strong> The rate models have a flexible baseline in time and a constant covariate effect, which matches this process well. An effect that builds up after initiation would stress the final-interval approximation of <a href="03-estimands.html" class="quarto-xref"><span>Chapter 3</span></a>.</li>
 <li>
 <strong>No administrative censoring or loss to follow-up</strong>, and no same-day ties other than those created by rounding to whole days.</li>
 </ul>
-<p>These are the extensions planned for the simulation study. Until then, the worked example shows that the pipeline recovers the truth in an easy case, which is necessary but not sufficient.</p>
+<p>The worked example shows that the pipeline recovers the truth in an easy case, which is necessary but not sufficient.</p>
 <p><a href="10-worked-example.html" class="quarto-xref"><span>Chapter 10</span></a> runs the pipeline on <code>d</code> and compares its estimate with <code>truth_rd</code>.</p>
 
 

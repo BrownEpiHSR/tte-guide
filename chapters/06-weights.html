@@ -340,7 +340,17 @@ window.Quarto = {
   <li><a href="#sec-loss" id="toc-sec-loss" class="nav-link" data-scroll-target="#sec-loss"><span class="header-section-number">6.6</span> Loss to follow-up</a></li>
   <li><a href="#what-the-weights-assume" id="toc-what-the-weights-assume" class="nav-link" data-scroll-target="#what-the-weights-assume"><span class="header-section-number">6.7</span> What the weights assume</a></li>
   <li><a href="#weights-help-even-when-confounding-is-baseline-only" id="toc-weights-help-even-when-confounding-is-baseline-only" class="nav-link" data-scroll-target="#weights-help-even-when-confounding-is-baseline-only"><span class="header-section-number">6.8</span> Weights help even when confounding is baseline only</a></li>
-  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">6.9</span> Summary</a></li>
+  <li>
+<a href="#sec-tvc" id="toc-sec-tvc" class="nav-link" data-scroll-target="#sec-tvc"><span class="header-section-number">6.9</span> When confounders change during follow-up</a>
+  <ul class="collapse">
+<li><a href="#the-weights-need-current-values" id="toc-the-weights-need-current-values" class="nav-link" data-scroll-target="#the-weights-need-current-values"><span class="header-section-number">6.9.1</span> The weights need current values</a></li>
+  <li><a href="#a-long-final-interval-can-add-bias" id="toc-a-long-final-interval-can-add-bias" class="nav-link" data-scroll-target="#a-long-final-interval-can-add-bias"><span class="header-section-number">6.9.2</span> A long final interval can add bias</a></li>
+  <li><a href="#through-interval-weights-did-better-than-lagged-weights" id="toc-through-interval-weights-did-better-than-lagged-weights" class="nav-link" data-scroll-target="#through-interval-weights-did-better-than-lagged-weights"><span class="header-section-number">6.9.3</span> Through-interval weights did better than lagged weights</a></li>
+  <li><a href="#the-standard-outcome-model-adds-an-error-of-its-own" id="toc-the-standard-outcome-model-adds-an-error-of-its-own" class="nav-link" data-scroll-target="#the-standard-outcome-model-adds-an-error-of-its-own"><span class="header-section-number">6.9.4</span> The standard outcome model adds an error of its own</a></li>
+  <li><a href="#what-this-simulation-leaves-out" id="toc-what-this-simulation-leaves-out" class="nav-link" data-scroll-target="#what-this-simulation-leaves-out"><span class="header-section-number">6.9.5</span> What this simulation leaves out</a></li>
+  </ul>
+</li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">6.10</span> Summary</a></li>
   </ul><div class="toc-actions"><ul><li><a href="https://github.com/BrownEpiHSR/tte-guide/edit/main/chapters/06-weights.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/BrownEpiHSR/tte-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
@@ -405,7 +415,7 @@ W_i^{a}(k) = \prod_{j=1}^{k} \frac{1 - \hat q_{ij,\text{num}}^{a}}{1 - \hat q_{i
 </section><section id="timing-through-interval-or-lagged" class="level2" data-number="6.4"><h2 data-number="6.4" class="anchored" data-anchor-id="timing-through-interval-or-lagged">
 <span class="header-section-number">6.4</span> Timing: through-interval or lagged</h2>
 <p>The never-arm weight above includes the probability of not being censored <em>during</em> interval <span class="math inline">\(k\)</span>, and it is applied to that same interval’s outcome record. An alternative lags it by one interval, applying <span class="math inline">\(W_i^{a}(k - 1)\)</span> to the record for interval <span class="math inline">\(k\)</span>, so that each record is weighted by the probability of remaining uncensored to the <em>start</em> of the interval.</p>
-<p>Both are approximations to a continuous-time process observed in discrete intervals; they differ in how they treat censoring and outcomes that occur in the same interval. The library’s default (<code>lag_wt = FALSE</code>) is the through-interval weight; the lagged version is available as a sensitivity analysis. In a pilot of 100 simulated datasets the mean estimates of the outcome risk difference differed by at most 0.00003. With wider intervals, or a strong association between initiation and outcome risk within an interval, they can differ, and the result should be shown both ways.</p>
+<p>Both are approximations to a continuous-time process observed in discrete intervals; they differ in how they treat censoring and outcomes that occur in the same interval. The library’s default (<code>lag_wt = FALSE</code>) is the through-interval weight; the lagged version is available as a sensitivity analysis. In a pilot of 100 simulated datasets with baseline confounding only, the mean estimates of the outcome risk difference differed by at most 0.00003. When a confounder changed during follow-up, the choice mattered: through-interval weights removed nearly all of the confounding and lagged weights did not (<a href="#sec-tvc" class="quarto-xref"><span>Section 6.9</span></a>). We prefer the through-interval weight for that reason, and suggest reporting the lagged version as a sensitivity analysis. This applies to the models in this book, which count exact days at risk and end a never-arm record on the day treatment starts. It is not a general rule for data laid out in fixed rows.</p>
 <p>The deadline weights are always applied from the next interval, as described above.</p>
 </section><section id="truncation" class="level2" data-number="6.5"><h2 data-number="6.5" class="anchored" data-anchor-id="truncation">
 <span class="header-section-number">6.5</span> Truncation</h2>
@@ -486,11 +496,158 @@ W_i^{\text{loss}}(k) = \prod_{j=1}^{k} \frac{1}{1 - \hat r_{ij}},
 <p>If all confounders are measured at baseline and included in the outcome model, are the censoring weights needed? In our simulations (<a href="09-sim-data.html" class="quarto-xref"><span>Chapter 9</span></a>), omitting them biased the deadline-arm estimate toward the null, by about 4 Monte Carlo standard errors, while the weighted estimate was unbiased. The likely reason is the mild misspecification described in <a href="05-rate-models.html" class="quarto-xref"><span>Chapter 5</span></a>: during the grace period the deadline arm mixes treated and untreated person-time in proportions that depend on the covariates, which a proportional-rates model cannot represent; weighting restores the covariate mix after the deadline, so the standardized risk depends less on the outcome model being exactly right. A related point, in a different setting, appears in the appendix of <span class="citation" data-cites="cain2010">Cain et al. (<a href="references.html#ref-cain2010" role="doc-biblioref">2010</a>)</span>, which shows that weighting can be needed for grace-period regimes even when treatment probabilities do not depend on covariates.</p>
 <p>The weights also cost precision: in the same simulations the empirical standard error was 26% to 29% larger with them (protective and null scenarios). At the sample size of the simulation the unweighted estimator had the smaller mean squared error; if the weighted estimator is consistent for the target, it should have the smaller error in the large cohorts typical of claims data, because the unweighted estimator’s bias does not shrink with sample size while both variances do. The condition matters: if the weighted estimator has a bias of its own, from the approximation at the deadline or from inadequate models, that bias does not shrink either.</p>
 <p>The comparison with the no-weights run used the primary run with the weights capped at the 99.9th percentile, the library’s previous default; the primary analysis in this book applies no cap. The untruncated run on the same 500 datasets gave the same answer: over both scenarios the paired mean difference in the outcome risk difference was at most 0.00001 in absolute value (<span class="math inline">\(|z|\)</span> at most 1.1) and the empirical standard error changed by at most 0.4%, so the cap is not what drives the comparisons above.</p>
-</section><section id="summary" class="level2" data-number="6.9"><h2 data-number="6.9" class="anchored" data-anchor-id="summary">
-<span class="header-section-number">6.9</span> Summary</h2>
+</section><section id="sec-tvc" class="level2" data-number="6.9"><h2 data-number="6.9" class="anchored" data-anchor-id="sec-tvc">
+<span class="header-section-number">6.9</span> When confounders change during follow-up</h2>
+<p>In the simulations above every confounder was fixed at time zero. That is the easy case, because the outcome model adjusts for the same covariates. A second simulation adds an illness that comes and goes. About one person in five is ill at any time, an episode lasts ten months on average, and illness multiplies the rate of the outcome by five and the rate of death by three. These effects are large on purpose, so that any errors are easy to see.</p>
+<p>In the three scenarios shown in the tables, treatment does nothing, so the true risk is the same in both arms. They differ in who starts treatment: ill and well people at the same rate, ill people at four times the rate of well people, or well people at five times the rate of ill people. The true risks come from imposing each strategy on the simulated people, the approach recommended by <span class="citation" data-cites="keogh2021simulating">Keogh et al. (<a href="references.html#ref-keogh2021simulating" role="doc-biblioref">2021</a>)</span>. Each scenario has 200 datasets of 50,000 people (<code>sim/mc_tvc.R</code>).</p>
+<p>Every number in the tables is an average estimated risk of the outcome by day 1,080, per 1,000 people. A good method gives a number close to the true risk. To show what the weights do on their own, the tables fit all models separately for people who were ill and people who were well at time zero. The last part of this section returns to the standard models.</p>
+<section id="the-weights-need-current-values" class="level3" data-number="6.9.1"><h3 data-number="6.9.1" class="anchored" data-anchor-id="the-weights-need-current-values">
+<span class="header-section-number">6.9.1</span> The weights need current values</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Never arm: average estimated risk per 1,000 people, by the illness information used in the weights</caption>
+<colgroup>
+<col style="width: 32%">
+<col style="width: 8%">
+<col style="width: 33%">
+<col style="width: 24%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Who starts treatment</th>
+<th style="text-align: right;">True risk</th>
+<th style="text-align: right;">Weights use illness at time zero only</th>
+<th style="text-align: right;">Weights use current illness</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Ill and well people at the same rate</td>
+<td style="text-align: right;">182.5</td>
+<td style="text-align: right;">182.4</td>
+<td style="text-align: right;">182.4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ill people 4 times as often</td>
+<td style="text-align: right;">182.6</td>
+<td style="text-align: right;">173.6</td>
+<td style="text-align: right;">182.3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Well people 5 times as often</td>
+<td style="text-align: right;">182.5</td>
+<td style="text-align: right;">192.8</td>
+<td style="text-align: right;">182.4</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>When ill people start treatment more often, the clones left in the never arm are healthier than the full cohort, and the estimated risk is too low. When well people start more often, it is too high. Weights that know only who was ill at time zero cannot see this happening: their estimates were nearly the same as with no weights at all (173.8 and 192.3 in the last two rows). Weights that use current illness removed nearly all of the error.</p>
+<p>The mistake can reverse a conclusion. In a further scenario, ill people start treatment more often and treatment prevents some illness, so the true risk difference is -10.2 per 1,000. The average estimate was +3.3 with weights based on time zero, which suggests harm, and -8.6 with weights based on current illness.</p>
+</section><section id="a-long-final-interval-can-add-bias" class="level3" data-number="6.9.2"><h3 data-number="6.9.2" class="anchored" data-anchor-id="a-long-final-interval-can-add-bias">
+<span class="header-section-number">6.9.2</span> A long final interval can add bias</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Deadline arm: average estimated risk per 1,000 people, by length of the final interval (weights use current illness)</caption>
+<colgroup>
+<col style="width: 51%">
+<col style="width: 13%">
+<col style="width: 12%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Who starts treatment</th>
+<th style="text-align: right;">True risk</th>
+<th style="text-align: right;">120 days</th>
+<th style="text-align: right;">60 days</th>
+<th style="text-align: right;">30 days</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Ill and well people at the same rate</td>
+<td style="text-align: right;">182.5</td>
+<td style="text-align: right;">182.6</td>
+<td style="text-align: right;">182.5</td>
+<td style="text-align: right;">182.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ill people 4 times as often</td>
+<td style="text-align: right;">182.6</td>
+<td style="text-align: right;">184.3</td>
+<td style="text-align: right;">183.0</td>
+<td style="text-align: right;">181.9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Well people 5 times as often</td>
+<td style="text-align: right;">182.5</td>
+<td style="text-align: right;">180.9</td>
+<td style="text-align: right;">181.7</td>
+<td style="text-align: right;">181.6</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The decision model sees illness on the first day of the final interval. Some people then fall ill or recover before the deadline. If ill people start treatment more often, those who start during the interval have become sicker, on average, than the people they stand in for, and the estimated risk is too high. The longer the interval, the more time there is for this to happen. Shorter intervals have a cost: in the second row the standard deviation of the estimates across datasets rose from 2.8 per 1,000 with 120 days to 5.8 with 30 days. The 30-day averages are also the least certain, with a Monte Carlo standard error of up to 0.4. In the last two rows they fall slightly below the true risk. This may be more than chance, but we have no explanation for it.</p>
+<p>These numbers illustrate a trade-off. They do not say which length to use. That depends on how quickly health changes, how strongly it affects treatment and the outcome, how many people start treatment near the deadline, how common the outcome is, and the computing time available. The 120 days used in this book is an example, not a recommendation. Choose a length for the project at hand, give the reason, and show the results for others <span class="citation" data-cites="websterclark2025">(<a href="references.html#ref-websterclark2025" role="doc-biblioref">Webster-Clark et al. 2025</a>)</span>.</p>
+</section><section id="through-interval-weights-did-better-than-lagged-weights" class="level3" data-number="6.9.3"><h3 data-number="6.9.3" class="anchored" data-anchor-id="through-interval-weights-did-better-than-lagged-weights">
+<span class="header-section-number">6.9.3</span> Through-interval weights did better than lagged weights</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Never arm: average estimated risk per 1,000 people, by timing of the weights (weights use current illness)</caption>
+<colgroup>
+<col style="width: 42%">
+<col style="width: 11%">
+<col style="width: 28%">
+<col style="width: 17%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Who starts treatment</th>
+<th style="text-align: right;">True risk</th>
+<th style="text-align: right;">Through-interval weights</th>
+<th style="text-align: right;">Lagged weights</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Ill and well people at the same rate</td>
+<td style="text-align: right;">182.5</td>
+<td style="text-align: right;">182.4</td>
+<td style="text-align: right;">182.4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ill people 4 times as often</td>
+<td style="text-align: right;">182.6</td>
+<td style="text-align: right;">182.3</td>
+<td style="text-align: right;">181.2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Well people 5 times as often</td>
+<td style="text-align: right;">182.5</td>
+<td style="text-align: right;">182.4</td>
+<td style="text-align: right;">183.5</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Lagged weights left an error of about one per 1,000 when starting treatment depended on illness. A likely reason is that they take no account of people who start treatment during the interval itself, although those people stop contributing time and events within it. (Lagged weights were run on 20 datasets per scenario; the last column adds the average difference between the two methods on those datasets to the through-interval result, <code>sim/tvc_lag.R</code>.)</p>
+</section><section id="the-standard-outcome-model-adds-an-error-of-its-own" class="level3" data-number="6.9.4"><h3 data-number="6.9.4" class="anchored" data-anchor-id="the-standard-outcome-model-adds-an-error-of-its-own">
+<span class="header-section-number">6.9.4</span> The standard outcome model adds an error of its own</h3>
+<p>The tables above fitted the models separately by illness at time zero. The standard models in this book give each baseline covariate one effect for the whole of follow-up (<a href="05-rate-models.html" class="quarto-xref"><span>Chapter 5</span></a>). Here that is wrong, because being ill at time zero matters less as people recover and others fall ill.&nbsp;With the standard models and current illness in the weights, the never-arm risk was 1.1 to 2.1 per 1,000 too low, even when illness had no effect on who started treatment. If a baseline condition strongly predicts the outcome and is likely to come and go, refit the models separately by that condition and compare the results.</p>
+<p>This also shows why closeness to the truth in one scenario is weak evidence for a method. With the standard models, this error sometimes offset another one, so that analyses with no weights, or with lagged weights, could look better than they were.</p>
+</section><section id="what-this-simulation-leaves-out" class="level3" data-number="6.9.5"><h3 data-number="6.9.5" class="anchored" data-anchor-id="what-this-simulation-leaves-out">
+<span class="header-section-number">6.9.5</span> What this simulation leaves out</h3>
+<p>It has one confounder that changes over time, measured without error, and it changes only at the start of a 30-day interval. Real health changes on any day and is recorded late or not at all. The simulation checks point estimates, not confidence intervals. Its results show what can go wrong and in which direction, not how large the errors will be in another study.</p>
+</section></section><section id="summary" class="level2" data-number="6.10"><h2 data-number="6.10" class="anchored" data-anchor-id="summary">
+<span class="header-section-number">6.10</span> Summary</h2>
 <ul>
 <li>Deadline arm: one binary cloglog model at the deadline, fitted to people untreated at the start of the final interval and available at the deadline; unstabilized weight <span class="math inline">\(1/(1 - \hat q_i)\)</span> for recent initiators, applied from day <span class="math inline">\(g + 1\)</span>.</li>
 <li>Never arm: pooled Poisson rate model for initiation with offset and time spline; stabilized cumulative weights; through-interval by default, lagged as a sensitivity analysis.</li>
+<li>If a confounder changes during follow-up, the weights need its current values. Values from time zero left most of the confounding in our simulation (<a href="#sec-tvc" class="quarto-xref"><span>Section 6.9</span></a>).</li>
+<li>A long final interval can add bias when health changes within it; a short one gives less precise estimates. The right length depends on the study.</li>
 <li>Weights are not truncated by default (<code>trunc = 1</code>); a percentile cap is a sensitivity analysis. Everything, including the cap when one is used, is re-estimated in every bootstrap replicate.</li>
 <li>The weights need no unmeasured confounding of censoring, positivity, and adequate censoring models.</li>
 <li>Loss to follow-up is a separate form of censoring. If it is related to health, estimate a second weight for it and multiply the two; the functions in this book do not do this.</li>
@@ -515,6 +672,9 @@ Hernán, Miguel A., and James M. Robins. 2020. <em>Causal Inference: What If</em
 </div>
 <div id="ref-holford1980" class="csl-entry" role="listitem">
 Holford, Theodore R. 1980. <span>“The Analysis of Rates and of Survivorship Using Log-Linear Models.”</span> <em>Biometrics</em> 36 (2): 299–305. <a href="https://doi.org/10.2307/2529982">https://doi.org/10.2307/2529982</a>.
+</div>
+<div id="ref-keogh2021simulating" class="csl-entry" role="listitem">
+Keogh, Ruth H., Shaun R. Seaman, Jon Michael Gran, and Stijn Vansteelandt. 2021. <span>“<span class="nocase">Simulating longitudinal data from marginal structural models using the additive hazard model</span>.”</span> <em>Biometrical Journal</em> 63 (7): 1526–41. <a href="https://doi.org/10.1002/bimj.202000040">https://doi.org/10.1002/bimj.202000040</a>.
 </div>
 <div id="ref-laird1981" class="csl-entry" role="listitem">
 Laird, Nan, and Donald Olivier. 1981. <span>“Covariance Analysis of Censored Survival Data Using Log-Linear Analysis Techniques.”</span> <em>Journal of the American Statistical Association</em> 76 (374): 231–40. <a href="https://doi.org/10.1080/01621459.1981.10477634">https://doi.org/10.1080/01621459.1981.10477634</a>.
