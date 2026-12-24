@@ -48,7 +48,7 @@ censored depends on treatment decisions, and treatment decisions depend on indic
 other factors, so the clones that remain are a selected group. Inverse-probability-of-censoring weights
 (IPCW) reweight them to stand in for the clones that were censored [@robins2000ipcw]. This chapter derives
 the weights for the two strategies, which are built very differently, and then covers timing, truncation,
-and what the weights assume.
+loss to follow-up, and what the weights assume.
 
 ## The idea in one line
 
@@ -265,7 +265,7 @@ Weights cannot repair loss that depends on something unmeasured.
 
 **In insurance data,** also check the following.
 
-- Coverage often ends because the person died. If the data do not capture all deaths, as in the study above, some competing
+- Coverage can end because the person died [@butler2019disenrollment]. If the data do not capture all deaths, as in the study above, some competing
   events are hidden among the losses, and no weight corrects that.
 - Do not require continuous enrollment *after* time zero. That selects people on their future, which is the problem
   the weights are meant to solve.
@@ -275,8 +275,8 @@ Weights cannot repair loss that depends on something unmeasured.
   date of entry among the covariates.
 
 **What the code does.** The functions have no weight for loss. `t_end` holds the earlier of loss and the end of the data, and
-both are treated as unrelated to the outcome given the covariates in the outcome model. Before relying on this, count the
-people lost before the horizon, by reason and by whether they had started treatment, and compare their characteristics
+both are treated as unrelated to future outcomes and deaths given the covariates in the outcome models.
+Before relying on this, count the people lost before the horizon, by reason and by whether they had started treatment, and compare their characteristics
 with those who remained. If losses are many or clearly related to health, add the second weight and report the results
 with and without it.
 
